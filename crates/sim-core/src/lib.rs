@@ -113,6 +113,7 @@ pub struct Simulation {
     satisfaction_pct: f32,
     cost_eur: i64,
     incidents_resolved: u32,
+    trains_buffer: Vec<f32>,
 }
 
 #[wasm_bindgen]
@@ -132,6 +133,32 @@ impl Simulation {
             satisfaction_pct: 90.0,
             cost_eur: 0,
             incidents_resolved: 0,
+            trains_buffer: Vec::new(),
+        }
+    }
+
+    pub fn trains_buffer_ptr(&self) -> *const f32 {
+        self.trains_buffer.as_ptr()
+    }
+
+    pub fn trains_buffer_len(&self) -> usize {
+        self.trains_buffer.len()
+    }
+
+    fn sync_trains_buffer(&mut self) {
+        self.trains_buffer.clear();
+        for (idx, t) in self.trains.iter().enumerate() {
+            let occ = if t.capacity > 0 { t.passengers as f32 / t.capacity as f32 } else { 0.0 };
+            let status = if !t.active { 0.0 } else if t.dwell_remaining_sec > 0 { 1.0 } else { 2.0 };
+            let speed = if t.dwell_remaining_sec > 0 || !t.active { 0.0 } else { t.speed_kmh };
+            self.trains_buffer.push(t.lat as f32);
+            self.trains_buffer.push(t.lon as f32);
+            self.trains_buffer.push(0.0); // heading_rad
+            self.trains_buffer.push(speed);
+            self.trains_buffer.push(status);
+            self.trains_buffer.push(occ);
+            self.trains_buffer.push((idx % 10) as f32);
+            self.trains_buffer.push(t.series.parse::<f32>().unwrap_or(446.0));
         }
     }
 
@@ -246,6 +273,7 @@ impl Simulation {
                 train.lon = s1.lon + (s2.lon - s1.lon) * t;
             }
         }
+        self.sync_trains_buffer();
     }
 
     pub fn sim_time_minutes(&self) -> u32 {
@@ -401,7 +429,7 @@ mod tests {
             route_station_ids: vec!["1".into(), "2".into()],
             current_station_idx: 0,
             progress_to_next: 0.0,
-            dwell_remaining_sec: 0,
+            dwell_remaining_sec: 20,
             delay_sec: 0,
             lat: 40.40,
             lon: -3.69,
@@ -555,5 +583,72 @@ mod tests {
         assert_eq!(c.year, 2);
         assert!(!c.is_fired());
         assert_eq!(c.drivers + c.station_staff + c.maint_staff, 1200);
+    }
+
+    #[test]
+    fn train_buffer_matches_train_count() {
+        let mut sim = Simulation::new(1, 480);
+        sim.trains.push(Train {
+            id: "T1".into(),
+            line_id: "C-1".into(),
+            line_short: "C-1".into(),
+            series: "446".into(),
+            capacity: 750,
+            passengers: 100,
+            speed_kmh: 80.0,
+            departure_minute: 480,
+            active: true,
+            route_station_ids: vec![],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 20,
+            delay_sec: 0,
+            lat: 40.4,
+            lon: -3.7,
+        });
+        sim.step(1);
+        assert_eq!(sim.trains_buffer_len(), 8);
+    }
+
+    #[test]
+    fn speed_is_zero_when_dwelling() {
+        let mut sim = Simulation::new(2, 480);
+        sim.trains.push(Train {
+            id: "T1".into(),
+            line_id: "C-1".into(),
+            line_short: "C-1".into(),
+            series: "446".into(),
+            capacity: 750,
+            passengers: 0,
+            speed_kmh: 80.0,
+            departure_minute: 480,
+            active: true,
+            route_station_ids: vec![],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 25,
+            delay_sec: 0,
+            lat: 40.4,
+            lon: -3.7,
+        });
+        sim.step(5);
+        assert_eq!(sim.trains_buffer[3], 0.0);
+    }
+
+    #[test]
+    fn scale_8x_advances_8_times_1x() {
+        let mut s1 = Simulation::new(3, 480);
+        let mut s8 = Simulation::new(3, 480);
+        s1.step(60);
+        s8.step(480);
+        assert_eq!(s8.sim_time_minutes() - 480, (s1.sim_time_minutes() - 480) * 8);
+    }
+
+    #[test]
+    fn career_initial_state_is_year_1() {
+        let c = CareerEngine::new();
+        assert_eq!(c.year, 1);
+        assert!((c.budget_m() - 12.0).abs() < 0.01);
+        assert!(!c.is_fired());
     }
 }

@@ -82,12 +82,40 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
   test('abre el mapa real con PMTiles sin errores de worker', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./');
     await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
     await page.locator('#view-real').click();
     await expect(page.locator('#real-map canvas.maplibregl-canvas')).toBeVisible({ timeout: 15000 });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(3000);
+    console.log('REAL MAP ERRORS:', errors);
+    await page.waitForFunction(() => {
+      const m = (window as unknown as { __map?: { loaded: () => boolean } }).__map;
+      return Boolean(m && m.loaded());
+    }, { timeout: 15000 });
+
+    const diag = await page.evaluate(() => {
+      const m = (window as unknown as { __map: { getCenter: () => { lng: number; lat: number }; getZoom: () => number; isStyleLoaded: () => boolean; getStyle: () => { sources: Record<string, unknown>; layers: Array<{ id: string }> }; queryRenderedFeatures: () => Array<{ layer: { id: string } }> } }).__map;
+      return {
+        center: m.getCenter(),
+        zoom: m.getZoom(),
+        styleLoaded: m.isStyleLoaded(),
+        sources: Object.keys(m.getStyle().sources),
+        layers: m.getStyle().layers.map((l) => l.id),
+        renderedCount: m.queryRenderedFeatures().length,
+      };
+    });
+
+    expect(diag.center.lng).toBeGreaterThan(-4.5);
+    expect(diag.center.lng).toBeLessThan(-3.1);
+    expect(diag.center.lat).toBeGreaterThan(39.9);
+    expect(diag.center.lat).toBeLessThan(41.1);
+    expect(diag.sources).toContain('cercanias-lines');
+    expect(diag.sources).toContain('cercanias-stations');
+    expect(diag.renderedCount).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 });

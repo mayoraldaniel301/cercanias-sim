@@ -82,7 +82,7 @@ export async function mountRealMap(
   onSelectStation: (name: string) => void
 ) {
   const maplibregl = await import('maplibre-gl');
-  (maplibregl as unknown as { setWorkerUrl: (u: string) => void }).setWorkerUrl('./maplibre-gl-worker.js');
+  (maplibregl as unknown as { setWorkerUrl: (u: string) => void }).setWorkerUrl('./maplibre-gl-worker.mjs');
 
   if (!protocolAdded) {
     const protocol = new Protocol();
@@ -96,6 +96,8 @@ export async function mountRealMap(
     center: [-3.7038, 40.4168],
     zoom: 10.5,
   });
+
+  (window as unknown as { __map?: unknown }).__map = map;
 
   map.on('load', async () => {
     try {

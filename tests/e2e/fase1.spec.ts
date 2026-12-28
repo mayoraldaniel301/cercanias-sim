@@ -68,4 +68,13 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     }
     await expect(page.locator('#inspector-content')).not.toBeEmpty();
   });
+
+  test('permite jugar un año de carrera de gestor', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await page.locator('#career-btn').click();
+    await expect(page.locator('#career-body')).toContainText('Año 1');
+    await page.locator('#career-next-year').click();
+    await expect(page.locator('#career-body')).toContainText('Año 2');
+  });
 });

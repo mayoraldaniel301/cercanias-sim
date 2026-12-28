@@ -62,6 +62,21 @@ export function getTimeBandLabel(minutes: number): string {
   return 'Noche';
 }
 
+export function migrateCareerSave(raw: Record<string, unknown>) {
+  if (raw.version === 2) return raw;
+  return {
+    version: 2,
+    year: Number(raw.year || 1),
+    budgetM: Number(raw.budgetM || 12.0),
+    fleet: Number(raw.fleet || 85),
+    drivers: 520,
+    stationStaff: 420,
+    maintStaff: 260,
+    worksLevel: Number(raw.worksLevel || 1),
+    lastEval: String(raw.lastEval || 'Inicio de mandato'),
+  };
+}
+
 function parseDepartureMinutes(hhmmss: string): number {
   const [h, m] = hhmmss.split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return 330;

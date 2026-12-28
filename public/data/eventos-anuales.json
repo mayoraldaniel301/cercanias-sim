@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "elecciones_1",
+      "category": "elecciones",
+      "title": {
+        "es": "Cambio de prioridades presupuestarias tras elecciones (#1)",
+        "en": "Budget priority shift after elections (#1)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -4.3,
+      "demandDeltaPct": 0.02,
+      "satisfactionDelta": -2
+    },
+    {
+      "id": "huelga_2",
+      "category": "huelga",
+      "title": {
+        "es": "Conflictividad laboral en turnos de conducción (#1)",
+        "en": "Labor dispute in driving shifts (#1)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -4.2,
+      "demandDeltaPct": -0.05,
+      "satisfactionDelta": -6
+    },
+    {
+      "id": "gran_evento_3",
+      "category": "gran_evento",
+      "title": {
+        "es": "Gran cita internacional en Madrid (feria y conciertos) (#1)",
+        "en": "Major international event in Madrid (fair & concerts) (#1)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 5.3,
+      "demandDeltaPct": 0.12,
+      "satisfactionDelta": 3
+    },
+    {
+      "id": "crisis_4",
+      "category": "crisis",
+      "title": {
+        "es": "Repunte del coste energético de tracción (#1)",
+        "en": "Traction energy cost spike (#1)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -6.8,
+      "demandDeltaPct": 0,
+      "satisfactionDelta": -1
+    },
+    {
+      "id": "tecnologia_5",
+      "category": "tecnologia",
+      "title": {
+        "es": "Mejora de señalización y ahorro energético (#1)",
+        "en": "Signalling and energy-saving upgrade (#1)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 3.2,
+      "demandDeltaPct": 0.04,
+      "satisfactionDelta": 5
+    },
+    {
+      "id": "elecciones_6",
+      "category": "elecciones",
+      "title": {
+        "es": "Cambio de prioridades presupuestarias tras elecciones (#2)",
+        "en": "Budget priority shift after elections (#2)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -2.7,
+      "demandDeltaPct": 0.02,
+      "satisfactionDelta": -2
+    },
+    {
+      "id": "huelga_7",
+      "category": "huelga",
+      "title": {
+        "es": "Conflictividad laboral en turnos de conducción (#2)",
+        "en": "Labor dispute in driving shifts (#2)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -5,
+      "demandDeltaPct": -0.05,
+      "satisfactionDelta": -6
+    },
+    {
+      "id": "gran_evento_8",
+      "category": "gran_evento",
+      "title": {
+        "es": "Gran cita internacional en Madrid (feria y conciertos) (#2)",
+        "en": "Major international event in Madrid (fair & concerts) (#2)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 4.5,
+      "demandDeltaPct": 0.12,
+      "satisfactionDelta": 3
+    },
+    {
+      "id": "crisis_9",
+      "category": "crisis",
+      "title": {
+        "es": "Repunte del coste energético de tracción (#2)",
+        "en": "Traction energy cost spike (#2)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -5.2,
+      "demandDeltaPct": 0,
+      "satisfactionDelta": -1
+    },
+    {
+      "id": "tecnologia_10",
+      "category": "tecnologia",
+      "title": {
+        "es": "Mejora de señalización y ahorro energético (#2)",
+        "en": "Signalling and energy-saving upgrade (#2)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 2.4,
+      "demandDeltaPct": 0.04,
+      "satisfactionDelta": 5
+    },
+    {
+      "id": "elecciones_11",
+      "category": "elecciones",
+      "title": {
+        "es": "Cambio de prioridades presupuestarias tras elecciones (#3)",
+        "en": "Budget priority shift after elections (#3)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -3.5,
+      "demandDeltaPct": 0.02,
+      "satisfactionDelta": -2
+    },
+    {
+      "id": "huelga_12",
+      "category": "huelga",
+      "title": {
+        "es": "Conflictividad laboral en turnos de conducción (#3)",
+        "en": "Labor dispute in driving shifts (#3)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -3.4,
+      "demandDeltaPct": -0.05,
+      "satisfactionDelta": -6
+    },
+    {
+      "id": "gran_evento_13",
+      "category": "gran_evento",
+      "title": {
+        "es": "Gran cita internacional en Madrid (feria y conciertos) (#3)",
+        "en": "Major international event in Madrid (fair & concerts) (#3)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 3.7,
+      "demandDeltaPct": 0.12,
+      "satisfactionDelta": 3
+    },
+    {
+      "id": "crisis_14",
+      "category": "crisis",
+      "title": {
+        "es": "Repunte del coste energético de tracción (#3)",
+        "en": "Traction energy cost spike (#3)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -6,
+      "demandDeltaPct": 0,
+      "satisfactionDelta": -1
+    },
+    {
+      "id": "tecnologia_15",
+      "category": "tecnologia",
+      "title": {
+        "es": "Mejora de señalización y ahorro energético (#3)",
+        "en": "Signalling and energy-saving upgrade (#3)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 4,
+      "demandDeltaPct": 0.04,
+      "satisfactionDelta": 5
+    },
+    {
+      "id": "elecciones_16",
+      "category": "elecciones",
+      "title": {
+        "es": "Cambio de prioridades presupuestarias tras elecciones (#4)",
+        "en": "Budget priority shift after elections (#4)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -4.3,
+      "demandDeltaPct": 0.02,
+      "satisfactionDelta": -2
+    },
+    {
+      "id": "huelga_17",
+      "category": "huelga",
+      "title": {
+        "es": "Conflictividad laboral en turnos de conducción (#4)",
+        "en": "Labor dispute in driving shifts (#4)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -4.2,
+      "demandDeltaPct": -0.05,
+      "satisfactionDelta": -6
+    },
+    {
+      "id": "gran_evento_18",
+      "category": "gran_evento",
+      "title": {
+        "es": "Gran cita internacional en Madrid (feria y conciertos) (#4)",
+        "en": "Major international event in Madrid (fair & concerts) (#4)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 5.3,
+      "demandDeltaPct": 0.12,
+      "satisfactionDelta": 3
+    },
+    {
+      "id": "crisis_19",
+      "category": "crisis",
+      "title": {
+        "es": "Repunte del coste energético de tracción (#4)",
+        "en": "Traction energy cost spike (#4)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -6.8,
+      "demandDeltaPct": 0,
+      "satisfactionDelta": -1
+    },
+    {
+      "id": "tecnologia_20",
+      "category": "tecnologia",
+      "title": {
+        "es": "Mejora de señalización y ahorro energético (#4)",
+        "en": "Signalling and energy-saving upgrade (#4)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 3.2,
+      "demandDeltaPct": 0.04,
+      "satisfactionDelta": 5
+    },
+    {
+      "id": "elecciones_21",
+      "category": "elecciones",
+      "title": {
+        "es": "Cambio de prioridades presupuestarias tras elecciones (#5)",
+        "en": "Budget priority shift after elections (#5)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -2.7,
+      "demandDeltaPct": 0.02,
+      "satisfactionDelta": -2
+    },
+    {
+      "id": "huelga_22",
+      "category": "huelga",
+      "title": {
+        "es": "Conflictividad laboral en turnos de conducción (#5)",
+        "en": "Labor dispute in driving shifts (#5)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -5,
+      "demandDeltaPct": -0.05,
+      "satisfactionDelta": -6
+    },
+    {
+      "id": "gran_evento_23",
+      "category": "gran_evento",
+      "title": {
+        "es": "Gran cita internacional en Madrid (feria y conciertos) (#5)",
+        "en": "Major international event in Madrid (fair & concerts) (#5)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 4.5,
+      "demandDeltaPct": 0.12,
+      "satisfactionDelta": 3
+    },
+    {
+      "id": "crisis_24",
+      "category": "crisis",
+      "title": {
+        "es": "Repunte del coste energético de tracción (#5)",
+        "en": "Traction energy cost spike (#5)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -5.2,
+      "demandDeltaPct": 0,
+      "satisfactionDelta": -1
+    },
+    {
+      "id": "tecnologia_25",
+      "category": "tecnologia",
+      "title": {
+        "es": "Mejora de señalización y ahorro energético (#5)",
+        "en": "Signalling and energy-saving upgrade (#5)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 2.4,
+      "demandDeltaPct": 0.04,
+      "satisfactionDelta": 5
+    },
+    {
+      "id": "elecciones_26",
+      "category": "elecciones",
+      "title": {
+        "es": "Cambio de prioridades presupuestarias tras elecciones (#6)",
+        "en": "Budget priority shift after elections (#6)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -3.5,
+      "demandDeltaPct": 0.02,
+      "satisfactionDelta": -2
+    },
+    {
+      "id": "huelga_27",
+      "category": "huelga",
+      "title": {
+        "es": "Conflictividad laboral en turnos de conducción (#6)",
+        "en": "Labor dispute in driving shifts (#6)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -3.4,
+      "demandDeltaPct": -0.05,
+      "satisfactionDelta": -6
+    },
+    {
+      "id": "gran_evento_28",
+      "category": "gran_evento",
+      "title": {
+        "es": "Gran cita internacional en Madrid (feria y conciertos) (#6)",
+        "en": "Major international event in Madrid (fair & concerts) (#6)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 3.7,
+      "demandDeltaPct": 0.12,
+      "satisfactionDelta": 3
+    },
+    {
+      "id": "crisis_29",
+      "category": "crisis",
+      "title": {
+        "es": "Repunte del coste energético de tracción (#6)",
+        "en": "Traction energy cost spike (#6)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": -6,
+      "demandDeltaPct": 0,
+      "satisfactionDelta": -1
+    },
+    {
+      "id": "tecnologia_30",
+      "category": "tecnologia",
+      "title": {
+        "es": "Mejora de señalización y ahorro energético (#6)",
+        "en": "Signalling and energy-saving upgrade (#6)"
+      },
+      "description": {
+        "es": "Evento anual de impacto operativo y presupuestario (estimación del juego).",
+        "en": "Annual operational and budget impact event (game estimate)."
+      },
+      "budgetDeltaM": 4,
+      "demandDeltaPct": 0.04,
+      "satisfactionDelta": 5
+    }
+  ]
+}

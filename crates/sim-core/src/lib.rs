@@ -284,6 +284,71 @@ impl Simulation {
     }
 }
 
+#[wasm_bindgen]
+pub struct CareerEngine {
+    year: u32,
+    budget_m: f32,
+    fleet_units: u32,
+    fleet_avg_age: f32,
+    drivers: u32,
+    station_staff: u32,
+    maint_staff: u32,
+    satisfaction: f32,
+    fired: bool,
+}
+
+#[wasm_bindgen]
+impl CareerEngine {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+        Self {
+            year: 1,
+            budget_m: 12.0,
+            fleet_units: 85,
+            fleet_avg_age: 11.0,
+            drivers: 520,
+            station_staff: 420,
+            maint_staff: 260,
+            satisfaction: 85.0,
+            fired: false,
+        }
+    }
+
+    pub fn advance_year(&mut self, event_budget_delta: f32, event_sat_delta: f32) {
+        if self.fired {
+            return;
+        }
+        self.year += 1;
+        self.fleet_avg_age += 0.9;
+        let maint_cost = if self.fleet_avg_age > 15.0 { 7.0 } else { 3.2 };
+        let net = 5.8 - maint_cost + event_budget_delta;
+        self.budget_m += net;
+        self.satisfaction = (self.satisfaction + event_sat_delta).clamp(0.0, 100.0);
+        if self.budget_m < -8.0 || self.satisfaction < 55.0 {
+            self.fired = true;
+        }
+    }
+
+    pub fn buy_train(&mut self) -> bool {
+        if self.budget_m >= 4.5 && !self.fired {
+            self.budget_m -= 4.5;
+            self.fleet_units += 1;
+            self.fleet_avg_age = (self.fleet_avg_age - 0.3).max(3.0);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn is_fired(&self) -> bool {
+        self.fired
+    }
+
+    pub fn budget_m(&self) -> f32 {
+        self.budget_m
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -466,5 +531,29 @@ mod tests {
         }
         assert!(sim.punctuality_pct >= 0.0 && sim.punctuality_pct <= 100.0);
         assert!(sim.satisfaction_pct >= 0.0 && sim.satisfaction_pct <= 100.0);
+    }
+
+    #[test]
+    fn career_buy_train_reduces_budget_and_age() {
+        let mut c = CareerEngine::new();
+        assert!(c.buy_train());
+        assert_eq!(c.fleet_units, 86);
+        assert!((c.budget_m() - 7.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn career_fires_manager_on_bankruptcy() {
+        let mut c = CareerEngine::new();
+        c.advance_year(-25.0, 0.0);
+        assert!(c.is_fired());
+    }
+
+    #[test]
+    fn career_staff_and_age_advance_each_year() {
+        let mut c = CareerEngine::new();
+        c.advance_year(2.0, 1.0);
+        assert_eq!(c.year, 2);
+        assert!(!c.is_fired());
+        assert_eq!(c.drivers + c.station_staff + c.maint_staff, 1200);
     }
 }

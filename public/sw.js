@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cercanias-sim-v2';
+const CACHE_NAME = 'cercanias-sim-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -53,6 +53,19 @@ self.addEventListener('fetch', (event) => {
           },
         });
       })
+    );
+    return;
+  }
+
+  if (req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || Response.error()))
     );
     return;
   }

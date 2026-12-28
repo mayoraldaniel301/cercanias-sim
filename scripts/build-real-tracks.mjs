@@ -215,10 +215,66 @@ function douglasPeucker(pts, eps) {
 }
 
 const stMap = new Map(red.stations.map((s) => [s.id, s]));
+
+// Cargar shapes.txt del GTFS estático (.tmp-gtfs/) como respaldo para huecos de OSM
+const gtfsShapesByLine = new Map();
+if (fs.existsSync('.tmp-gtfs/routes.txt') && fs.existsSync('.tmp-gtfs/trips.txt') && fs.existsSync('.tmp-gtfs/shapes.txt')) {
+  const parseCsv = (file) => {
+    const lines = fs.readFileSync(file, 'utf8').trim().split(/\r?\n/);
+    const hdr = lines[0].split(',').map((h) => h.trim());
+    return lines.slice(1).map((line) => {
+      const cols = line.split(',');
+      const obj = {};
+      for (let i = 0; i < hdr.length; i++) obj[hdr[i]] = (cols[i] || '').trim();
+      return obj;
+    });
+  };
+  const routeIdToShort = new Map();
+  for (const r of parseCsv('.tmp-gtfs/routes.txt')) {
+    if (r.route_id && r.route_short_name) routeIdToShort.set(r.route_id, r.route_short_name);
+  }
+  const shapeIdToShort = new Map();
+  for (const tr of parseCsv('.tmp-gtfs/trips.txt')) {
+    const sh = routeIdToShort.get(tr.route_id);
+    if (sh && tr.shape_id && !shapeIdToShort.has(tr.shape_id)) shapeIdToShort.set(tr.shape_id, sh);
+  }
+  const shapesById = new Map();
+  for (const sp of parseCsv('.tmp-gtfs/shapes.txt')) {
+    if (!shapeIdToShort.has(sp.shape_id)) continue;
+    if (!shapesById.has(sp.shape_id)) shapesById.set(sp.shape_id, []);
+    shapesById.get(sp.shape_id).push({
+      seq: Number(sp.shape_pt_sequence || 0),
+      coord: [Number(sp.shape_pt_lon), Number(sp.shape_pt_lat)],
+    });
+  }
+  for (const [shapeId, pts] of shapesById.entries()) {
+    const sh = shapeIdToShort.get(shapeId);
+    pts.sort((a, b) => a.seq - b.seq);
+    const coords = pts.map((p) => p.coord);
+    const prev = gtfsShapesByLine.get(sh);
+    if (!prev || coords.length > prev.length) gtfsShapesByLine.set(sh, coords);
+  }
+}
+
+function findGtfsSubpath(shortName, aCoord, bCoord) {
+  const shape = gtfsShapesByLine.get(shortName);
+  if (!shape || shape.length < 2) return null;
+  let ia = -1, da = Infinity, ib = -1, db = Infinity;
+  for (let i = 0; i < shape.length; i++) {
+    const d1 = distM(aCoord, shape[i]);
+    if (d1 < da) { da = d1; ia = i; }
+    const d2 = distM(bCoord, shape[i]);
+    if (d2 < db) { db = d2; ib = i; }
+  }
+  if (da > 600 || db > 600 || ia < 0 || ib < 0 || ia === ib) return null;
+  return ia < ib ? shape.slice(ia, ib + 1) : shape.slice(ib, ia + 1).reverse();
+}
+
 const highFeatures = [];
 const renderFeatures = [];
 const lowFeatures = [];
-const missingPairs = [];
+const nonOsmSegments = [];
+let osmSegmentsCount = 0;
 
 // Pick the longest canonical variant per shortName (avoiding short sub-variants like 4-stop C8a)
 const bestByShort = new Map();
@@ -233,21 +289,40 @@ for (const line of bestByShort.values()) {
 
   const fullPts = [];
   const segTunnels = [];
+  const segSources = [];
   for (let i = 1; i < line.stationIds.length; i++) {
     const s1 = stMap.get(line.stationIds[i - 1]);
     const s2 = stMap.get(line.stationIds[i]);
     if (!s1 || !s2) continue;
     const sub = findRailPath([s1.lon, s1.lat], [s2.lon, s2.lat]);
     if (!sub || sub.length < 2) {
-      missingPairs.push(`${line.shortName}: ${s1.name} -> ${s2.name}`);
-      if (fullPts.length === 0) fullPts.push([s1.lon, s1.lat]);
-      fullPts.push([s2.lon, s2.lat]);
-      segTunnels.push(false);
+      const gtfsSub = findGtfsSubpath(line.shortName, [s1.lon, s1.lat], [s2.lon, s2.lat]);
+      if (gtfsSub && gtfsSub.length >= 2) {
+        nonOsmSegments.push({ line: line.shortName, from: s1.name, to: s2.name, source: 'gtfs_shape', tunnel: false });
+        for (let k = 0; k < gtfsSub.length; k++) {
+          if (k === 0 && fullPts.length > 0) continue;
+          fullPts.push([Number(gtfsSub[k][0].toFixed(6)), Number(gtfsSub[k][1].toFixed(6))]);
+          segTunnels.push(false);
+          segSources.push('gtfs_shape');
+        }
+      } else {
+        nonOsmSegments.push({ line: line.shortName, from: s1.name, to: s2.name, source: 'estimated', tunnel: false });
+        if (fullPts.length === 0) {
+          fullPts.push([s1.lon, s1.lat]);
+          segTunnels.push(false);
+          segSources.push('estimated');
+        }
+        fullPts.push([s2.lon, s2.lat]);
+        segTunnels.push(false);
+        segSources.push('estimated');
+      }
     } else {
+      osmSegmentsCount++;
       for (let k = 0; k < sub.length; k++) {
         if (k === 0 && fullPts.length > 0) continue;
         fullPts.push([Number(sub[k].coord[0].toFixed(6)), Number(sub[k].coord[1].toFixed(6))]);
         segTunnels.push(Boolean(sub[k].tunnel));
+        segSources.push('osm');
       }
     }
   }
@@ -267,22 +342,25 @@ for (const line of bestByShort.values()) {
     geometry: { type: 'LineString', coordinates: lowCoords },
   });
 
-  // Split renderFeatures by tunnel flag
+  // Split renderFeatures by (tunnel, source) so fallback/estimated never render as OSM tunnel or solid rail
   let curTunnel = segTunnels[0] ?? false;
+  let curSource = segSources[0] ?? 'osm';
   let chunk = [fullPts[0]];
   for (let i = 1; i < fullPts.length; i++) {
     const t = segTunnels[i] ?? curTunnel;
+    const src = segSources[i] ?? curSource;
     chunk.push(fullPts[i]);
-    if (t !== curTunnel || i === fullPts.length - 1) {
+    if (t !== curTunnel || src !== curSource || i === fullPts.length - 1) {
       if (chunk.length >= 2) {
         const simp = douglasPeucker(chunk, 0.00003).map((c) => [Number(c[0].toFixed(6)), Number(c[1].toFixed(6))]);
         renderFeatures.push({
           type: 'Feature',
-          properties: { shortName: line.shortName, color: line.color, tunnel: curTunnel },
+          properties: { shortName: line.shortName, color: line.color, tunnel: curTunnel, source: curSource },
           geometry: { type: 'LineString', coordinates: simp },
         });
       }
       curTunnel = t;
+      curSource = src;
       chunk = [fullPts[i]];
     }
   }
@@ -310,16 +388,30 @@ const md = [
   '|---|---|---|---|---:|---:|',
   ...cps.map((cp, i) => `| ${cp.id} | ${cp.zone} | ${cp.type} | ${cp.line} | ${beforeMeasures[i]} | ${afterMeasures[i]} |`),
   '',
-  `- **Tramos sin conexión en grafo OSM:** ${missingPairs.length} (${missingPairs.join('; ') || 'ninguno'})`,
+  `- **Tramos \`osm\` continuos:** ${osmSegmentsCount} · **Tramos \`gtfs_shape\`:** ${nonOsmSegments.filter((s) => s.source === 'gtfs_shape').length} · **Tramos \`estimated\`:** ${nonOsmSegments.filter((s) => s.source === 'estimated').length}`,
   `- **Máximo desvío después:** **${Math.max(...afterMeasures)} m** (media **${Math.round(afterMeasures.reduce((a, b) => a + b, 0) / afterMeasures.length)} m**).`,
 ].join('\n');
+
+const tramosDoc = [
+  '# Fuente de Geometría por Tramo (`osm` / `gtfs_shape` / `estimated`)',
+  '',
+  `- **Tramos reales \`osm\` (\`railway=rail\`):** ${osmSegmentsCount} tramos entre estaciones consecutivas.`,
+  `- **Tramos de respaldo \`gtfs_shape\` (\`shapes.txt\`):** ${nonOsmSegments.filter((s) => s.source === 'gtfs_shape').length} tramos.`,
+  `- **Tramos mínimos \`estimated\` (sin OSM ni shape cercano):** ${nonOsmSegments.filter((s) => s.source === 'estimated').length} tramos.`,
+  '',
+  '| Línea | Origen | Destino | Fuente (`source`) | `tunnel` |',
+  '|---|---|---|---|---|',
+  ...nonOsmSegments.map((s) => `| ${s.line} | ${s.from} | ${s.to} | \`${s.source}\` | \`${s.tunnel}\` |`),
+].join('\n');
+fs.writeFileSync('docs/auditoria/tramos-sin-geometria.md', tramosDoc, 'utf8');
 
 fs.writeFileSync('docs/auditoria/vias-desvio.md', md, 'utf8');
 console.log(JSON.stringify({
   linesBuilt: highFeatures.length,
   renderChunks: renderFeatures.length,
   tunnelChunks: renderFeatures.filter((f) => f.properties.tunnel).length,
-  missingPairs,
+  osmSegmentsCount,
+  nonOsmSegments,
   maxBeforeM: Math.max(...beforeMeasures),
   maxAfterM: Math.max(...afterMeasures),
   avgAfterM: Math.round(afterMeasures.reduce((a, b) => a + b, 0) / afterMeasures.length),

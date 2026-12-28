@@ -262,4 +262,19 @@ describe('Visual speed & real lateral track offset', () => {
     const red = fs.readFileSync('public/data/red-madrid.json', 'utf8');
     expect(red).not.toContain('Méndez Álvaro P.V.');
   });
+
+  it('marks non-OSM gaps as gtfs_shape/estimated (never fake tunnel=true) with differentiated layers in real-map.ts', () => {
+    const render = JSON.parse(fs.readFileSync('public/data/vias-madrid-render.geojson', 'utf8'));
+    const est = (render.features || []).filter((f: { properties?: { source?: string; tunnel?: boolean } }) => f.properties?.source === 'estimated');
+    const gtfs = (render.features || []).filter((f: { properties?: { source?: string; tunnel?: boolean } }) => f.properties?.source === 'gtfs_shape');
+    for (const f of [...est, ...gtfs]) {
+      expect(f.properties.tunnel).toBe(false);
+    }
+    const realMapSrc = fs.readFileSync('src/real-map.ts', 'utf8');
+    expect(realMapSrc).toContain('cercanias-gtfs-fallback-layer');
+    expect(realMapSrc).toContain('cercanias-estimated-layer');
+    const doc = fs.readFileSync('docs/auditoria/tramos-sin-geometria.md', 'utf8');
+    expect(doc).toContain('`gtfs_shape`');
+    expect(doc).toContain('`estimated`');
+  });
 });

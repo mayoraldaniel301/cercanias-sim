@@ -236,11 +236,11 @@ function addNetworkAndTrainLayers(
       type: 'line',
       source: 'cercanias-lines',
       minzoom: satOn ? 0 : 11.5,
-      filter: ['!=', ['get', 'tunnel'], true] as unknown as ['==', string, string],
+      filter: ['all', ['!=', ['get', 'tunnel'], true], ['==', ['coalesce', ['get', 'source'], 'osm'], 'osm']] as unknown as ['==', string, string],
       paint: {
         'line-color': satOn || theme === 'dark' ? '#020617' : '#ffffff',
         'line-width': satOn ? 7 : 6,
-        'line-opacity': satOn ? 0.95 : 0.85,
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, satOn ? 0.92 : 0.85, 14.8, 0],
       },
     });
   }
@@ -249,11 +249,11 @@ function addNetworkAndTrainLayers(
       id: 'cercanias-lines-layer',
       type: 'line',
       source: 'cercanias-lines',
-      filter: ['!=', ['get', 'tunnel'], true] as unknown as ['==', string, string],
+      filter: ['all', ['!=', ['get', 'tunnel'], true], ['==', ['coalesce', ['get', 'source'], 'osm'], 'osm']] as unknown as ['==', string, string],
       paint: {
         'line-color': ['get', 'color'],
-        'line-width': 3.5,
-        'line-opacity': 0.95,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 15.2, 1.4],
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0.95, 15.2, 0.35],
       },
     });
   }
@@ -265,9 +265,37 @@ function addNetworkAndTrainLayers(
       filter: ['==', ['get', 'tunnel'], true] as unknown as ['==', string, string],
       paint: {
         'line-color': ['get', 'color'],
-        'line-width': 2.8,
-        'line-opacity': 0.72,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 13, 2.8, 15.2, 1.3],
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0.72, 15.2, 0.32],
         'line-dasharray': [2.5, 2],
+      },
+    });
+  }
+  if (!map.getLayer('cercanias-gtfs-fallback-layer')) {
+    map.addLayer({
+      id: 'cercanias-gtfs-fallback-layer',
+      type: 'line',
+      source: 'cercanias-lines',
+      filter: ['==', ['get', 'source'], 'gtfs_shape'] as unknown as ['==', string, string],
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': 2.0,
+        'line-opacity': 0.75,
+        'line-dasharray': [1.2, 2],
+      },
+    });
+  }
+  if (!map.getLayer('cercanias-estimated-layer')) {
+    map.addLayer({
+      id: 'cercanias-estimated-layer',
+      type: 'line',
+      source: 'cercanias-lines',
+      filter: ['==', ['get', 'source'], 'estimated'] as unknown as ['==', string, string],
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': 1.6,
+        'line-opacity': 0.55,
+        'line-dasharray': [0.5, 2.5],
       },
     });
   }
@@ -291,8 +319,10 @@ function addNetworkAndTrainLayers(
       paint: {
         'circle-radius': ['case', ['get', 'isHub'], 6, 3.5],
         'circle-color': '#ffffff',
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 1, 15, 0.25],
         'circle-stroke-width': 2,
         'circle-stroke-color': '#0f172a',
+        'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 1, 15, 0.25],
       },
     });
   }
@@ -386,8 +416,8 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
 
   // Etiquetas permanentes con halo para las 5 estaciones principales (anclas separadas para evitar solapes)
   const MAIN_HUBS: Array<{ id: string; label: string; anchor: 'left' | 'right' | 'top-left' | 'bottom-left'; offset: [number, number] }> = [
-    { id: '18000', label: 'Atocha', anchor: 'bottom-left', offset: [10, -4] },
-    { id: '17000', label: 'Chamartín', anchor: 'left', offset: [10, 0] },
+    { id: '18000', label: 'Atocha', anchor: 'bottom-left', offset: [18, -10] },
+    { id: '17000', label: 'Chamartín', anchor: 'left', offset: [22, 0] },
     { id: '18101', label: 'Sol', anchor: 'right', offset: [-10, -4] },
     { id: '18002', label: 'Nuevos Ministerios', anchor: 'left', offset: [10, 0] },
     { id: '18003', label: 'Méndez Álvaro', anchor: 'top-left', offset: [8, 8] },

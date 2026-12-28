@@ -26,5 +26,5 @@
 | CP-17 | Las Rozas | Bifurcación C10 / C8 | C10 | 2 | 2 |
 | CP-18 | Villalba | Cabecera andenes C8/C10 | C8a | 21 | 21 |
 
-- **Tramos sin conexión en grafo OSM:** 3 (C5: Maestra Justa Freire-Polidep. Aluche -> Aluche; C9: Cercedilla -> Puerto de Navacerrada; C9: Puerto de Navacerrada -> Los Cotos)
+- **Tramos `osm` continuos:** 174 · **Tramos `gtfs_shape`:** 2 · **Tramos `estimated`:** 1
 - **Máximo desvío después:** **45 m** (media **13 m**).

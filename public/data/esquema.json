@@ -7,665 +7,760 @@
       "name": "Madrid-Príncipe Pío",
       "x": 600,
       "y": 400,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "10001",
       "name": "Aravaca",
-      "x": 540,
-      "y": 380,
-      "hub": false
+      "x": 560,
+      "y": 400,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10002",
       "name": "Pozuelo",
       "x": 520,
-      "y": 380,
-      "hub": false
+      "y": 400,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "10005",
       "name": "Las Rozas",
-      "x": 460,
-      "y": 340,
-      "hub": false
+      "x": 480,
+      "y": 360,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10007",
       "name": "Majadahonda",
       "x": 480,
       "y": 360,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "10010",
       "name": "El Barrial-Centro Comercial Pozuelo",
       "x": 520,
       "y": 360,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10100",
       "name": "Pinar de las Rozas",
-      "x": 460,
+      "x": 440,
       "y": 320,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "10101",
       "name": "Las Matas",
       "x": 440,
-      "y": 300,
-      "hub": false
+      "y": 280,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10103",
       "name": "Torrelodones",
-      "x": 380,
+      "x": 360,
       "y": 280,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "10104",
       "name": "Galapagar-La Navata",
       "x": 360,
-      "y": 260,
-      "hub": false
+      "y": 240,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10200",
       "name": "Villalba de Guadarrama",
       "x": 320,
-      "y": 220,
-      "hub": false
+      "y": 240,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "10201",
       "name": "San Yago",
-      "x": 300,
+      "x": 320,
       "y": 240,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10202",
       "name": "Las Zorreras-Navalquejigo",
-      "x": 300,
+      "x": 280,
       "y": 240,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "10203",
       "name": "El Escorial",
-      "x": 220,
-      "y": 260,
-      "hub": false
+      "x": 200,
+      "y": 280,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10204",
       "name": "Zarzalejo",
-      "x": 180,
-      "y": 300,
-      "hub": false
+      "x": 200,
+      "y": 320,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "10205",
       "name": "Robledo de Chavela",
-      "x": 100,
+      "x": 120,
       "y": 320,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "10206",
       "name": "Santa María de la Alameda-Peguerinos",
       "x": 80,
       "y": 280,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "12001",
       "name": "Los Negrales",
       "x": 320,
-      "y": 220,
-      "hub": false
+      "y": 200,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "12002",
       "name": "Alpedrete",
-      "x": 300,
+      "x": 320,
       "y": 200,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "12004",
       "name": "Collado Mediano",
-      "x": 300,
-      "y": 180,
-      "hub": false
+      "x": 320,
+      "y": 160,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "12005",
       "name": "Los Molinos-Guadarrama",
       "x": 280,
       "y": 160,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "12006",
       "name": "Cercedilla",
       "x": 280,
-      "y": 140,
-      "hub": false
+      "y": 120,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "12020",
       "name": "Puerto de Navacerrada",
-      "x": 340,
-      "y": 100,
-      "hub": false
+      "x": 320,
+      "y": 80,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "12023",
       "name": "Los Cotos",
-      "x": 380,
-      "y": 60,
-      "hub": false
+      "x": 360,
+      "y": 80,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "17000",
       "name": "Madrid-Chamartín-Clara Campoamor",
       "x": 640,
       "y": 360,
-      "hub": true
+      "hub": true,
+      "level": 1
     },
     {
       "id": "17001",
       "name": "Fuencarral",
       "x": 640,
-      "y": 340,
-      "hub": false
+      "y": 320,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "17003",
       "name": "El Goloso",
-      "x": 620,
+      "x": 600,
       "y": 280,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "17004",
       "name": "Tres Cantos",
       "x": 600,
-      "y": 260,
-      "hub": false
+      "y": 240,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "17005",
       "name": "Colmenar Viejo",
       "x": 560,
-      "y": 220,
-      "hub": false
+      "y": 200,
+      "hub": false,
+      "level": 1
     },
     {
       "id": "17009",
       "name": "Universidad-Cantoblanco",
-      "x": 620,
-      "y": 300,
-      "hub": false
+      "x": 640,
+      "y": 320,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "18000",
       "name": "Madrid-Atocha Cercanías",
       "x": 640,
-      "y": 420,
-      "hub": true
+      "y": 400,
+      "hub": true,
+      "level": 1
     },
     {
       "id": "18001",
       "name": "Madrid-Recoletos",
       "x": 640,
       "y": 400,
-      "hub": true
+      "hub": true,
+      "level": 1
     },
     {
       "id": "18002",
       "name": "Madrid-Nuevos Ministerios",
       "x": 640,
-      "y": 380,
-      "hub": true
+      "y": 400,
+      "hub": true,
+      "level": 1
     },
     {
       "id": "18003",
       "name": "Méndez Álvaro P.V.",
       "x": 640,
-      "y": 420,
-      "hub": false
+      "y": 440,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "18004",
       "name": "Delicias",
       "x": 640,
-      "y": 420,
-      "hub": false
+      "y": 440,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "18005",
       "name": "Pirámides",
-      "x": 620,
-      "y": 420,
-      "hub": false
+      "x": 600,
+      "y": 440,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "18101",
       "name": "Sol",
-      "x": 620,
-      "y": 420,
-      "hub": true
+      "x": 640,
+      "y": 400,
+      "hub": true,
+      "level": 1
     },
     {
       "id": "19001",
       "name": "Universidad Pontificia de Comillas",
       "x": 640,
-      "y": 300,
-      "hub": false
+      "y": 280,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "19002",
       "name": "Valdelasfuentes",
-      "x": 660,
-      "y": 300,
-      "hub": false
+      "x": 680,
+      "y": 280,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "19003",
       "name": "Alcobendas-San Sebastián de los Reyes",
       "x": 680,
-      "y": 300,
-      "hub": false
+      "y": 280,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35001",
       "name": "Leganés",
       "x": 560,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "35002",
       "name": "Fuenlabrada",
       "x": 520,
       "y": 520,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35009",
       "name": "Zarzaquemada",
-      "x": 580,
+      "x": 560,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "35010",
       "name": "La Serna-Fuenlabrada",
-      "x": 540,
+      "x": 520,
       "y": 520,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35011",
       "name": "Parque Polvoranca",
-      "x": 540,
-      "y": 500,
-      "hub": false
+      "x": 560,
+      "y": 520,
+      "hub": false,
+      "level": 1
     },
     {
       "id": "35012",
       "name": "Humanes",
-      "x": 500,
-      "y": 540,
-      "hub": false
+      "x": 520,
+      "y": 560,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35600",
       "name": "Aluche",
       "x": 560,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "35601",
       "name": "Maestra Justa Freire-Polidep. Aluche",
       "x": 560,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35602",
       "name": "Las Águilas",
-      "x": 540,
+      "x": 560,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "35603",
       "name": "Cuatro Vientos",
-      "x": 540,
+      "x": 520,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35604",
       "name": "San José de Valderas",
       "x": 520,
-      "y": 460,
-      "hub": false
+      "y": 480,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "35605",
       "name": "Alcorcón",
-      "x": 500,
-      "y": 460,
-      "hub": false
+      "x": 480,
+      "y": 480,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35606",
       "name": "Móstoles",
-      "x": 460,
+      "x": 480,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "35607",
       "name": "Móstoles-El Soto",
       "x": 440,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35608",
       "name": "Laguna",
-      "x": 580,
-      "y": 420,
-      "hub": false
+      "x": 600,
+      "y": 440,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "35609",
       "name": "Embajadores",
-      "x": 620,
-      "y": 420,
-      "hub": false
+      "x": 640,
+      "y": 440,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35610",
       "name": "Las Retamas",
       "x": 480,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "35702",
       "name": "Doce de Octubre",
-      "x": 620,
+      "x": 640,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "35703",
       "name": "Orcasitas",
-      "x": 620,
-      "y": 460,
-      "hub": false
+      "x": 640,
+      "y": 440,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "35704",
       "name": "Puente Alcocer",
-      "x": 620,
-      "y": 460,
-      "hub": false
+      "x": 600,
+      "y": 480,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "37001",
       "name": "Madrid-Villaverde Alto",
-      "x": 620,
+      "x": 600,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "37002",
       "name": "Getafe-Centro",
       "x": 600,
-      "y": 500,
-      "hub": false
+      "y": 520,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "37010",
       "name": "Las Margaritas",
       "x": 600,
-      "y": 500,
-      "hub": false
+      "y": 480,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "37011",
       "name": "Getafe-Sector 3",
-      "x": 580,
+      "x": 600,
       "y": 520,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "37012",
       "name": "Parla",
       "x": 560,
       "y": 560,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "60100",
       "name": "Madrid-Villaverde Bajo",
       "x": 640,
-      "y": 460,
-      "hub": false
+      "y": 480,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "60101",
       "name": "San Cristóbal Industrial",
-      "x": 620,
+      "x": 640,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "60102",
       "name": "Getafe-Industrial",
-      "x": 620,
-      "y": 500,
-      "hub": false
+      "x": 600,
+      "y": 520,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "60103",
       "name": "Pinto",
-      "x": 620,
+      "x": 640,
       "y": 560,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "60104",
       "name": "Valdemoro",
-      "x": 660,
+      "x": 640,
       "y": 600,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "60105",
       "name": "Ciempozuelos",
       "x": 720,
       "y": 640,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "60107",
       "name": "San Cristóbal de los Ángeles",
       "x": 640,
       "y": 480,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "60109",
       "name": "El Casar",
-      "x": 620,
-      "y": 500,
-      "hub": false
+      "x": 600,
+      "y": 480,
+      "hub": false,
+      "level": 1
     },
     {
       "id": "60200",
       "name": "Aranjuez",
-      "x": 700,
-      "y": 740,
-      "hub": false
+      "x": 720,
+      "y": 760,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70002",
       "name": "Asamblea de Madrid-Entrevías",
-      "x": 660,
+      "x": 640,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "70003",
       "name": "El Pozo",
-      "x": 660,
+      "x": 680,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70005",
       "name": "Vallecas",
-      "x": 700,
+      "x": 680,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "70100",
       "name": "Vicálvaro",
       "x": 720,
-      "y": 420,
-      "hub": false
+      "y": 440,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70101",
       "name": "San Fernando de Henares",
-      "x": 780,
-      "y": 380,
-      "hub": false
+      "x": 800,
+      "y": 400,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "70102",
       "name": "Torrejón de Ardoz",
       "x": 840,
-      "y": 380,
-      "hub": false
+      "y": 360,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70103",
       "name": "Alcalá de Henares",
-      "x": 940,
-      "y": 340,
-      "hub": false
+      "x": 960,
+      "y": 360,
+      "hub": false,
+      "level": 1
     },
     {
       "id": "70104",
       "name": "Meco",
       "x": 1000,
-      "y": 300,
-      "hub": false
+      "y": 320,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70105",
       "name": "Azuqueca",
       "x": 1040,
       "y": 280,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "70107",
       "name": "Alcalá de Henares-Universidad",
-      "x": 980,
-      "y": 340,
-      "hub": false
+      "x": 960,
+      "y": 320,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70108",
       "name": "Coslada",
       "x": 760,
       "y": 400,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "70109",
       "name": "Santa Eugenia",
       "x": 720,
       "y": 440,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70111",
       "name": "La Garena",
       "x": 920,
       "y": 360,
-      "hub": false
+      "hub": false,
+      "level": 2
     },
     {
       "id": "70112",
       "name": "Soto del Henares",
       "x": 880,
       "y": 360,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "70200",
       "name": "Guadalajara",
       "x": 1120,
-      "y": 220,
-      "hub": false
+      "y": 200,
+      "hub": false,
+      "level": 1
     },
     {
       "id": "97100",
       "name": "Pitis",
       "x": 600,
-      "y": 340,
-      "hub": false
+      "y": 360,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "97200",
       "name": "Mirasierra-Paco de Lucía",
-      "x": 620,
-      "y": 340,
-      "hub": false
+      "x": 600,
+      "y": 320,
+      "hub": false,
+      "level": 2
     },
     {
       "id": "97201",
       "name": "Madrid-Ramón y Cajal",
-      "x": 620,
-      "y": 340,
-      "hub": false
+      "x": 640,
+      "y": 360,
+      "hub": false,
+      "level": 3
     },
     {
       "id": "98003",
       "name": "Fuente de la Mora",
-      "x": 660,
+      "x": 640,
       "y": 360,
-      "hub": false
+      "hub": false,
+      "level": 1
     },
     {
       "id": "98304",
       "name": "Valdebebas",
-      "x": 700,
+      "x": 720,
       "y": 360,
-      "hub": false
+      "hub": false,
+      "level": 3
     },
     {
       "id": "98305",
       "name": "Madrid-Aeropuerto T4",
       "x": 720,
-      "y": 340,
-      "hub": false
+      "y": 360,
+      "hub": false,
+      "level": 2
     }
   ],
   "lines": [
@@ -681,6 +776,36 @@
         "98003",
         "98304",
         "98305"
+      ],
+      "path": [
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 720,
+          "y": 360
+        },
+        {
+          "x": 720,
+          "y": 360
+        }
       ]
     },
     {
@@ -706,6 +831,80 @@
         "18001",
         "18002",
         "17000"
+      ],
+      "path": [
+        {
+          "x": 320,
+          "y": 240
+        },
+        {
+          "x": 360,
+          "y": 240
+        },
+        {
+          "x": 360,
+          "y": 280
+        },
+        {
+          "x": 440,
+          "y": 280
+        },
+        {
+          "x": 440,
+          "y": 320
+        },
+        {
+          "x": 480,
+          "y": 360
+        },
+        {
+          "x": 480,
+          "y": 360
+        },
+        {
+          "x": 520,
+          "y": 360
+        },
+        {
+          "x": 520,
+          "y": 400
+        },
+        {
+          "x": 560,
+          "y": 400
+        },
+        {
+          "x": 600,
+          "y": 400
+        },
+        {
+          "x": 600,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 360
+        }
       ]
     },
     {
@@ -732,6 +931,84 @@
         "18001",
         "18002",
         "17000"
+      ],
+      "path": [
+        {
+          "x": 1120,
+          "y": 200
+        },
+        {
+          "x": 1040,
+          "y": 280
+        },
+        {
+          "x": 1000,
+          "y": 320
+        },
+        {
+          "x": 960,
+          "y": 320
+        },
+        {
+          "x": 960,
+          "y": 360
+        },
+        {
+          "x": 920,
+          "y": 360
+        },
+        {
+          "x": 880,
+          "y": 360
+        },
+        {
+          "x": 840,
+          "y": 360
+        },
+        {
+          "x": 800,
+          "y": 400
+        },
+        {
+          "x": 760,
+          "y": 400
+        },
+        {
+          "x": 720,
+          "y": 440
+        },
+        {
+          "x": 720,
+          "y": 440
+        },
+        {
+          "x": 680,
+          "y": 440
+        },
+        {
+          "x": 680,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 360
+        }
       ]
     },
     {
@@ -752,6 +1029,64 @@
         "60104",
         "60105",
         "60200"
+      ],
+      "path": [
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 480
+        },
+        {
+          "x": 640,
+          "y": 480
+        },
+        {
+          "x": 640,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 640,
+          "y": 560
+        },
+        {
+          "x": 640,
+          "y": 600
+        },
+        {
+          "x": 680,
+          "y": 640
+        },
+        {
+          "x": 720,
+          "y": 640
+        },
+        {
+          "x": 720,
+          "y": 760
+        }
       ]
     },
     {
@@ -773,6 +1108,64 @@
         "37002",
         "37011",
         "37012"
+      ],
+      "path": [
+        {
+          "x": 600,
+          "y": 240
+        },
+        {
+          "x": 600,
+          "y": 280
+        },
+        {
+          "x": 640,
+          "y": 320
+        },
+        {
+          "x": 640,
+          "y": 320
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 560,
+          "y": 560
+        }
       ]
     },
     {
@@ -795,6 +1188,68 @@
         "37002",
         "37011",
         "37012"
+      ],
+      "path": [
+        {
+          "x": 680,
+          "y": 280
+        },
+        {
+          "x": 680,
+          "y": 280
+        },
+        {
+          "x": 640,
+          "y": 280
+        },
+        {
+          "x": 640,
+          "y": 320
+        },
+        {
+          "x": 640,
+          "y": 320
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 560,
+          "y": 560
+        }
       ]
     },
     {
@@ -817,6 +1272,68 @@
         "37002",
         "37011",
         "37012"
+      ],
+      "path": [
+        {
+          "x": 560,
+          "y": 200
+        },
+        {
+          "x": 600,
+          "y": 240
+        },
+        {
+          "x": 600,
+          "y": 280
+        },
+        {
+          "x": 640,
+          "y": 320
+        },
+        {
+          "x": 640,
+          "y": 320
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 600,
+          "y": 520
+        },
+        {
+          "x": 560,
+          "y": 560
+        }
       ]
     },
     {
@@ -847,6 +1364,100 @@
         "35010",
         "35002",
         "35012"
+      ],
+      "path": [
+        {
+          "x": 440,
+          "y": 480
+        },
+        {
+          "x": 480,
+          "y": 480
+        },
+        {
+          "x": 480,
+          "y": 480
+        },
+        {
+          "x": 480,
+          "y": 480
+        },
+        {
+          "x": 520,
+          "y": 480
+        },
+        {
+          "x": 520,
+          "y": 440
+        },
+        {
+          "x": 560,
+          "y": 440
+        },
+        {
+          "x": 560,
+          "y": 440
+        },
+        {
+          "x": 560,
+          "y": 440
+        },
+        {
+          "x": 600,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 600,
+          "y": 480
+        },
+        {
+          "x": 560,
+          "y": 480
+        },
+        {
+          "x": 560,
+          "y": 480
+        },
+        {
+          "x": 560,
+          "y": 520
+        },
+        {
+          "x": 520,
+          "y": 520
+        },
+        {
+          "x": 520,
+          "y": 520
+        },
+        {
+          "x": 520,
+          "y": 560
+        }
       ]
     },
     {
@@ -858,6 +1469,24 @@
         "10205",
         "10204",
         "10203"
+      ],
+      "path": [
+        {
+          "x": 80,
+          "y": 280
+        },
+        {
+          "x": 120,
+          "y": 320
+        },
+        {
+          "x": 200,
+          "y": 320
+        },
+        {
+          "x": 200,
+          "y": 280
+        }
       ]
     },
     {
@@ -893,6 +1522,120 @@
         "70104",
         "70105",
         "70200"
+      ],
+      "path": [
+        {
+          "x": 600,
+          "y": 400
+        },
+        {
+          "x": 560,
+          "y": 400
+        },
+        {
+          "x": 520,
+          "y": 400
+        },
+        {
+          "x": 520,
+          "y": 360
+        },
+        {
+          "x": 480,
+          "y": 360
+        },
+        {
+          "x": 480,
+          "y": 360
+        },
+        {
+          "x": 600,
+          "y": 360
+        },
+        {
+          "x": 600,
+          "y": 320
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 440
+        },
+        {
+          "x": 680,
+          "y": 440
+        },
+        {
+          "x": 680,
+          "y": 440
+        },
+        {
+          "x": 720,
+          "y": 440
+        },
+        {
+          "x": 720,
+          "y": 440
+        },
+        {
+          "x": 760,
+          "y": 400
+        },
+        {
+          "x": 800,
+          "y": 400
+        },
+        {
+          "x": 840,
+          "y": 360
+        },
+        {
+          "x": 880,
+          "y": 360
+        },
+        {
+          "x": 920,
+          "y": 360
+        },
+        {
+          "x": 960,
+          "y": 360
+        },
+        {
+          "x": 960,
+          "y": 320
+        },
+        {
+          "x": 1000,
+          "y": 320
+        },
+        {
+          "x": 1040,
+          "y": 280
+        },
+        {
+          "x": 1120,
+          "y": 200
+        }
       ]
     },
     {
@@ -914,6 +1657,68 @@
         "12004",
         "12005",
         "12006"
+      ],
+      "path": [
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 600,
+          "y": 320
+        },
+        {
+          "x": 600,
+          "y": 360
+        },
+        {
+          "x": 560,
+          "y": 320
+        },
+        {
+          "x": 440,
+          "y": 320
+        },
+        {
+          "x": 440,
+          "y": 280
+        },
+        {
+          "x": 360,
+          "y": 280
+        },
+        {
+          "x": 360,
+          "y": 240
+        },
+        {
+          "x": 320,
+          "y": 240
+        },
+        {
+          "x": 320,
+          "y": 200
+        },
+        {
+          "x": 320,
+          "y": 200
+        },
+        {
+          "x": 320,
+          "y": 160
+        },
+        {
+          "x": 280,
+          "y": 160
+        },
+        {
+          "x": 280,
+          "y": 120
+        }
       ]
     },
     {
@@ -930,6 +1735,48 @@
         "70101",
         "98003",
         "17000"
+      ],
+      "path": [
+        {
+          "x": 1120,
+          "y": 200
+        },
+        {
+          "x": 1040,
+          "y": 280
+        },
+        {
+          "x": 1000,
+          "y": 320
+        },
+        {
+          "x": 960,
+          "y": 320
+        },
+        {
+          "x": 960,
+          "y": 360
+        },
+        {
+          "x": 840,
+          "y": 360
+        },
+        {
+          "x": 800,
+          "y": 400
+        },
+        {
+          "x": 760,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 360
+        },
+        {
+          "x": 640,
+          "y": 360
+        }
       ]
     },
     {
@@ -940,6 +1787,20 @@
         "12006",
         "12020",
         "12023"
+      ],
+      "path": [
+        {
+          "x": 280,
+          "y": 120
+        },
+        {
+          "x": 320,
+          "y": 80
+        },
+        {
+          "x": 360,
+          "y": 80
+        }
       ]
     }
   ]

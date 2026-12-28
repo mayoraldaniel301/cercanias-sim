@@ -4,6 +4,7 @@ export interface SchematicStation {
   x: number;
   y: number;
   hub: boolean;
+  level?: number;
   waiting?: number;
 }
 
@@ -12,6 +13,7 @@ export interface SchematicLine {
   color: string;
   shape: 'circle' | 'square' | 'diamond' | 'triangle' | 'hexagon';
   stations: string[];
+  path?: Array<{ x: number; y: number }>;
   visible?: boolean;
 }
 
@@ -246,15 +248,27 @@ export class NetworkMap {
       ctx.lineWidth = lineWidth;
       ctx.beginPath();
       let started = false;
-      for (const sid of line.stations) {
-        const st = this.stationById.get(sid);
-        if (!st) continue;
-        const p = this.toScreen(st.x + offset, st.y);
-        if (!started) {
-          ctx.moveTo(p.x, p.y);
-          started = true;
-        } else {
-          ctx.lineTo(p.x, p.y);
+      if (line.path && line.path.length >= 2) {
+        for (const pt of line.path) {
+          const p = this.toScreen(pt.x + offset, pt.y);
+          if (!started) {
+            ctx.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
+        }
+      } else {
+        for (const sid of line.stations) {
+          const st = this.stationById.get(sid);
+          if (!st) continue;
+          const p = this.toScreen(st.x + offset, st.y);
+          if (!started) {
+            ctx.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
         }
       }
       ctx.stroke();

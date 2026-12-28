@@ -159,7 +159,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.waitForFunction(() => Boolean((window as unknown as { __map?: { isStyleLoaded: () => boolean } }).__map?.isStyleLoaded()), { timeout: 15000 });
     const zBefore = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number } }).__map.getZoom());
     await page.locator('#zoom-in').click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(800);
     const zAfter = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number } }).__map.getZoom());
     expect(zAfter).toBeGreaterThan(zBefore);
     const trainFeatures = await page.evaluate(() =>

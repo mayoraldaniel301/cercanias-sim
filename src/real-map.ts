@@ -82,6 +82,14 @@ export function buildPmtilesStyle(theme: 'light' | 'dark') {
         paint: { 'line-color': isDark ? '#1e293b' : '#cbd5e1', 'line-width': 0.8 },
       },
       {
+        id: 'roads-major-reg',
+        type: 'line' as const,
+        source: 'protomaps-regional',
+        'source-layer': 'roads',
+        filter: ['in', ['get', 'pmap:kind'], ['literal', ['highway', 'major_road']]] as unknown as ['==', string, string],
+        paint: { 'line-color': isDark ? '#475569' : '#94a3b8', 'line-width': 1.8 },
+      },
+      {
         id: 'water',
         type: 'fill' as const,
         source: 'protomaps',

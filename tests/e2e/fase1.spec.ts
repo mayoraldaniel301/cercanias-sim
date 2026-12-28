@@ -131,4 +131,19 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
       expect(scrollW, `width ${w}`).toBeLessThanOrEqual(clientW);
     }
   });
+
+  test('cero solapamientos entre controles del mapa en 390 y 1440 px', async ({ page }) => {
+    for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(vp);
+      await page.goto('./');
+      await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+      const overlap = await page.evaluate(() => {
+        const a = document.getElementById('map-hud')?.getBoundingClientRect();
+        const b = document.querySelector('.view-switcher')?.getBoundingClientRect();
+        if (!a || !b) return false;
+        return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+      });
+      expect(overlap, `overlap at ${vp.width}`).toBe(false);
+    }
+  });
 });

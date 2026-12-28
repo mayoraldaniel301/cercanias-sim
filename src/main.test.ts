@@ -49,3 +49,20 @@ describe('interpolateOnPolyline', () => {
     }
   });
 });
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+describe('esquema.json integrity', () => {
+  it('contains all 95 stations and connected lines', () => {
+    const raw = JSON.parse(fs.readFileSync(path.resolve('public/data/esquema.json'), 'utf8'));
+    expect(raw.stations.length).toBe(95);
+    const ids = new Set(raw.stations.map((s: { id: string }) => s.id));
+    for (const l of raw.lines) {
+      expect(l.stations.length).toBeGreaterThanOrEqual(2);
+      for (const sid of l.stations) {
+        expect(ids.has(sid)).toBe(true);
+      }
+    }
+  });
+});

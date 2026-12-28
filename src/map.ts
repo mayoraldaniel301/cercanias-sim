@@ -232,28 +232,7 @@ export class NetworkMap {
     ctx.clearRect(0, 0, rect.width, rect.height);
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-    // 1. Fondo sutil de contexto (anillo M-30 + río Manzanares)
-    const center = this.toScreen(580, 420);
-    ctx.save();
-    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.06)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.ellipse(center.x, center.y, 175 * this.camera.scale, 135 * this.camera.scale, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.10)' : 'rgba(14, 165, 233, 0.12)';
-    ctx.lineWidth = 6 * this.camera.scale;
-    ctx.beginPath();
-    const r1 = this.toScreen(300, 300);
-    const r2 = this.toScreen(440, 470);
-    const r3 = this.toScreen(660, 680);
-    ctx.moveTo(r1.x, r1.y);
-    ctx.lineTo(r2.x, r2.y);
-    ctx.lineTo(r3.x, r3.y);
-    ctx.stroke();
-    ctx.restore();
+    // 1. Fondo limpio sin elipse ni banda diagonal que crucen etiquetas
 
     // 2. Líneas octilineares con ligero offset paralelo en troncal
     const lineWidth = Math.max(3, 4.5 * Math.min(this.camera.scale, 1.5));
@@ -280,16 +259,16 @@ export class NetworkMap {
       }
       ctx.stroke();
 
-      // Insignias en ambos extremos
+      // Insignias en ambos extremos separadas 18px para no tapar estaciones
       const first = this.stationById.get(line.stations[0]);
       const last = this.stationById.get(line.stations[line.stations.length - 1]);
       if (first) {
         const p = this.toScreen(first.x + offset, first.y);
-        this.drawBadge(p.x, p.y, line);
+        this.drawBadge(p.x - 18, p.y, line);
       }
       if (last && last !== first) {
         const p = this.toScreen(last.x + offset, last.y);
-        this.drawBadge(p.x, p.y, line);
+        this.drawBadge(p.x + 18, p.y, line);
       }
     });
 

@@ -7869,7 +7869,7 @@
       "id": "17000",
       "name": "Madrid-Chamartín-Clara Campoamor",
       "lat": 40.471186,
-      "lon": -3.68298,
+      "lon": -3.682979,
       "tunnelGroup": "Chamartín",
       "isHub": true
     },
@@ -7997,7 +7997,7 @@
       "id": "35001",
       "name": "Leganés",
       "lat": 40.32866,
-      "lon": -3.77135,
+      "lon": -3.771349,
       "tunnelGroup": null,
       "isHub": false
     },

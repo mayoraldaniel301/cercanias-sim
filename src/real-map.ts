@@ -30,7 +30,7 @@ let protocolAdded = false;
 export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
   const isDark = theme === 'dark';
   const bgColor = isDark ? '#0b1120' : '#f1f5f9';
-  const waterColor = isDark ? '#1e3a5f' : '#93c5fd';
+  const waterColor = isDark ? '#1e293b' : '#bfdbfe';
   // Opacidad 1.0 para evitar costura de doble alfa entre regional y centro
   const parkColor = isDark ? '#0f281f' : '#c6f0d1';
   const minorRoad = isDark ? '#1e293b' : '#cbd5e1';
@@ -63,7 +63,7 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         source: 'protomaps-regional',
         'source-layer': 'water',
         maxzoom: 12,
-        paint: { 'fill-color': waterColor },
+        paint: { 'fill-color': waterColor, 'fill-opacity': 0.72 },
       },
       {
         id: 'roads-major-reg',
@@ -88,7 +88,7 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         source: 'protomaps',
         'source-layer': 'water',
         minzoom: 12,
-        paint: { 'fill-color': waterColor },
+        paint: { 'fill-color': waterColor, 'fill-opacity': 0.72 },
       },
       {
         id: 'roads-minor',
@@ -313,13 +313,13 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   (window as unknown as { __map?: unknown; __trainLayer?: unknown }).__map = map;
   (window as unknown as { __map?: unknown; __trainLayer?: unknown }).__trainLayer = trainLayer;
 
-  // Etiquetas permanentes con halo para las 5 estaciones principales
-  const MAIN_HUBS: Array<{ id: string; label: string }> = [
-    { id: '18000', label: 'Atocha' },
-    { id: '17000', label: 'Chamartín' },
-    { id: '18101', label: 'Sol' },
-    { id: '18002', label: 'Nuevos Ministerios' },
-    { id: '18003', label: 'Méndez Álvaro' },
+  // Etiquetas permanentes con halo para las 5 estaciones principales (anclas separadas para evitar solapes)
+  const MAIN_HUBS: Array<{ id: string; label: string; anchor: 'left' | 'right' | 'top'; offset: [number, number] }> = [
+    { id: '18000', label: 'Atocha', anchor: 'left', offset: [10, 0] },
+    { id: '17000', label: 'Chamartín', anchor: 'left', offset: [10, 0] },
+    { id: '18101', label: 'Sol', anchor: 'right', offset: [-10, -4] },
+    { id: '18002', label: 'Nuevos Ministerios', anchor: 'left', offset: [10, 0] },
+    { id: '18003', label: 'Méndez Álvaro', anchor: 'top', offset: [0, 10] },
   ];
   for (const hub of MAIN_HUBS) {
     const st = opts.data.stations.find((s) => s.id === hub.id);
@@ -334,7 +334,7 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
       map.flyTo({ center: [st.lon, st.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
       opts.onSelectStation(st.id);
     });
-    new maplibregl.Marker({ element: btn, anchor: 'left', offset: [9, 0] })
+    new maplibregl.Marker({ element: btn, anchor: hub.anchor, offset: hub.offset })
       .setLngLat([st.lon, st.lat])
       .addTo(map);
   }

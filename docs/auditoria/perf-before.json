@@ -1,0 +1,107 @@
+{
+  "measuredAt": "2026-12-28T16:29:11.028Z",
+  "targetUrl": "https://mayoraldaniel301.github.io/cercanias-sim/",
+  "loads": [
+    {
+      "viewport": {
+        "width": 1910,
+        "height": 901
+      },
+      "throttle4G": false,
+      "firstPaintMs": 1996,
+      "firstContentfulPaintMs": 1996,
+      "interactiveMs": 3280,
+      "realMapFullMs": 17956,
+      "requests": 21,
+      "totalBytes": 1156979,
+      "totalMB": 1.1,
+      "assetSizes": {
+        "assets/index-CKoewzB9.js": 17356,
+        "assets/sim_core_bg-t7zSjt63.wasm": 88203,
+        "data/esquema.json": 3238,
+        "data/incidencias.json": 2801,
+        "data/red-madrid.json": 13995,
+        "data/vias-madrid.geojson": 132395,
+        "assets/real-map-CUdFHN81.js": 9986,
+        "assets/maplibre-gl-DAowx4NT.js": 277724,
+        "data/madrid.pmtiles": 16384,
+        "data/madrid-regional.pmtiles": 433978
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "throttle4G": false,
+      "firstPaintMs": 544,
+      "firstContentfulPaintMs": 544,
+      "interactiveMs": 1486,
+      "realMapFullMs": 2505,
+      "requests": 17,
+      "totalBytes": 910330,
+      "totalMB": 0.87,
+      "assetSizes": {
+        "assets/index-CKoewzB9.js": 17356,
+        "assets/sim_core_bg-t7zSjt63.wasm": 88203,
+        "data/esquema.json": 3238,
+        "data/incidencias.json": 2801,
+        "data/red-madrid.json": 13995,
+        "assets/real-map-CUdFHN81.js": 9986,
+        "data/vias-madrid.geojson": 132395,
+        "assets/maplibre-gl-DAowx4NT.js": 277724,
+        "data/madrid-regional.pmtiles": 187329,
+        "data/madrid.pmtiles": 16384
+      }
+    },
+    {
+      "viewport": {
+        "width": 1910,
+        "height": 901
+      },
+      "throttle4G": true,
+      "firstPaintMs": 480,
+      "firstContentfulPaintMs": 480,
+      "interactiveMs": 1370,
+      "realMapFullMs": 9598,
+      "requests": 21,
+      "totalBytes": 1156979,
+      "totalMB": 1.1,
+      "assetSizes": {
+        "assets/index-CKoewzB9.js": 17356,
+        "assets/sim_core_bg-t7zSjt63.wasm": 88203,
+        "data/incidencias.json": 2801,
+        "data/esquema.json": 3238,
+        "data/vias-madrid.geojson": 132395,
+        "data/red-madrid.json": 13995,
+        "assets/real-map-CUdFHN81.js": 9986,
+        "assets/maplibre-gl-DAowx4NT.js": 277724,
+        "data/madrid-regional.pmtiles": 433978,
+        "data/madrid.pmtiles": 16384
+      }
+    }
+  ],
+  "fpsScenarios": [
+    {
+      "scenario": "real-network-8x",
+      "frames": 63,
+      "avgFps": 15.6,
+      "p5Fps": 12,
+      "avgMs": 64.28
+    },
+    {
+      "scenario": "real-midzoom-sol-atocha",
+      "frames": 77,
+      "avgFps": 18.9,
+      "p5Fps": 10,
+      "avgMs": 53.03
+    },
+    {
+      "scenario": "real-highzoom-convoy",
+      "frames": 67,
+      "avgFps": 16.8,
+      "p5Fps": 8.6,
+      "avgMs": 59.7
+    }
+  ]
+}

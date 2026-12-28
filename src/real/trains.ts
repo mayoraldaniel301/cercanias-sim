@@ -56,7 +56,8 @@ export function precomputePolyline(coords: Array<[number, number]>): Precomputed
 export function interpolateBinaryWithHeading(
   poly: PrecomputedPolyline,
   t: number,
-  out: { lon: number; lat: number; heading: number }
+  out: { lon: number; lat: number; heading: number },
+  dir = 1
 ): void {
   const { coords, cumDist, totalDist } = poly;
   if (coords.length === 0) {
@@ -71,21 +72,34 @@ export function interpolateBinaryWithHeading(
     out.heading = 0;
     return;
   }
+  const sampleAt = (u: number): [number, number] => {
+    const cu = u <= 0 ? 0 : u >= 1 ? 1 : u;
+    const target = cu * totalDist;
+    let lo = 0;
+    let hi = cumDist.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cumDist[mid] <= target) lo = mid;
+      else hi = mid;
+    }
+    const segLen = cumDist[lo + 1] - cumDist[lo] || 1;
+    const frac = (target - cumDist[lo]) / segLen;
+    return [
+      coords[lo][0] + (coords[lo + 1][0] - coords[lo][0]) * frac,
+      coords[lo][1] + (coords[lo + 1][1] - coords[lo][1]) * frac,
+    ];
+  };
+
   const clamped = t <= 0 ? 0 : t >= 1 ? 1 : t;
-  const target = clamped * totalDist;
-  let lo = 0;
-  let hi = cumDist.length - 1;
-  while (lo + 1 < hi) {
-    const mid = (lo + hi) >> 1;
-    if (cumDist[mid] <= target) lo = mid;
-    else hi = mid;
-  }
-  const segLen = cumDist[lo + 1] - cumDist[lo] || 1;
-  const frac = (target - cumDist[lo]) / segLen;
-  const dx = coords[lo + 1][0] - coords[lo][0];
-  const dy = coords[lo + 1][1] - coords[lo][1];
-  out.lon = coords[lo][0] + dx * frac;
-  out.lat = coords[lo][1] + dy * frac;
+  const [lon, lat] = sampleAt(clamped);
+  // Tangente suavizada (±0.004 de ruta) para evitar giros bruscos > 90° por vértices cortos
+  const eps = 0.004;
+  const [lonA, latA] = sampleAt(clamped - eps);
+  const [lonB, latB] = sampleAt(clamped + eps);
+  const dx = (lonB - lonA) * (dir < 0 ? -1 : 1);
+  const dy = (latB - latA) * (dir < 0 ? -1 : 1);
+  out.lon = lon;
+  out.lat = lat;
   out.heading = Math.atan2(-dy, dx);
 }
 

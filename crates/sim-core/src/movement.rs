@@ -120,9 +120,10 @@ pub fn step_trains(
                 train.active = true;
                 train.dwell_remaining_sec = compute_dwell_seconds(true, false);
                 train.speed_kmh = 0.0;
-                // Embarque inicial en cabecera
                 if let Some(st_id) = train.route_station_ids.first() {
                     if let Some(&st_idx) = station_index.get(st_id) {
+                        train.lat = stations[st_idx].lat;
+                        train.lon = stations[st_idx].lon;
                         let free_cap = train.capacity.saturating_sub(train.passengers);
                         let boarding = stations[st_idx].waiting_passengers.min(free_cap);
                         stations[st_idx].waiting_passengers -= boarding;
@@ -170,9 +171,12 @@ pub fn step_trains(
         };
         let target_max = series_max_speed_kmh(&train.series).min(segment_max_speed_kmh(both_hubs));
 
-        // Avance proporcional a la velocidad respecto a 90 s nominales a 90 km/h
+        // Avance físico real: (velocidad en m/s * dt) / longitud media de tramo
         train.speed_kmh = compute_speed_kmh(train.progress_to_next, target_max, 0);
-        let step_prog = (delta_sec as f32 / 90.0) * (train.speed_kmh / 90.0).max(0.35);
+        let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
+        let seg_length_m = (train.line_length_m / n_segs).max(800.0);
+        let dist_m = (train.speed_kmh / 3.6) * (delta_sec as f32);
+        let step_prog = (dist_m / seg_length_m).min(0.45);
         train.progress_to_next += step_prog;
 
         if train.progress_to_next >= 1.0 {
@@ -187,9 +191,15 @@ pub fn step_trains(
                     .unwrap_or(false);
                 let is_terminus = train.current_station_idx + 1 == train.route_station_ids.len();
                 train.dwell_remaining_sec = compute_dwell_seconds(is_hub, is_terminus);
+                if is_terminus {
+                    train.route_station_ids.reverse();
+                    train.current_station_idx = 0;
+                    train.reversed = !train.reversed;
+                }
             } else {
                 train.route_station_ids.reverse();
                 train.current_station_idx = 0;
+                train.reversed = !train.reversed;
                 train.dwell_remaining_sec = compute_dwell_seconds(true, true);
             }
         }
@@ -301,6 +311,8 @@ mod tests {
             delay_sec: 0,
             lat: 40.4,
             lon: -3.7,
+            reversed: false,
+            line_length_m: 3000.0,
         }
     }
 
@@ -381,5 +393,60 @@ mod tests {
         t2.progress_to_next = 0.1;
 
         assert!(is_blocked_by_headway(1, &[t1, t2]));
+    }
+
+    #[test]
+    fn three_simulated_days_at_8x_have_zero_anomalies() {
+        let mut stations = vec![
+            mk_station("S1", "Atocha", true),
+            mk_station("S2", "Sol", true),
+            mk_station("S3", "Nuevos Ministerios", true),
+            mk_station("S4", "Chamartín", true),
+        ];
+        stations[0].lat = 40.4066; stations[0].lon = -3.6894;
+        stations[1].lat = 40.4168; stations[1].lon = -3.7028;
+        stations[2].lat = 40.4466; stations[2].lon = -3.6923;
+        stations[3].lat = 40.4711; stations[3].lon = -3.6829;
+
+        let mut st_idx = HashMap::new();
+        for (i, s) in stations.iter().enumerate() {
+            st_idx.insert(s.id.clone(), i);
+        }
+
+        let mut t1 = mk_train("T1", "C3", "465", 330);
+        t1.route_station_ids = vec!["S1".into(), "S2".into(), "S3".into(), "S4".into()];
+        let mut t2 = mk_train("T2", "C3", "450", 333);
+        t2.route_station_ids = vec!["S1".into(), "S2".into(), "S3".into(), "S4".into()];
+        let mut trains = vec![t1, t2];
+        let mut boarded = 0u64;
+
+        let mut prev_pos: HashMap<String, (f64, f64)> = HashMap::new();
+        let mut stuck_ticks: HashMap<String, u32> = HashMap::new();
+
+        // 3 jornadas completas (3 * 66_600 s = 199_800 s en pasos fijos de 2 s)
+        for sec in (0..199_800u32).step_by(2) {
+            let min = (330 + (sec / 60)) % 1440;
+            step_trains(&mut trains, &mut stations, &st_idx, min, 2, &mut boarded);
+            for t in &trains {
+                assert!(!t.speed_kmh.is_nan() && t.speed_kmh >= 0.0 && t.speed_kmh <= 140.0);
+                if t.active {
+                    if let Some(&(plat, plon)) = prev_pos.get(&t.id) {
+                        let dlat = (t.lat - plat) * 110540.0;
+                        let dlon = (t.lon - plon) * 84300.0;
+                        let dist_m = (dlat * dlat + dlon * dlon).sqrt();
+                        // Velocidad máx 140 km/h = 38.89 m/s * 2s = 77.8 m (con margen geométrico 450 m)
+                        assert!(dist_m < 450.0, "Teleport detected on {}: {} m", t.id, dist_m);
+                        if dist_m < 0.01 && t.dwell_remaining_sec == 0 {
+                            let c = stuck_ticks.entry(t.id.clone()).or_insert(0);
+                            *c += 1;
+                            assert!(*c < 300, "Train {} stuck indefinitely", t.id);
+                        } else {
+                            stuck_ticks.insert(t.id.clone(), 0);
+                        }
+                    }
+                    prev_pos.insert(t.id.clone(), (t.lat, t.lon));
+                }
+            }
+        }
     }
 }

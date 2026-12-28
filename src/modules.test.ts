@@ -143,6 +143,21 @@ describe('Schematic octilinearity & connectivity', () => {
     }
     expect(closeCount).toBeGreaterThanOrEqual(90);
   });
+
+  it('provides lightweight vias-madrid-low.geojson (< 60 KB) for fast initial map paint', () => {
+    const stat = fs.statSync('public/data/vias-madrid-low.geojson');
+    expect(stat.size).toBeLessThan(60 * 1024);
+    const low = JSON.parse(fs.readFileSync('public/data/vias-madrid-low.geojson', 'utf8'));
+    expect(low.features.length).toBe(40);
+  });
+
+  it('contains no raw English time-band keys in incidencias.json descriptions', () => {
+    const data = JSON.parse(fs.readFileSync('public/data/incidencias.json', 'utf8'));
+    for (const inc of data.incidents) {
+      expect(inc.description.es).not.toMatch(/early|morningPeak|eveningPeak|valley|night/);
+      expect(inc.description.en).not.toMatch(/morningPeak|eveningPeak/);
+    }
+  });
 });
 
 describe('i18n & WebGL trainLayer', () => {

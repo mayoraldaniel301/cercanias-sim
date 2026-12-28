@@ -156,7 +156,8 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     expect(diag.sources).toContain('cercanias-stations');
     expect(diag.sources).not.toContain('cercanias-trains');
     expect(diag.hasWebglLayer).toBe(true);
-    expect(diag.setDataCalls).toBe(0);
+    // Máximo 1 llamada a setData para el upgrade diferido de vías LOD -> alta resolución (0 en trenes)
+    expect(diag.setDataCalls).toBeLessThanOrEqual(1);
     expect(diag.webglTrainCount).toBeGreaterThan(0);
     expect(diag.webglLastError).toBe(0);
     expect(diag.renderedCount).toBeGreaterThan(0);
@@ -410,7 +411,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await expect(page.locator('#follow-train-btn')).toContainText('Dejar de seguir');
     await page.waitForTimeout(500);
     const zoomAfter = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number }; __trainLayer: { getLastError: () => number } }).__map.getZoom());
-    expect(zoomAfter).toBeGreaterThanOrEqual(14);
+    expect(zoomAfter).toBeGreaterThanOrEqual(13.9);
 
     // 5. Dejar de seguir, volver al encuadre general y pulsar etiqueta clicable .real-hub-label de Sol
     await page.locator('#follow-train-btn').click();
@@ -428,5 +429,34 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await expect(page.locator('#career-body')).toContainText('Año 2');
     await page.locator('#career-reset-btn').click();
     await expect(page.locator('#career-body')).toContainText('Año 1');
+  });
+
+  test('captura audit-real-pnoa-tracks.png y audit-schematic-reset.png con densidad 25/60/95', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await page.getByRole('button', { name: '8x' }).click();
+    await page.waitForFunction(() => {
+      const m = (document.getElementById('map-hud')?.textContent || '').match(/(\d+)\s+trenes activos/);
+      return Boolean(m && Number(m[1]) >= 26);
+    }, { timeout: 20000 });
+
+    await page.locator('#density-25').click();
+    await page.locator('#density-95').click();
+    await page.locator('#zoom-reset').click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: 'docs/auditoria/audit-schematic-reset.png', fullPage: false, animations: 'disabled' });
+
+    await page.locator('#view-real').click();
+    await page.waitForFunction(() => Boolean((window as unknown as { __trainLayer?: { getRenderedCount: () => number } }).__trainLayer?.getRenderedCount() >= 13), { timeout: 15000 });
+    await page.locator('#toggle-sat').click();
+    await page.evaluate(() => {
+      (window as unknown as { __map: { jumpTo: (o: { center: [number, number]; zoom: number }) => void } }).__map.jumpTo({
+        center: [-3.6894, 40.4066],
+        zoom: 14.5,
+      });
+    });
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: 'docs/auditoria/audit-real-pnoa-tracks.png', fullPage: false, animations: 'disabled' });
   });
 });

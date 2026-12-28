@@ -1,22 +1,19 @@
-const CACHE_NAME = 'cercanias-sim-v3';
-const ASSETS = [
+const CACHE_NAME = 'cercanias-sim-v4';
+const CORE_ASSETS = [
   './',
   './index.html',
   './maplibre-gl-worker.mjs',
   './data/esquema.json',
-  './data/red-madrid.json',
-  './data/vias-madrid.geojson',
-  './data/madrid.pmtiles',
-  './data/madrid-regional.pmtiles',
+  './data/vias-madrid-low.geojson',
   './data/incidencias.json',
-  './data/eventos-anuales.json',
+  './data/escenarios.json',
   './img/renfe/cercanias-logo.svg',
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
   );
 });
 
@@ -70,7 +67,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Stale-while-revalidate para JSON/GeoJSON/JS/WASM
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
+    caches.match(req).then((cached) => {
+      const netFetch = fetch(req)
+        .then((res) => {
+          if (res.ok && req.method === 'GET' && !req.url.includes('ign.es')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached || Response.error());
+      return cached || netFetch;
+    })
   );
 });

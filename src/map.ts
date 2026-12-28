@@ -49,6 +49,7 @@ export class NetworkMap {
 
   private contentBounds = { minX: 80, maxX: 1120, minY: 80, maxY: 760 };
   private lineOffsetById = new Map<string, number>();
+  private densityPct: 25 | 60 | 95 = 95;
   private stations: SchematicStation[] = [];
   private stationById = new Map<string, SchematicStation>();
   private lines: SchematicLine[] = [];
@@ -85,7 +86,7 @@ export class NetworkMap {
     this.lines = lines.map((l) => ({ ...l, visible: l.visible ?? true }));
     this.lineOffsetById.clear();
     this.lines.forEach((l, idx) => {
-      this.lineOffsetById.set(l.id, (idx - (this.lines.length - 1) * 0.5) * 4.2);
+      this.lineOffsetById.set(l.id, (idx - (this.lines.length - 1) * 0.5) * 5.0);
     });
     let minX = Infinity;
     let maxX = -Infinity;
@@ -124,6 +125,12 @@ export class NetworkMap {
   }
 
   invalidateStatic() {
+    this.staticDirty = true;
+    this.render();
+  }
+
+  setDensity(pct: 25 | 60 | 95) {
+    this.densityPct = pct;
     this.staticDirty = true;
     this.render();
   }
@@ -305,7 +312,7 @@ export class NetworkMap {
 
     this.lines.forEach((line, idx) => {
       if (!line.visible) return;
-      const offset = (idx - (this.lines.length - 1) * 0.5) * 4.2;
+      const offset = (idx - (this.lines.length - 1) * 0.5) * 5.0;
       ctx.strokeStyle = line.color;
       ctx.lineWidth = lineWidth;
 
@@ -362,7 +369,10 @@ export class NetworkMap {
     ];
 
     for (const s of ordered) {
-      if (!s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
+      const level = s.level ?? (s.hub ? 1 : 3);
+      if (this.densityPct === 25 && level > 1 && !s.hub && s.id !== this.selectedStationId) continue;
+      if (this.densityPct === 60 && level > 2 && !s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
+      if (this.densityPct === 95 && !s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
 
       const p = this.toScreen(s.x, s.y);
       const selected = s.id === this.selectedStationId;

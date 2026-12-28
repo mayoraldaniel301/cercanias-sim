@@ -140,6 +140,11 @@ async function bootstrap() {
   const lineAtlas: LineAtlasSpec[] = schema.lines.map((l) => ({ id: l.id, color: l.color }));
   const trainMeta: Array<{ id: string; lineShort: string; lineIdx: number; series: string; capacity: number }> = [];
   let trainIdx = 0;
+  const LINE_LENGTH_M: Record<string, number> = {
+    C1: 9800, C10: 52600, C2: 64300, C3: 56000, C4: 41300,
+    C4a: 48100, C4b: 58900, C5: 45800, C8a: 136900, C7: 79200,
+    C8b: 122600, C2c: 64300, C9: 17800,
+  };
   for (let lIdx = 0; lIdx < schema.lines.length; lIdx++) {
     const line = schema.lines[lIdx];
     sim.add_line_json(
@@ -164,7 +169,7 @@ async function bootstrap() {
           series,
           capacity: cap,
           passengers: 0,
-          speed_kmh: 80,
+          speed_kmh: 0,
           departure_minute: 330 + k * 6,
           active: false,
           route_station_ids: line.stations,
@@ -174,6 +179,8 @@ async function bootstrap() {
           delay_sec: 0,
           lat: 400,
           lon: 600,
+          reversed: false,
+          line_length_m: LINE_LENGTH_M[line.id] ?? 45000,
         })
       );
     }
@@ -181,6 +188,7 @@ async function bootstrap() {
   const sharedTrainsView = new WasmFloat32View();
   const realTrainsBuf = new Float32Array(trainMeta.length * REAL_TRAIN_STRIDE);
   const realTrainLonLat = new Float32Array(trainMeta.length * 2);
+  const realTrainHasHeading = new Uint8Array(trainMeta.length);
   let selectedRealTrainIdx = -1;
   let followTrainIdx = -1;
   const lineOffsets = schema.lines.map((l) => lineCorridorOffset(l.id));
@@ -415,14 +423,34 @@ async function bootstrap() {
     };
     set('[data-speed="0"]', t ? 'Pause' : 'Pausa');
     set('#scenarios-btn', t ? 'Scenarios' : 'Escenarios');
+    set('#achievements-btn', t ? 'Achievements (50)' : 'Logros (50)');
     set('#finish-day-btn', t ? 'End day' : 'Fin jornada');
     set('#view-schematic', t ? 'Schematic' : 'Esquemático');
     set('#view-real', t ? 'Real map' : 'Mapa real');
     set('#toggle-sat', t ? 'Satellite' : 'Satélite');
     set('#toggle-relief', t ? 'Relief' : 'Relieve');
     set('#toggle-weather', t ? 'Weather' : 'Clima');
+    set('[data-tab="incidents"]', t ? 'Incidents' : 'Incidencias');
+    set('[data-tab="inspector"]', t ? 'Station/Train' : 'Estación/Tren');
+    set('[data-tab="lines"]', t ? 'Lines' : 'Líneas');
+    set('[data-tab="career"]', t ? 'Career' : 'Carrera');
+    set('#career-reset-btn', t ? 'Reset game' : 'Reiniciar partida');
+    const kpiLabels = document.querySelectorAll('.kpi-label');
+    const kpiTexts = t ? ['Punctuality', 'Satisfaction', 'Cost', 'Passengers'] : ['Puntualidad', 'Satisfacción', 'Coste', 'Viajeros'];
+    kpiLabels.forEach((el, idx) => {
+      if (kpiTexts[idx]) el.textContent = kpiTexts[idx];
+    });
   };
   applyI18n();
+
+  document.querySelectorAll<HTMLButtonElement>('[data-density]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-density]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const val = Number(btn.dataset.density || 95);
+      map.setDensity(val === 25 ? 25 : val === 60 ? 60 : 95);
+    });
+  });
 
   // Conmutador Plano esquemático / Mapa real (carga perezosa de MapLibre)
   const realMapEl = document.getElementById('real-map');
@@ -465,13 +493,12 @@ async function bootstrap() {
     };
   };
 
-  const syncRealTrainsBuffer = (mins: number, sharedTrains: Float32Array, count: number) => {
+  const syncRealTrainsBuffer = (sharedTrains: Float32Array, count: number) => {
     if (realPolylinesByLine.length === 0) return;
-    const routePhase = ((((mins - 330) % 60) + 60) % 60) / 60;
     const invTwoPi = 1 / (4 * Math.PI);
     const degToRad = Math.PI / 180;
     for (let i = 0; i < count; i++) {
-      const o = i * 8;
+      const o = i * 10;
       const base = i * REAL_TRAIN_STRIDE;
       const status = sharedTrains[o + 4];
       if (status <= 0) {
@@ -480,7 +507,9 @@ async function bootstrap() {
       }
       const lIdx = Math.max(0, Math.min(realPolylinesByLine.length - 1, Math.round(sharedTrains[o + 6])));
       const poly = realPolylinesByLine[lIdx];
-      interpolateBinaryWithHeading(poly, (routePhase + i * 0.13) % 1, interpScratch);
+      const routeFrac = sharedTrains[o + 8];
+      const dir = sharedTrains[o + 9] || 1;
+      interpolateBinaryWithHeading(poly, routeFrac, interpScratch, dir);
       const off = lineOffsets[lIdx] || 0;
       // Desplazamiento lateral perpendicular al rumbo de la vía
       const nx = Math.sin(interpScratch.heading);
@@ -495,9 +524,23 @@ async function bootstrap() {
       const mx = (lon + 180) / 360;
       const my = 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) * invTwoPi;
 
+      // Suavizado angular máximo (0.28 rad/tick) para evitar giros > 90° en lazos/agujas
+      let smoothedH = interpScratch.heading;
+      if (realTrainHasHeading[i]) {
+        const prevH = realTrainsBuf[base + 2];
+        let diff = smoothedH - prevH;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const maxTurn = 0.28;
+        if (diff > maxTurn) smoothedH = prevH + maxTurn;
+        else if (diff < -maxTurn) smoothedH = prevH - maxTurn;
+      } else {
+        realTrainHasHeading[i] = 1;
+      }
+
       realTrainsBuf[base] = mx;
       realTrainsBuf[base + 1] = my;
-      realTrainsBuf[base + 2] = interpScratch.heading;
+      realTrainsBuf[base + 2] = smoothedH;
       realTrainsBuf[base + 3] = lIdx;
       realTrainsBuf[base + 4] = sharedTrains[o + 5];
       realTrainsBuf[base + 5] = status;
@@ -564,22 +607,25 @@ async function bootstrap() {
     if (realMapHandle) {
       realMapHandle.map.resize();
       if (lastSharedCount > 0) {
-        syncRealTrainsBuffer(sim.sim_time_minutes(), lastSharedTrains, lastSharedCount);
+        syncRealTrainsBuffer(lastSharedTrains, lastSharedCount);
       }
       realMapHandle.map.triggerRepaint();
       return;
     }
     if (!realMapLoaded && !realMapLoading && realMapEl) {
       realMapLoading = true;
+      const loadingBadge = document.getElementById('map-loading-badge');
+      loadingBadge?.classList.remove('hidden');
       try {
-        const [netRes, viasRes, realMapMod] = await Promise.all([
+        // Carga inicial rápida con LOD ligero (vias-madrid-low.geojson ~42 KB)
+        const [netRes, viasLowRes, realMapMod] = await Promise.all([
           fetch('./data/red-madrid.json'),
-          fetch('./data/vias-madrid.geojson'),
+          fetch('./data/vias-madrid-low.geojson'),
           import('./real-map'),
         ]);
-        const viasData = (await viasRes.json()) as GeoJSON.FeatureCollection;
+        const viasLowData = (await viasLowRes.json()) as GeoJSON.FeatureCollection;
         const polyByName = new Map<string, PrecomputedPolyline>();
-        for (const f of viasData.features || []) {
+        for (const f of viasLowData.features || []) {
           const shortName = (f.properties as { shortName?: string } | null)?.shortName;
           if (shortName && f.geometry?.type === 'LineString') {
             polyByName.set(shortName, precomputePolyline(f.geometry.coordinates as Array<[number, number]>));
@@ -595,7 +641,7 @@ async function bootstrap() {
         realMapHandle = await realMapMod.mountRealMap({
           container: realMapEl,
           data: netData,
-          viasGeoJson: viasData,
+          viasGeoJson: viasLowData,
           theme: curTheme,
           lineAtlas,
           trainProvider: {
@@ -662,11 +708,34 @@ async function bootstrap() {
           },
         });
         if (lastSharedCount > 0) {
-          syncRealTrainsBuffer(sim.sim_time_minutes(), lastSharedTrains, lastSharedCount);
+          syncRealTrainsBuffer(lastSharedTrains, lastSharedCount);
         }
         realMapHandle.map.once('load', () => {
           if (satOn) toggleRealLayerFn?.(realMapHandle?.map, 'ign-pnoa-layer', true);
           if (reliefOn) toggleRealLayerFn?.(realMapHandle?.map, 'hillshade-layer', true);
+          // Carga diferida de alta resolución (23.263 vértices) sin bloquear el primer pintado
+          const loadHighDetail = async () => {
+            try {
+              const res = await fetch('./data/vias-madrid.geojson');
+              const highData = (await res.json()) as GeoJSON.FeatureCollection;
+              const hiMap = new Map<string, PrecomputedPolyline>();
+              for (const f of highData.features || []) {
+                const sn = (f.properties as { shortName?: string } | null)?.shortName;
+                if (sn && f.geometry?.type === 'LineString') {
+                  hiMap.set(sn, precomputePolyline(f.geometry.coordinates as Array<[number, number]>));
+                }
+              }
+              realPolylinesByLine = schema.lines.map((l) => hiMap.get(l.id) ?? precomputePolyline([]));
+              const src = realMapHandle?.map.getSource('cercanias-lines') as { setData?: (d: unknown) => void } | undefined;
+              src?.setData?.(highData);
+            } catch {}
+            loadingBadge?.classList.add('hidden');
+          };
+          if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(() => void loadHighDetail());
+          } else {
+            setTimeout(() => void loadHighDetail(), 120);
+          }
         });
         realMapLoaded = true;
       } finally {
@@ -925,6 +994,10 @@ async function bootstrap() {
     renderCareer();
   });
   document.getElementById('career-reset-btn')?.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(CAREER_KEY);
+      localStorage.removeItem(PREFS_KEY);
+    } catch {}
     career = { version: 2, year: 1, budgetM: 12.0, fleet: 85, staff: 1200, worksLevel: 1, lastEval: 'Inicio de mandato' };
     saveCareer();
     renderCareer();
@@ -942,7 +1015,8 @@ async function bootstrap() {
   const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   const loop = (now: number) => {
-    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    // Tope de dt para evitar saltos tras volver de pestaña en segundo plano
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
     if (speed > 0 && !document.hidden) {
@@ -955,7 +1029,7 @@ async function bootstrap() {
         sim.trains_buffer_len()
       );
       lastSharedTrains = sharedTrains;
-      const count = Math.min(preallocatedTrains.length, Math.floor(sharedTrains.length / 8));
+      const count = Math.min(preallocatedTrains.length, Math.floor(sharedTrains.length / 10));
       lastSharedCount = count;
 
       const mins = sim.sim_time_minutes();
@@ -966,7 +1040,7 @@ async function bootstrap() {
 
       let activeCount = 0;
       for (let i = 0; i < count; i++) {
-        const o = i * 8;
+        const o = i * 10;
         const status = sharedTrains[o + 4];
         const active = status > 0;
         if (active) activeCount++;
@@ -983,8 +1057,8 @@ async function bootstrap() {
         t.active = active;
       }
 
-      // Actualizar DOM (reloj, KPIs, insignias) a <= 4 Hz y solo si cambió el valor
-      if (now - lastDomUpdate >= 250) {
+      // Actualizar DOM (reloj, KPIs, insignias) a <= 5 Hz (200 ms) y solo si cambió el valor
+      if (now - lastDomUpdate >= 200) {
         lastDomUpdate = now;
         if (mins !== lastMins) {
           lastMins = mins;
@@ -1029,7 +1103,7 @@ async function bootstrap() {
       if (realMapHandle && realMapEl && !realMapEl.classList.contains('hidden')) {
         if (activeCount > 0 && now - lastRealRepaint >= 32) {
           lastRealRepaint = now;
-          syncRealTrainsBuffer(mins, sharedTrains, count);
+          syncRealTrainsBuffer(sharedTrains, count);
           if (followTrainIdx >= 0 && realTrainsBuf[followTrainIdx * REAL_TRAIN_STRIDE + 5] > 0) {
             realMapHandle.map.jumpTo({
               center: [realTrainLonLat[followTrainIdx * 2], realTrainLonLat[followTrainIdx * 2 + 1]],

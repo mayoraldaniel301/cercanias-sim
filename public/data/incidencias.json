@@ -15,8 +15,8 @@
         "en": "Traction fault on train unit (C-1 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-1 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-1 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-1 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -65,8 +65,8 @@
         "en": "Track switch fault (C-2 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-2 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-2 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-2 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -115,8 +115,8 @@
         "en": "Signalling system fault (C-3 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-3 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-3 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-3 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -165,8 +165,8 @@
         "en": "Person on track area (C-4 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-4 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-4 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-4 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -215,8 +215,8 @@
         "en": "Heavy rain and wind (C-5 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-5 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-5 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-5 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during night service. Dispatch decision required."
       },
       "options": [
         {
@@ -265,8 +265,8 @@
         "en": "Urgent maintenance works (C-7 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-7 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-7 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-7 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -315,8 +315,8 @@
         "en": "Partial shift strike (C-8 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-8 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-8 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-8 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -365,8 +365,8 @@
         "en": "Overhead line power drop (C-10 · #1)"
       },
       "description": {
-        "es": "Incidencia operativa en C-10 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-10 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-10 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -415,8 +415,8 @@
         "en": "Traction fault on train unit (C-1 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-1 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-1 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-1 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -465,8 +465,8 @@
         "en": "Track switch fault (C-2 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-2 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-2 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-2 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during night service. Dispatch decision required."
       },
       "options": [
         {
@@ -515,8 +515,8 @@
         "en": "Signalling system fault (C-3 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-3 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-3 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-3 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -565,8 +565,8 @@
         "en": "Person on track area (C-4 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-4 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-4 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-4 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -615,8 +615,8 @@
         "en": "Heavy rain and wind (C-5 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-5 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-5 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-5 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -665,8 +665,8 @@
         "en": "Urgent maintenance works (C-7 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-7 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-7 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-7 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -715,8 +715,8 @@
         "en": "Partial shift strike (C-8 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-8 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-8 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-8 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during night service. Dispatch decision required."
       },
       "options": [
         {
@@ -765,8 +765,8 @@
         "en": "Overhead line power drop (C-10 · #2)"
       },
       "description": {
-        "es": "Incidencia operativa en C-10 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-10 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-10 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -815,8 +815,8 @@
         "en": "Traction fault on train unit (C-1 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-1 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-1 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-1 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -865,8 +865,8 @@
         "en": "Track switch fault (C-2 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-2 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-2 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-2 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -915,8 +915,8 @@
         "en": "Signalling system fault (C-3 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-3 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-3 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-3 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -965,8 +965,8 @@
         "en": "Person on track area (C-4 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-4 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-4 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-4 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during night service. Dispatch decision required."
       },
       "options": [
         {
@@ -1015,8 +1015,8 @@
         "en": "Heavy rain and wind (C-5 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-5 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-5 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-5 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -1065,8 +1065,8 @@
         "en": "Urgent maintenance works (C-7 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-7 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-7 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-7 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1115,8 +1115,8 @@
         "en": "Partial shift strike (C-8 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-8 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-8 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-8 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -1165,8 +1165,8 @@
         "en": "Overhead line power drop (C-10 · #3)"
       },
       "description": {
-        "es": "Incidencia operativa en C-10 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-10 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-10 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1215,8 +1215,8 @@
         "en": "Traction fault on train unit (C-1 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-1 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-1 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-1 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during night service. Dispatch decision required."
       },
       "options": [
         {
@@ -1265,8 +1265,8 @@
         "en": "Track switch fault (C-2 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-2 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-2 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-2 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -1315,8 +1315,8 @@
         "en": "Signalling system fault (C-3 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-3 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-3 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-3 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1365,8 +1365,8 @@
         "en": "Person on track area (C-4 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-4 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-4 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-4 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -1415,8 +1415,8 @@
         "en": "Heavy rain and wind (C-5 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-5 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-5 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-5 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1465,8 +1465,8 @@
         "en": "Urgent maintenance works (C-7 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-7 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-7 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-7 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during night service. Dispatch decision required."
       },
       "options": [
         {
@@ -1515,8 +1515,8 @@
         "en": "Partial shift strike (C-8 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-8 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-8 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-8 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -1565,8 +1565,8 @@
         "en": "Overhead line power drop (C-10 · #4)"
       },
       "description": {
-        "es": "Incidencia operativa en C-10 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-10 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-10 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1615,8 +1615,8 @@
         "en": "Traction fault on train unit (C-1 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-1 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-1 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-1 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -1665,8 +1665,8 @@
         "en": "Track switch fault (C-2 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-2 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-2 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-2 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1715,8 +1715,8 @@
         "en": "Signalling system fault (C-3 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-3 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-3 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-3 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during night service. Dispatch decision required."
       },
       "options": [
         {
@@ -1765,8 +1765,8 @@
         "en": "Person on track area (C-4 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-4 durante franja early. Requiere decisión de despacho.",
-        "en": "Operational incident on C-4 during early band. Dispatch decision required."
+        "es": "Incidencia operativa en C-4 durante madrugada. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during early morning. Dispatch decision required."
       },
       "options": [
         {
@@ -1815,8 +1815,8 @@
         "en": "Heavy rain and wind (C-5 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-5 durante franja morningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-5 during morningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-5 durante punta de mañana. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during morning peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1865,8 +1865,8 @@
         "en": "Urgent maintenance works (C-7 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-7 durante franja valley. Requiere decisión de despacho.",
-        "en": "Operational incident on C-7 during valley band. Dispatch decision required."
+        "es": "Incidencia operativa en C-7 durante hora valle. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during midday valley. Dispatch decision required."
       },
       "options": [
         {
@@ -1915,8 +1915,8 @@
         "en": "Partial shift strike (C-8 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-8 durante franja eveningPeak. Requiere decisión de despacho.",
-        "en": "Operational incident on C-8 during eveningPeak band. Dispatch decision required."
+        "es": "Incidencia operativa en C-8 durante punta de tarde. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during evening peak. Dispatch decision required."
       },
       "options": [
         {
@@ -1965,8 +1965,8 @@
         "en": "Overhead line power drop (C-10 · #5)"
       },
       "description": {
-        "es": "Incidencia operativa en C-10 durante franja night. Requiere decisión de despacho.",
-        "en": "Operational incident on C-10 during night band. Dispatch decision required."
+        "es": "Incidencia operativa en C-10 durante horario nocturno. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during night service. Dispatch decision required."
       },
       "options": [
         {

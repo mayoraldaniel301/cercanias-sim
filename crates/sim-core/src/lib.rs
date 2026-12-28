@@ -56,6 +56,10 @@ pub struct LineDef {
     pub station_ids: Vec<String>,
 }
 
+fn default_line_length() -> f32 {
+    35000.0
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Train {
     pub id: String,
@@ -74,6 +78,10 @@ pub struct Train {
     pub delay_sec: i32,
     pub lat: f64,
     pub lon: f64,
+    #[serde(default)]
+    pub reversed: bool,
+    #[serde(default = "default_line_length")]
+    pub line_length_m: f32,
 }
 
 pub struct Rng {
@@ -171,6 +179,10 @@ impl Simulation {
                 }
             }
             let l_idx = self.line_index.get(&t.line_short).copied().unwrap_or(0);
+            let n_segs = t.route_station_ids.len().saturating_sub(1).max(1) as f32;
+            let raw_frac = ((t.current_station_idx as f32 + t.progress_to_next) / n_segs).clamp(0.0, 1.0);
+            let route_frac = if t.reversed { 1.0 - raw_frac } else { raw_frac };
+            let dir = if t.reversed { -1.0 } else { 1.0 };
             self.trains_buffer.push(t.lat as f32);
             self.trains_buffer.push(t.lon as f32);
             self.trains_buffer.push(heading);
@@ -179,6 +191,8 @@ impl Simulation {
             self.trains_buffer.push(occ);
             self.trains_buffer.push(l_idx as f32);
             self.trains_buffer.push(t.series.parse::<f32>().unwrap_or(446.0));
+            self.trains_buffer.push(route_frac);
+            self.trains_buffer.push(dir);
         }
     }
 
@@ -331,6 +345,10 @@ impl Simulation {
 
     pub fn sim_time_minutes(&self) -> u32 {
         self.sim_seconds / 60
+    }
+
+    pub fn sim_seconds(&self) -> u32 {
+        self.sim_seconds
     }
 
     pub fn tick_count(&self) -> u64 {
@@ -486,6 +504,8 @@ mod tests {
             delay_sec: 0,
             lat: 40.40,
             lon: -3.69,
+            reversed: false,
+            line_length_m: 35000.0,
         });
 
         sim.step(60); // 05:31
@@ -521,6 +541,8 @@ mod tests {
             delay_sec: 0,
             lat: 40.40,
             lon: -3.69,
+            reversed: false,
+            line_length_m: 35000.0,
         });
 
         sim.step(10);
@@ -554,6 +576,8 @@ mod tests {
                 delay_sec: 0,
                 lat: 40.40,
                 lon: -3.69,
+                reversed: false,
+                line_length_m: 35000.0,
             });
         }
         for _ in 0..10 {
@@ -588,6 +612,8 @@ mod tests {
             delay_sec: 0,
             lat: 40.40,
             lon: -3.69,
+            reversed: false,
+            line_length_m: 35000.0,
         });
         sim.step(10);
         assert_eq!(sim.trains[0].passengers, 500);
@@ -658,9 +684,11 @@ mod tests {
             delay_sec: 0,
             lat: 40.4,
             lon: -3.7,
+            reversed: false,
+            line_length_m: 35000.0,
         });
         sim.step(1);
-        assert_eq!(sim.trains_buffer_len(), 8);
+        assert_eq!(sim.trains_buffer_len(), 10);
     }
 
     #[test]
@@ -683,6 +711,8 @@ mod tests {
             delay_sec: 0,
             lat: 40.4,
             lon: -3.7,
+            reversed: false,
+            line_length_m: 35000.0,
         });
         sim.step(5);
         assert_eq!(sim.trains_buffer[3], 0.0);
@@ -728,6 +758,8 @@ mod tests {
             delay_sec: 0,
             lat: 40.4,
             lon: -3.7,
+            reversed: false,
+            line_length_m: 35000.0,
         });
         sim.trains.push(Train {
             id: "T2".into(),
@@ -746,9 +778,11 @@ mod tests {
             delay_sec: 0,
             lat: 40.41,
             lon: -3.69,
+            reversed: false,
+            line_length_m: 35000.0,
         });
         sim.sync_trains_buffer();
         assert_eq!(sim.trains_buffer[6], 2.0);
-        assert_eq!(sim.trains_buffer[14], 2.0);
+        assert_eq!(sim.trains_buffer[16], 2.0);
     }
 }

@@ -1,0 +1,39 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test.describe('Fase 1: Mapa y Simulación Base', () => {
+  test('arranca simulación, selecciona estación, pasa axe y genera capturas', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+
+    const hud = page.locator('#map-hud');
+    await expect(hud).toContainText('estaciones', { timeout: 15000 });
+
+    // Acelerar a 8x para ver trenes activos rápidamente
+    await page.getByRole('button', { name: '8x' }).click();
+    await page.waitForTimeout(800);
+
+    // Clic en el centro del mapa para seleccionar una estación cercana al centro de Madrid
+    const canvas = page.locator('#network-map');
+    const box = await canvas.boundingBox();
+    if (box) {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    }
+
+    // Verificar accesibilidad con axe
+    const axeResults = await new AxeBuilder({ page }).analyze();
+    expect(axeResults.violations).toEqual([]);
+
+    // Capturas 1440px claro y oscuro
+    await page.screenshot({ path: 'docs/auditoria/fase1-1440-claro.png', fullPage: false });
+    await page.locator('#theme-toggle').click();
+    await page.screenshot({ path: 'docs/auditoria/fase1-1440-oscuro.png', fullPage: false });
+
+    // Capturas 390px claro y oscuro
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: 'docs/auditoria/fase1-390-oscuro.png', fullPage: false });
+    await page.locator('#theme-toggle').click();
+    await page.screenshot({ path: 'docs/auditoria/fase1-390-claro.png', fullPage: false });
+  });
+});

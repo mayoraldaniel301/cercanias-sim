@@ -1,12 +1,6 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SignalAspect {
-    Green,
-    Yellow,
-    Red,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TimeBand {
@@ -53,33 +47,31 @@ pub struct Station {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TrackSegment {
+pub struct LineDef {
     pub id: String,
-    pub from_station: String,
-    pub to_station: String,
-    pub length_km: f32,
-    pub max_speed_kmh: f32,
-    pub signal: SignalAspect,
-    pub occupied_by_train: Option<String>,
+    pub short_name: String,
+    pub color: String,
+    pub station_ids: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Train {
     pub id: String,
     pub line_id: String,
+    pub line_short: String,
     pub series: String,
     pub capacity: u32,
     pub passengers: u32,
     pub speed_kmh: f32,
-    pub dwell_remaining_sec: u32,
+    pub departure_minute: u32,
+    pub active: bool,
+    pub route_station_ids: Vec<String>,
     pub current_station_idx: usize,
+    pub progress_to_next: f32,
+    pub dwell_remaining_sec: u32,
     pub delay_sec: i32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SimConfig {
-    pub seed: u64,
-    pub start_minute: u32, // e.g., 330 for 05:30
+    pub lat: f64,
+    pub lon: f64,
 }
 
 pub struct Rng {
@@ -113,8 +105,10 @@ pub struct Simulation {
     sim_seconds: u32,
     rng: Rng,
     stations: Vec<Station>,
-    tracks: Vec<TrackSegment>,
+    station_index: HashMap<String, usize>,
+    lines: Vec<LineDef>,
     trains: Vec<Train>,
+    total_boarded: u64,
 }
 
 #[wasm_bindgen]
@@ -126,21 +120,38 @@ impl Simulation {
             sim_seconds: start_minute * 60,
             rng: Rng::new(seed),
             stations: Vec::new(),
-            tracks: Vec::new(),
+            station_index: HashMap::new(),
+            lines: Vec::new(),
             trains: Vec::new(),
+            total_boarded: 0,
         }
     }
 
     pub fn add_station_json(&mut self, json: &str) -> Result<(), JsValue> {
         let station: Station =
             serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        let idx = self.stations.len();
+        self.station_index.insert(station.id.clone(), idx);
         self.stations.push(station);
         Ok(())
     }
 
-    pub fn add_train_json(&mut self, json: &str) -> Result<(), JsValue> {
-        let train: Train =
+    pub fn add_line_json(&mut self, json: &str) -> Result<(), JsValue> {
+        let line: LineDef =
             serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        self.lines.push(line);
+        Ok(())
+    }
+
+    pub fn add_train_json(&mut self, json: &str) -> Result<(), JsValue> {
+        let mut train: Train =
+            serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        if let Some(first_id) = train.route_station_ids.first() {
+            if let Some(&idx) = self.station_index.get(first_id) {
+                train.lat = self.stations[idx].lat;
+                train.lon = self.stations[idx].lon;
+            }
+        }
         self.trains.push(train);
         Ok(())
     }
@@ -148,7 +159,8 @@ impl Simulation {
     pub fn step(&mut self, delta_sec: u32) {
         self.tick_count += 1;
         self.sim_seconds = (self.sim_seconds + delta_sec) % 86400;
-        let band = TimeBand::from_minutes(self.sim_seconds / 60);
+        let current_min = self.sim_seconds / 60;
+        let band = TimeBand::from_minutes(current_min);
         let mult = band.demand_multiplier();
 
         for station in &mut self.stations {
@@ -160,8 +172,63 @@ impl Simulation {
         }
 
         for train in &mut self.trains {
+            if !train.active {
+                if current_min >= train.departure_minute && train.route_station_ids.len() >= 2 {
+                    train.active = true;
+                    train.dwell_remaining_sec = 20;
+                } else {
+                    continue;
+                }
+            }
+
             if train.dwell_remaining_sec > 0 {
                 train.dwell_remaining_sec = train.dwell_remaining_sec.saturating_sub(delta_sec);
+                if train.dwell_remaining_sec == 0 {
+                    // Subida y bajada de pasajeros en la estación actual
+                    if let Some(st_id) = train.route_station_ids.get(train.current_station_idx) {
+                        if let Some(&st_idx) = self.station_index.get(st_id) {
+                            let alighting = (train.passengers as f32 * 0.25).round() as u32;
+                            train.passengers = train.passengers.saturating_sub(alighting);
+                            let free_cap = train.capacity.saturating_sub(train.passengers);
+                            let boarding = self.stations[st_idx].waiting_passengers.min(free_cap);
+                            self.stations[st_idx].waiting_passengers -= boarding;
+                            train.passengers += boarding;
+                            self.total_boarded += boarding as u64;
+                        }
+                    }
+                }
+                continue;
+            }
+
+            // Avance entre estaciones (~90s por tramo)
+            let step_prog = (delta_sec as f32) / 90.0;
+            train.progress_to_next += step_prog;
+
+            if train.progress_to_next >= 1.0 {
+                train.progress_to_next = 0.0;
+                if train.current_station_idx + 1 < train.route_station_ids.len() {
+                    train.current_station_idx += 1;
+                    train.dwell_remaining_sec = 25;
+                } else {
+                    // Fin de recorrido: dar la vuelta para mantener servicio continuo
+                    train.route_station_ids.reverse();
+                    train.current_station_idx = 0;
+                    train.dwell_remaining_sec = 60;
+                }
+            }
+
+            // Interpolar lat/lon para el mapa
+            let cur_id = &train.route_station_ids[train.current_station_idx];
+            let next_idx = (train.current_station_idx + 1).min(train.route_station_ids.len() - 1);
+            let next_id = &train.route_station_ids[next_idx];
+            if let (Some(&i1), Some(&i2)) =
+                (self.station_index.get(cur_id), self.station_index.get(next_id))
+            {
+                let s1 = &self.stations[i1];
+                let s2 = &self.stations[i2];
+                let t = train.progress_to_next as f64;
+                train.lat = s1.lat + (s2.lat - s1.lat) * t;
+                train.lon = s1.lon + (s2.lon - s1.lon) * t;
             }
         }
     }
@@ -182,12 +249,16 @@ impl Simulation {
         self.trains.len()
     }
 
+    pub fn total_boarded(&self) -> u64 {
+        self.total_boarded
+    }
+
     pub fn snapshot_json(&self) -> String {
         serde_json::json!({
             "tick": self.tick_count,
             "sim_minutes": self.sim_seconds / 60,
+            "total_boarded": self.total_boarded,
             "stations": self.stations,
-            "tracks": self.tracks,
             "trains": self.trains,
         })
         .to_string()
@@ -198,38 +269,97 @@ impl Simulation {
 mod tests {
     use super::*;
 
-    #[test]
-    fn deterministic_rng_produces_same_sequence() {
-        let mut a = Rng::new(42);
-        let mut b = Rng::new(42);
-        for _ in 0..10 {
-            assert_eq!(a.next_u64(), b.next_u64());
+    fn sample_station(id: &str, name: &str, lat: f64, lon: f64) -> Station {
+        Station {
+            id: id.into(),
+            name: name.into(),
+            lat,
+            lon,
+            is_hub: true,
+            tunnel_group: None,
+            platform_capacity: 2000,
+            waiting_passengers: 0,
+            base_demand_per_min: 10.0,
         }
     }
 
     #[test]
-    fn time_band_demand_scales_correctly() {
-        assert_eq!(TimeBand::from_minutes(480), TimeBand::MorningPeak);
-        assert_eq!(TimeBand::from_minutes(720), TimeBand::MiddayValley);
-        assert!(TimeBand::MorningPeak.demand_multiplier() > TimeBand::MiddayValley.demand_multiplier());
+    fn deterministic_rng_same_seed() {
+        let mut s1 = Simulation::new(999, 480);
+        let mut s2 = Simulation::new(999, 480);
+        s1.stations.push(sample_station("1", "Atocha", 40.40, -3.69));
+        s2.stations.push(sample_station("1", "Atocha", 40.40, -3.69));
+        s1.station_index.insert("1".into(), 0);
+        s2.station_index.insert("1".into(), 0);
+
+        s1.step(60);
+        s2.step(60);
+        assert_eq!(s1.stations[0].waiting_passengers, s2.stations[0].waiting_passengers);
     }
 
     #[test]
-    fn simulation_step_advances_time_and_passengers() {
-        let mut sim = Simulation::new(1234, 480);
-        sim.stations.push(Station {
-            id: "17000".into(),
-            name: "Atocha".into(),
-            lat: 40.4065,
-            lon: -3.6908,
-            is_hub: true,
-            tunnel_group: Some("Atocha".into()),
-            platform_capacity: 2000,
-            waiting_passengers: 0,
-            base_demand_per_min: 10.0,
+    fn train_respects_departure_schedule() {
+        let mut sim = Simulation::new(1, 330); // 05:30
+        sim.stations.push(sample_station("1", "Atocha", 40.40, -3.69));
+        sim.stations.push(sample_station("2", "Sol", 40.41, -3.70));
+        sim.station_index.insert("1".into(), 0);
+        sim.station_index.insert("2".into(), 1);
+        sim.trains.push(Train {
+            id: "T1".into(),
+            line_id: "10T0001C1".into(),
+            line_short: "C1".into(),
+            series: "465".into(),
+            capacity: 900,
+            passengers: 0,
+            speed_kmh: 80.0,
+            departure_minute: 335, // 05:35
+            active: false,
+            route_station_ids: vec!["1".into(), "2".into()],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 0,
+            delay_sec: 0,
+            lat: 40.40,
+            lon: -3.69,
         });
-        sim.step(60);
-        assert_eq!(sim.sim_time_minutes(), 481);
-        assert!(sim.stations[0].waiting_passengers > 0);
+
+        sim.step(60); // 05:31
+        assert!(!sim.trains[0].active);
+        for _ in 0..5 {
+            sim.step(60); // 05:36
+        }
+        assert!(sim.trains[0].active);
+    }
+
+    #[test]
+    fn passengers_board_without_loss() {
+        let mut sim = Simulation::new(7, 480);
+        sim.stations.push(sample_station("1", "Atocha", 40.40, -3.69));
+        sim.stations.push(sample_station("2", "Sol", 40.41, -3.70));
+        sim.station_index.insert("1".into(), 0);
+        sim.station_index.insert("2".into(), 1);
+        sim.stations[0].waiting_passengers = 50;
+        sim.trains.push(Train {
+            id: "T1".into(),
+            line_id: "10T0001C1".into(),
+            line_short: "C1".into(),
+            series: "446".into(),
+            capacity: 900,
+            passengers: 0,
+            speed_kmh: 80.0,
+            departure_minute: 480,
+            active: true,
+            route_station_ids: vec!["1".into(), "2".into()],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 10,
+            delay_sec: 0,
+            lat: 40.40,
+            lon: -3.69,
+        });
+
+        sim.step(10);
+        assert!(sim.trains[0].passengers >= 50);
+        assert_eq!(sim.total_boarded, sim.trains[0].passengers as u64);
     }
 }

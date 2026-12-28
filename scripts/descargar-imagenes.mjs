@@ -16,40 +16,48 @@ const TARGETS = [
   {
     key: 'serie-446',
     filename: 'serie-446.jpg',
-    search: 'Renfe 446 Cercanias Madrid',
+    category: 'Category:Renfe Class 446',
     fallbackLabel: 'Serie 446',
   },
   {
     key: 'serie-447',
     filename: 'serie-447.jpg',
-    search: 'Renfe 447 Cercanias',
+    category: 'Category:Renfe Class 447',
     fallbackLabel: 'Serie 447',
   },
   {
     key: 'serie-450',
     filename: 'serie-450.jpg',
-    search: 'Renfe 450 Cercanias Madrid',
+    category: 'Category:Renfe Class 450',
     fallbackLabel: 'Serie 450',
   },
   {
     key: 'serie-451',
     filename: 'serie-451.jpg',
-    search: 'Renfe 451 Cercanias',
+    category: 'Category:Renfe Class 451',
     fallbackLabel: 'Serie 451',
+  },
+  {
+    key: 'serie-464',
+    filename: 'serie-464.jpg',
+    category: 'Category:Renfe Class 464',
+    fallbackLabel: 'Serie 463/464 (Civia)',
   },
   {
     key: 'serie-465',
     filename: 'serie-465.jpg',
-    search: 'UT465 Renfe Cercanías Civia',
+    category: 'Category:Renfe Class 465',
     fallbackLabel: 'Serie 465 (Civia)',
   },
   {
     key: 'serie-470',
     filename: 'serie-470.jpg',
-    search: 'Renfe 470',
+    category: 'Category:Renfe Class 470',
     fallbackLabel: 'Serie 470',
   },
 ];
+
+const FREE_LICENSE_RE = /^(cc[- ]by(-sa)?|cc0|public domain|pd)/i;
 
 function createFallbackSvg(label, isLogo = false) {
   if (isLogo) {
@@ -72,10 +80,10 @@ function createFallbackSvg(label, isLogo = false) {
 </svg>`;
 }
 
-async function queryCommonsByTitle(title) {
+async function queryCommonsByTitle(title, thumbWidth = 640) {
   const url = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(
     title
-  )}&prop=imageinfo&iiprop=url|extmetadata&format=json&origin=*`;
+  )}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=${thumbWidth}&format=json&origin=*`;
   const res = await fetch(url, { headers: { 'User-Agent': 'cercanias-sim/0.1 (educational)' } });
   if (!res.ok) return null;
   const data = await res.json();
@@ -85,16 +93,24 @@ async function queryCommonsByTitle(title) {
   return page.imageinfo[0];
 }
 
-async function searchCommons(query) {
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=3&srsearch=${encodeURIComponent(
-    query
-  )}&format=json&origin=*`;
+async function findInCategory(category) {
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=${encodeURIComponent(
+    category
+  )}&cmtype=file&cmlimit=10&format=json&origin=*`;
   const res = await fetch(url, { headers: { 'User-Agent': 'cercanias-sim/0.1 (educational)' } });
   if (!res.ok) return null;
   const data = await res.json();
-  const first = data?.query?.search?.[0];
-  if (!first) return null;
-  return queryCommonsByTitle(first.title);
+  const members = data?.query?.categorymembers || [];
+  for (const m of members) {
+    if (!/\.(jpe?g|png|webp)$/i.test(m.title)) continue;
+    const info = await queryCommonsByTitle(m.title, 640);
+    if (!info) continue;
+    const license = (info.extmetadata?.LicenseShortName?.value || '').replace(/<[^>]+>/g, '').trim();
+    if (FREE_LICENSE_RE.test(license)) {
+      return info;
+    }
+  }
+  return null;
 }
 
 async function main() {
@@ -105,15 +121,15 @@ async function main() {
   for (const t of TARGETS) {
     let info = null;
     try {
-      info = t.title ? await queryCommonsByTitle(t.title) : await searchCommons(t.search);
+      info = t.title ? await queryCommonsByTitle(t.title, 512) : await findInCategory(t.category);
     } catch {
       info = null;
     }
 
-    if (info && info.url) {
+    if (info && (info.thumburl || info.url)) {
+      const downloadUrl = t.isSvg ? info.url : info.thumburl || info.url;
       try {
-        const imgUrl = info.url;
-        const res = await fetch(imgUrl, { headers: { 'User-Agent': 'cercanias-sim/0.1 (educational)' } });
+        const res = await fetch(downloadUrl, { headers: { 'User-Agent': 'cercanias-sim/0.1 (educational)' } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = Buffer.from(await res.arrayBuffer());
         fs.writeFileSync(path.join(IMG_DIR, t.filename), buf);
@@ -123,7 +139,7 @@ async function main() {
         const license = (meta.LicenseShortName?.value || 'No verificada').replace(/<[^>]+>/g, '').trim();
         rows.push({
           file: t.filename,
-          url: info.descriptionurl || imgUrl,
+          url: info.descriptionurl || downloadUrl,
           author,
           license,
           date: today,
@@ -143,7 +159,7 @@ async function main() {
       author: 'cercanias-sim',
       license: 'CC0 / Propio',
       date: today,
-      status: 'Respaldo SVG (no se pudo descargar o verificar)',
+      status: 'pendiente (respaldo SVG)',
     });
   }
 

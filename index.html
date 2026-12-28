@@ -6,34 +6,57 @@
     <title>Cercanías Sim — Madrid</title>
   </head>
   <body>
-    <main id="app" class="container">
-      <header class="header">
-        <img
-          src="./img/renfe/cercanias-logo.svg"
-          alt="Logotipo de Cercanías"
-          width="56"
-          height="56"
-          loading="lazy"
-        />
-        <div>
-          <h1>Cercanías Sim — Madrid</h1>
-          <p class="subtitle">Simulador de gestión de la red (Fase 0: Motor WASM + Datos GTFS)</p>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img
+            src="./img/renfe/cercanias-logo.svg"
+            alt="Logotipo de Cercanías"
+            width="40"
+            height="40"
+            loading="lazy"
+          />
+          <div>
+            <h1>Cercanías Sim</h1>
+            <p class="subtitle">Red de Madrid · <span id="sim-clock" aria-live="polite">05:30</span> (<span id="time-band">Madrugada</span>)</p>
+          </div>
+        </div>
+
+        <div class="controls" role="group" aria-label="Control de velocidad de simulación">
+          <button type="button" class="btn-ctrl" data-speed="0">Pausa</button>
+          <button type="button" class="btn-ctrl active" data-speed="1">1x</button>
+          <button type="button" class="btn-ctrl" data-speed="2">2x</button>
+          <button type="button" class="btn-ctrl" data-speed="4">4x</button>
+          <button type="button" class="btn-ctrl" data-speed="8">8x</button>
+          <button type="button" id="theme-toggle" class="btn-ctrl" aria-label="Cambiar tema claro u oscuro">Tema</button>
         </div>
       </header>
 
-      <section class="card" aria-labelledby="stats-title">
-        <h2 id="stats-title">Estado de la red cargada</h2>
-        <p id="status">Cargando motor WASM y datos reales de GTFS...</p>
-        <button id="step-btn" type="button" class="btn" disabled>Avanzar 1 minuto (WASM)</button>
-      </section>
+      <main class="workspace">
+        <section class="map-stage" aria-label="Mapa esquemático de Cercanías Madrid">
+          <canvas id="network-map"></canvas>
+          <div class="map-zoom-controls" role="group" aria-label="Controles de zoom del mapa">
+            <button type="button" id="zoom-in" class="btn-ctrl" aria-label="Acercar mapa">+</button>
+            <button type="button" id="zoom-out" class="btn-ctrl" aria-label="Alejar mapa">−</button>
+            <button type="button" id="zoom-reset" class="btn-ctrl" title="Restablecer vista">Reset</button>
+          </div>
+          <div class="map-hud" id="map-hud">Cargando red...</div>
+        </section>
+
+        <aside id="inspector-panel" class="inspector" aria-label="Panel de inspección">
+          <h2>Inspector</h2>
+          <p class="muted">Haz clic o toca una estación o un tren en el mapa para ver sus datos en directo.</p>
+          <div id="inspector-content"></div>
+        </aside>
+      </main>
 
       <footer class="footer">
         <p>
-          Proyecto personal y no oficial, sin vinculación con Renfe, Adif ni Metro de Madrid.
-          Las marcas pertenecen a sus propietarios.
+          Proyecto personal y no oficial, sin vinculación con Renfe, Adif ni Metro de Madrid. Las marcas pertenecen a sus propietarios.
+          Fotos CC BY-SA: Falk2 (446), Enric (447), Antonio Vera (450).
         </p>
       </footer>
-    </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

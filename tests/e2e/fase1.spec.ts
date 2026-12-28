@@ -72,6 +72,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
   test('permite jugar un año de carrera de gestor', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
     await page.locator('#career-btn').click();
     await expect(page.locator('#career-body')).toContainText('Año 1');
     await page.locator('#career-next-year').click();

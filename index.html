@@ -41,6 +41,7 @@
           <button type="button" class="btn-ctrl" data-speed="4">4x</button>
           <button type="button" class="btn-ctrl" data-speed="8">8x</button>
           <button type="button" id="lang-toggle" class="btn-ctrl" title="Cambiar idioma">ES/EN</button>
+          <button type="button" id="sound-toggle" class="btn-ctrl" title="Activar o silenciar sonido">Audio: Off</button>
           <button type="button" id="theme-toggle" class="btn-ctrl" aria-label="Cambiar tema claro u oscuro">Tema</button>
           <button type="button" id="finish-day-btn" class="btn-ctrl">Fin jornada</button>
         </div>
@@ -49,6 +50,11 @@
       <main class="workspace">
         <section class="map-stage" aria-label="Plano esquemático de Cercanías Madrid">
           <canvas id="network-map"></canvas>
+          <div id="real-map" class="real-map hidden" aria-label="Mapa real de Madrid"></div>
+          <div class="view-switcher" role="group" aria-label="Vista del mapa">
+            <button type="button" id="view-schematic" class="btn-ctrl active">Esquemático</button>
+            <button type="button" id="view-real" class="btn-ctrl">Mapa real</button>
+          </div>
           <div class="map-legend" id="map-legend" aria-label="Leyenda de líneas"></div>
           <div class="map-zoom-controls" role="group" aria-label="Controles de zoom del mapa">
             <button type="button" id="zoom-in" class="btn-ctrl" aria-label="Acercar mapa">+</button>

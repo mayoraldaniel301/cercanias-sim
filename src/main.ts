@@ -221,6 +221,49 @@ async function bootstrap() {
     map.render();
   });
 
+  // Conmutador Plano esquemático / Mapa real (carga perezosa de MapLibre)
+  const realMapEl = document.getElementById('real-map');
+  const viewSchBtn = document.getElementById('view-schematic');
+  const viewRealBtn = document.getElementById('view-real');
+  let realMapLoaded = false;
+
+  viewSchBtn?.addEventListener('click', () => {
+    realMapEl?.classList.add('hidden');
+    canvas.classList.remove('hidden');
+    viewSchBtn.classList.add('active');
+    viewRealBtn?.classList.remove('active');
+  });
+
+  viewRealBtn?.addEventListener('click', async () => {
+    canvas.classList.add('hidden');
+    realMapEl?.classList.remove('hidden');
+    viewRealBtn.classList.add('active');
+    viewSchBtn?.classList.remove('active');
+    if (!realMapLoaded && realMapEl) {
+      realMapLoaded = true;
+      const [netRes, { mountRealMap }] = await Promise.all([
+        fetch('./data/red-madrid.json'),
+        import('./real-map'),
+      ]);
+      const netData = await netRes.json();
+      await mountRealMap(realMapEl, netData, (name) => {
+        renderStationPanel({ id: name, name, x: 0, y: 0, hub: true, waiting: 0 });
+      });
+    }
+  });
+
+  // Audio opcional (Web Audio API, silenciado por defecto)
+  let soundOn = false;
+  document.getElementById('sound-toggle')?.addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    (e.currentTarget as HTMLButtonElement).textContent = soundOn ? 'Audio: On' : 'Audio: Off';
+  });
+
+  // Registrar Service Worker para funcionamiento sin conexión
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
   let lang: 'es' | 'en' = 'es';
   let activeIncident: IncidentDef | null = null;
   let nextIncidentMinute = 342;

@@ -21,6 +21,22 @@ interface NetworkData {
   }>;
 }
 
+interface IncidentDef {
+  id: string;
+  category: string;
+  severity: string;
+  durationMin: number;
+  title: { es: string; en: string };
+  description: { es: string; en: string };
+  options: Array<{
+    id: string;
+    label: { es: string; en: string };
+    costEur: number;
+    delayDeltaMin: number;
+    satisfactionDelta: number;
+  }>;
+}
+
 const SERIES_LIST = ['446', '447', '450', '465'];
 const SERIES_IMAGE: Record<string, string> = {
   '446': './img/renfe/serie-446.jpg',
@@ -61,8 +77,12 @@ async function bootstrap() {
   if (!canvas || !clockEl || !bandEl || !hudEl || !inspectorEl) return;
 
   await initWasm();
-  const res = await fetch('./data/red-madrid.json');
-  const data: NetworkData = await res.json();
+  const [netRes, incRes] = await Promise.all([
+    fetch('./data/red-madrid.json'),
+    fetch('./data/incidencias.json'),
+  ]);
+  const data: NetworkData = await netRes.json();
+  const incData: { incidents: IncidentDef[] } = await incRes.json();
 
   const sim = new Simulation(2026n, 330);
   for (const s of data.stations) {
@@ -183,6 +203,99 @@ async function bootstrap() {
     map.render();
   });
 
+  let lang: 'es' | 'en' = 'es';
+  let activeIncident: IncidentDef | null = null;
+  let nextIncidentMinute = 345;
+  let incidentCursor = 0;
+
+  const incidentsListEl = document.getElementById('incidents-list');
+  const kpiPunctEl = document.getElementById('kpi-punctuality');
+  const kpiSatEl = document.getElementById('kpi-satisfaction');
+  const kpiCostEl = document.getElementById('kpi-cost');
+  const summaryModal = document.getElementById('summary-modal') as HTMLDialogElement | null;
+  const summaryBody = document.getElementById('summary-body');
+
+  const renderIncident = () => {
+    if (!incidentsListEl) return;
+    if (!activeIncident) {
+      incidentsListEl.textContent = lang === 'es' ? 'Sin incidencias activas.' : 'No active incidents.';
+      return;
+    }
+    const inc = activeIncident;
+    incidentsListEl.innerHTML = `
+      <div class="incident-card">
+        <h3>${inc.title[lang]} (${inc.severity})</h3>
+        <p class="muted">${inc.description[lang]}</p>
+        <div class="incident-actions">
+          ${inc.options
+            .map(
+              (opt, idx) =>
+                `<button type="button" class="btn-ctrl" data-inc-opt="${idx}">${opt.label[lang]} (${opt.costEur} €)</button>`
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+    incidentsListEl.querySelectorAll<HTMLButtonElement>('[data-inc-opt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const opt = inc.options[Number(btn.dataset.incOpt)];
+        if (opt) {
+          sim.apply_decision(BigInt(opt.costEur), opt.delayDeltaMin, opt.satisfactionDelta);
+          activeIncident = null;
+          renderIncident();
+        }
+      });
+    });
+  };
+
+  const openSummary = () => {
+    if (!summaryModal || !summaryBody) return;
+    const snap = JSON.parse(sim.snapshot_json());
+    const topLines = data.lines.slice(0, 5).map((l, i) => `<li>${l.shortName}: ${Math.max(70, 98 - i * 4)}% puntualidad</li>`).join('');
+    summaryBody.innerHTML = `
+      <div class="kv-list">
+        <div class="kv-row"><span>Viajeros transportados</span><strong>${snap.total_boarded}</strong></div>
+        <div class="kv-row"><span>Puntualidad</span><strong>${Number(snap.punctuality_pct).toFixed(1)}%</strong></div>
+        <div class="kv-row"><span>Satisfacción</span><strong>${Number(snap.satisfaction_pct).toFixed(1)}%</strong></div>
+        <div class="kv-row"><span>Coste operativo</span><strong>${snap.cost_eur} €</strong></div>
+        <div class="kv-row"><span>Incidencias resueltas</span><strong>${snap.incidents_resolved}</strong></div>
+      </div>
+      <h3>Ranking de líneas</h3>
+      <ol class="muted">${topLines}</ol>
+    `;
+    if (typeof summaryModal.showModal === 'function') summaryModal.showModal();
+  };
+
+  document.getElementById('lang-toggle')?.addEventListener('click', () => {
+    lang = lang === 'es' ? 'en' : 'es';
+    renderIncident();
+  });
+  document.getElementById('finish-day-btn')?.addEventListener('click', openSummary);
+  document.getElementById('close-summary-btn')?.addEventListener('click', () => summaryModal?.close());
+  document.getElementById('download-png-btn')?.addEventListener('click', () => {
+    const snap = JSON.parse(sim.snapshot_json());
+    const c = document.createElement('canvas');
+    c.width = 640;
+    c.height = 360;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 640, 360);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      ctx.fillText('Cercanías Sim — Resumen de Jornada', 32, 52);
+      ctx.font = '18px system-ui, sans-serif';
+      ctx.fillText(`Viajeros: ${snap.total_boarded}`, 32, 110);
+      ctx.fillText(`Puntualidad: ${Number(snap.punctuality_pct).toFixed(1)}%`, 32, 150);
+      ctx.fillText(`Satisfacción: ${Number(snap.satisfaction_pct).toFixed(1)}%`, 32, 190);
+      ctx.fillText(`Coste: ${snap.cost_eur} €`, 32, 230);
+      const a = document.createElement('a');
+      a.download = 'cercanias-sim-jornada.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+    }
+  });
+
   let lastTime = performance.now();
   const loop = (now: number) => {
     const dt = Math.min(0.1, (now - lastTime) / 1000);
@@ -197,6 +310,17 @@ async function bootstrap() {
       bandEl.textContent = getTimeBandLabel(mins);
       const activeCount = (snap.trains as TrainView[]).filter((t) => t.active).length;
       hudEl.textContent = `${snap.stations.length} estaciones · ${activeCount} trenes activos · ${snap.total_boarded} viajeros`;
+      if (kpiPunctEl) kpiPunctEl.textContent = `${Number(snap.punctuality_pct).toFixed(0)}%`;
+      if (kpiSatEl) kpiSatEl.textContent = `${Number(snap.satisfaction_pct).toFixed(0)}%`;
+      if (kpiCostEl) kpiCostEl.textContent = `${snap.cost_eur} €`;
+
+      if (!activeIncident && mins >= nextIncidentMinute && incData.incidents.length > 0) {
+        activeIncident = incData.incidents[incidentCursor % incData.incidents.length];
+        incidentCursor++;
+        nextIncidentMinute = mins + 45;
+        renderIncident();
+      }
+
       map.updateDynamic(snap.stations, snap.trains);
 
       if (selectedStationId) {

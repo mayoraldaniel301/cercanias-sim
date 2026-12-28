@@ -227,12 +227,21 @@ export class NetworkMap {
       ctx.stroke();
     }
 
-    // 2. Estaciones + culling de etiquetas para evitar solapamiento
-    const placedLabels: Array<{ x: number; y: number }> = [];
+    // 2. Estaciones + culling de etiquetas para evitar solapamiento y recorte en bordes
+    const placedLabels: Array<{ x: number; y: number; w: number }> = [];
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     ctx.font = '11px system-ui, sans-serif';
 
-    for (const s of this.stations) {
+    const shortLabel = (name: string): string => {
+      return name
+        .replace(/^Madrid-/i, '')
+        .replace(/Clara Campoamor/i, 'C. Campoamor')
+        .replace(/Atocha Cercanías/i, 'Atocha')
+        .slice(0, 22);
+    };
+
+    const orderedStations = [...this.stations].sort((a, b) => Number(b.is_hub) - Number(a.is_hub));
+    for (const s of orderedStations) {
       const p = this.project(s.lat, s.lon);
       const selected = s.id === this.selectedStationId;
       const r = s.is_hub ? 5.5 : 3.5;
@@ -246,11 +255,15 @@ export class NetworkMap {
       ctx.stroke();
 
       if (s.is_hub || this.camera.scale >= 1.6 || selected) {
-        const tooClose = placedLabels.some((l) => Math.abs(l.x - p.x) < 72 && Math.abs(l.y - p.y) < 16);
+        const label = shortLabel(s.name);
+        const w = ctx.measureText(label).width;
+        const lx = Math.max(8, Math.min(rect.width - w - 8, p.x + 8));
+        const ly = Math.max(16, Math.min(rect.height - 8, p.y + 4));
+        const tooClose = placedLabels.some((l) => Math.abs(l.x - lx) < Math.max(w, l.w) + 10 && Math.abs(l.y - ly) < 16);
         if (!tooClose || selected) {
-          placedLabels.push({ x: p.x, y: p.y });
+          placedLabels.push({ x: lx, y: ly, w });
           ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-          ctx.fillText(s.name, p.x + 8, p.y + 4);
+          ctx.fillText(label, lx, ly);
         }
       }
     }

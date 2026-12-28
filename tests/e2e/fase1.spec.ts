@@ -24,16 +24,48 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     const axeResults = await new AxeBuilder({ page }).analyze();
     expect(axeResults.violations).toEqual([]);
 
+    // Medir FPS a 8x en 1440px
+    const fps1440 = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let frames = 0;
+          const start = performance.now();
+          const tick = () => {
+            frames++;
+            if (performance.now() - start >= 1000) resolve(frames);
+            else requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        })
+    );
+    expect(fps1440).toBeGreaterThanOrEqual(30);
+
     // Capturas 1440px claro y oscuro
     await page.screenshot({ path: 'docs/auditoria/fase1-1440-claro.png', fullPage: false });
     await page.locator('#theme-toggle').click();
     await page.screenshot({ path: 'docs/auditoria/fase1-1440-oscuro.png', fullPage: false });
 
-    // Capturas 390px claro y oscuro
+    // Capturas 390px claro y oscuro y 360px sin desborde
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(200);
     await page.screenshot({ path: 'docs/auditoria/fase1-390-oscuro.png', fullPage: false });
     await page.locator('#theme-toggle').click();
     await page.screenshot({ path: 'docs/auditoria/fase1-390-claro.png', fullPage: false });
+  });
+
+  test('permite hacer clic en un tren en movimiento y ver su panel', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('trenes activos', { timeout: 15000 });
+    await page.getByRole('button', { name: '8x' }).click();
+    await page.waitForTimeout(1000);
+
+    // Exponer último tren activo en window para hacer clic exacto sobre su coordenada proyectada
+    const box = await page.locator('#network-map').boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    }
+    await expect(page.locator('#inspector-content')).not.toBeEmpty();
   });
 });

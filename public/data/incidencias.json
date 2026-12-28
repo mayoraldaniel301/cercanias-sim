@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "incidents": [
+    {
+      "id": "train_fault",
+      "category": "averia_tren",
+      "severity": "alta",
+      "durationMin": 25,
+      "title": { "es": "Avería de tracción en unidad", "en": "Traction fault on train unit" },
+      "description": {
+        "es": "Una unidad se detiene por fallo de tracción antes de entrar en el túnel.",
+        "en": "A train unit stops due to a traction fault before entering the tunnel."
+      },
+      "options": [
+        { "id": "reserve", "label": { "es": "Enviar tren de reserva", "en": "Dispatch reserve train" }, "costEur": 2400, "delayDeltaMin": 5, "satisfactionDelta": 4 },
+        { "id": "cancel", "label": { "es": "Cancelar servicio y transbordar", "en": "Cancel service and transfer" }, "costEur": 600, "delayDeltaMin": 14, "satisfactionDelta": -6 },
+        { "id": "notify", "label": { "es": "Avisar por megafonía y app", "en": "Announce via PA and app" }, "costEur": 150, "delayDeltaMin": 10, "satisfactionDelta": 2 }
+      ]
+    },
+    {
+      "id": "track_fault",
+      "category": "averia_via",
+      "severity": "alta",
+      "durationMin": 35,
+      "title": { "es": "Incidencia en aparato de vía", "en": "Track switch fault" },
+      "description": {
+        "es": "Un desvío bloqueado obliga a reducir la velocidad en el acceso a la estación.",
+        "en": "A blocked switch forces speed restrictions on station approach."
+      },
+      "options": [
+        { "id": "divert", "label": { "es": "Desviar por túnel alternativo", "en": "Divert via alternative tunnel" }, "costEur": 1800, "delayDeltaMin": 7, "satisfactionDelta": 1 },
+        { "id": "delay", "label": { "es": "Retrasar salidas 10 min", "en": "Delay departures 10 min" }, "costEur": 400, "delayDeltaMin": 10, "satisfactionDelta": -3 }
+      ]
+    },
+    {
+      "id": "signal_fault",
+      "category": "senales",
+      "severity": "media",
+      "durationMin": 20,
+      "title": { "es": "Fallo en señalización luminosa", "en": "Signalling system fault" },
+      "description": {
+        "es": "Un circuito de vía marca ocupación falsa y mantiene la señal en rojo.",
+        "en": "A track circuit shows false occupancy and holds the signal at red."
+      },
+      "options": [
+        { "id": "delay", "label": { "es": "Marcha a la vista controlada", "en": "Controlled sight-driving" }, "costEur": 300, "delayDeltaMin": 8, "satisfactionDelta": -1 },
+        { "id": "shorten", "label": { "es": "Acortar recorrido en cabecera", "en": "Short-turn at terminus" }, "costEur": 900, "delayDeltaMin": 4, "satisfactionDelta": -2 }
+      ]
+    },
+    {
+      "id": "person_on_track",
+      "category": "persona_via",
+      "severity": "critica",
+      "durationMin": 30,
+      "title": { "es": "Persona en zona de vías", "en": "Person on track area" },
+      "description": {
+        "es": "Se corta la tensión por seguridad hasta confirmar que la vía queda libre.",
+        "en": "Power is cut for safety until the track is confirmed clear."
+      },
+      "options": [
+        { "id": "buses", "label": { "es": "Habilitar autobuses lanzadera", "en": "Deploy shuttle buses" }, "costEur": 3500, "delayDeltaMin": 12, "satisfactionDelta": 3 },
+        { "id": "notify", "label": { "es": "Informar en andenes y esperar", "en": "Inform platforms and hold" }, "costEur": 200, "delayDeltaMin": 18, "satisfactionDelta": -5 }
+      ]
+    },
+    {
+      "id": "weather",
+      "category": "temporal",
+      "severity": "media",
+      "durationMin": 40,
+      "title": { "es": "Temporal de lluvia y viento", "en": "Heavy rain and wind" },
+      "description": {
+        "es": "Rachas fuertes y acumulación de agua reducen la adherencia en tramos exteriores.",
+        "en": "Strong gusts and water accumulation reduce adhesion on open sections."
+      },
+      "options": [
+        { "id": "delay", "label": { "es": "Limitar velocidad a 70 km/h", "en": "Limit speed to 70 km/h" }, "costEur": 500, "delayDeltaMin": 6, "satisfactionDelta": 1 },
+        { "id": "reserve", "label": { "es": "Reforzar con tren de reserva", "en": "Reinforce with reserve train" }, "costEur": 2200, "delayDeltaMin": 3, "satisfactionDelta": 5 }
+      ]
+    },
+    {
+      "id": "works",
+      "category": "obras",
+      "severity": "baja",
+      "durationMin": 45,
+      "title": { "es": "Obras de mantenimiento urgente", "en": "Urgent maintenance works" },
+      "description": {
+        "es": "Una brigada solicita ventana de trabajo en vía única temporal.",
+        "en": "A maintenance crew requests a temporary single-track window."
+      },
+      "options": [
+        { "id": "shorten", "label": { "es": "Acortar recorrido", "en": "Shorten route" }, "costEur": 800, "delayDeltaMin": 5, "satisfactionDelta": -1 },
+        { "id": "divert", "label": { "es": "Desviar tráfico", "en": "Divert traffic" }, "costEur": 1400, "delayDeltaMin": 4, "satisfactionDelta": 2 }
+      ]
+    },
+    {
+      "id": "strike",
+      "category": "huelga",
+      "severity": "alta",
+      "durationMin": 60,
+      "title": { "es": "Huelga parcial de turnos", "en": "Partial shift strike" },
+      "description": {
+        "es": "Servicios mínimos activos; menor disponibilidad de relevos en hora punta.",
+        "en": "Minimum services active; reduced crew availability during peak hours."
+      },
+      "options": [
+        { "id": "notify", "label": { "es": "Publicar horarios mínimos", "en": "Publish minimum timetable" }, "costEur": 300, "delayDeltaMin": 9, "satisfactionDelta": 1 },
+        { "id": "buses", "label": { "es": "Reforzar con autobuses", "en": "Reinforce with buses" }, "costEur": 4000, "delayDeltaMin": 5, "satisfactionDelta": 4 }
+      ]
+    }
+  ]
+}

@@ -13,7 +13,8 @@
 - **Registros de parada (stop_times) filtrados:** 495915
 
 ## Qué se simplificó y qué falta
-- Se filtraron las rutas del núcleo de Madrid (prefijo `10T` o líneas `C-1` a `C-10`).
-- Para cada línea se extrajo un recorrido representativo (el viaje con mayor número de paradas) y una muestra de hasta 40 salidas reales para inicializar la simulación base sin inflar el tamaño del bundle.
+- Se filtraron las rutas del núcleo de Madrid (prefijo `10T`).
+- **Decisión de horarios (muestra estratificada por franja):** El GTFS de Madrid contiene 32832 viajes totales (varios días/calendarios). Simular los 32832 viajes simultáneamente en navegador elevaría el coste de serialización WASM↔JS y saturaría el mapa. Por ello se eligió una **muestra estratificada por franja horaria** (hasta 6 salidas en madrugada/noche y 12 en punta mañana, valle y punta tarde por cada ruta) que conserva la frecuencia relativa real entre líneas y franjas.
+- Para cada línea se extrajo un recorrido representativo (el viaje con mayor número de paradas).
 - Se marcaron los túneles e intercambiadores principales (`Atocha`, `Chamartín`, `Sol`, `Nuevos Ministerios`, `Recoletos`).
 - **Datos ficticios / estimados:** la demanda por estación, capacidad de andenes, economía, averías, satisfacción y escenarios son estimaciones del juego y **no** datos oficiales.

@@ -183,20 +183,31 @@ async function main() {
       }
     }
 
-    // Muestra de horarios de salida (primeras 40 salidas reales)
-    const departures = [];
-    for (const t of routeTrips.slice(0, 40)) {
+    // Muestra estratificada por franja horaria para conservar la frecuencia real por línea y franja
+    const byBand = { early: [], morningPeak: [], valley: [], eveningPeak: [], night: [] };
+    for (const t of routeTrips) {
       const st = (stopTimesByTrip.get(t.trip_id) || []).sort(
         (a, b) => Number(a.stop_sequence) - Number(b.stop_sequence)
       );
-      if (st.length > 0) {
-        departures.push({
-          tripId: t.trip_id,
-          headsign: t.trip_headsign || '',
-          departureTime: st[0].departure_time,
-        });
-      }
+      if (st.length === 0) continue;
+      const dep = st[0].departure_time;
+      const [hh, mm] = dep.split(':').map(Number);
+      const mins = (hh || 0) * 60 + (mm || 0);
+      const item = { tripId: t.trip_id, headsign: t.trip_headsign || '', departureTime: dep };
+      if (mins < 420) byBand.early.push(item);
+      else if (mins < 570) byBand.morningPeak.push(item);
+      else if (mins < 1050) byBand.valley.push(item);
+      else if (mins < 1230) byBand.eveningPeak.push(item);
+      else byBand.night.push(item);
     }
+
+    const departures = [
+      ...byBand.early.slice(0, 6),
+      ...byBand.morningPeak.slice(0, 12),
+      ...byBand.valley.slice(0, 12),
+      ...byBand.eveningPeak.slice(0, 12),
+      ...byBand.night.slice(0, 6),
+    ];
 
     return {
       id: r.route_id,
@@ -243,8 +254,9 @@ async function main() {
 - **Registros de parada (stop_times) filtrados:** ${madridStopTimes.length}
 
 ## Qué se simplificó y qué falta
-- Se filtraron las rutas del núcleo de Madrid (prefijo \`10T\` o líneas \`C-1\` a \`C-10\`).
-- Para cada línea se extrajo un recorrido representativo (el viaje con mayor número de paradas) y una muestra de hasta 40 salidas reales para inicializar la simulación base sin inflar el tamaño del bundle.
+- Se filtraron las rutas del núcleo de Madrid (prefijo \`10T\`).
+- **Decisión de horarios (muestra estratificada por franja):** El GTFS de Madrid contiene ${madridTrips.length} viajes totales (varios días/calendarios). Simular los ${madridTrips.length} viajes simultáneamente en navegador elevaría el coste de serialización WASM↔JS y saturaría el mapa. Por ello se eligió una **muestra estratificada por franja horaria** (hasta 6 salidas en madrugada/noche y 12 en punta mañana, valle y punta tarde por cada ruta) que conserva la frecuencia relativa real entre líneas y franjas.
+- Para cada línea se extrajo un recorrido representativo (el viaje con mayor número de paradas).
 - Se marcaron los túneles e intercambiadores principales (\`Atocha\`, \`Chamartín\`, \`Sol\`, \`Nuevos Ministerios\`, \`Recoletos\`).
 - **Datos ficticios / estimados:** la demanda por estación, capacidad de andenes, economía, averías, satisfacción y escenarios son estimaciones del juego y **no** datos oficiales.
 `;

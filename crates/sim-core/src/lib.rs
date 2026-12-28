@@ -109,6 +109,10 @@ pub struct Simulation {
     lines: Vec<LineDef>,
     trains: Vec<Train>,
     total_boarded: u64,
+    punctuality_pct: f32,
+    satisfaction_pct: f32,
+    cost_eur: i64,
+    incidents_resolved: u32,
 }
 
 #[wasm_bindgen]
@@ -124,7 +128,18 @@ impl Simulation {
             lines: Vec::new(),
             trains: Vec::new(),
             total_boarded: 0,
+            punctuality_pct: 98.0,
+            satisfaction_pct: 90.0,
+            cost_eur: 0,
+            incidents_resolved: 0,
         }
+    }
+
+    pub fn apply_decision(&mut self, cost_eur: i64, delay_delta_min: i32, satisfaction_delta: f32) {
+        self.cost_eur += cost_eur;
+        self.punctuality_pct = (self.punctuality_pct - (delay_delta_min as f32 * 0.4)).clamp(0.0, 100.0);
+        self.satisfaction_pct = (self.satisfaction_pct + satisfaction_delta).clamp(0.0, 100.0);
+        self.incidents_resolved += 1;
     }
 
     pub fn add_station_json(&mut self, json: &str) -> Result<(), JsValue> {
@@ -258,6 +273,10 @@ impl Simulation {
             "tick": self.tick_count,
             "sim_minutes": self.sim_seconds / 60,
             "total_boarded": self.total_boarded,
+            "punctuality_pct": self.punctuality_pct,
+            "satisfaction_pct": self.satisfaction_pct,
+            "cost_eur": self.cost_eur,
+            "incidents_resolved": self.incidents_resolved,
             "stations": self.stations,
             "trains": self.trains,
         })
@@ -361,5 +380,81 @@ mod tests {
         sim.step(10);
         assert!(sim.trains[0].passengers >= 50);
         assert_eq!(sim.total_boarded, sim.trains[0].passengers as u64);
+    }
+
+    #[test]
+    fn same_seed_and_steps_produce_identical_snapshot() {
+        let mut s1 = Simulation::new(2026, 480);
+        let mut s2 = Simulation::new(2026, 480);
+        for sim in [&mut s1, &mut s2] {
+            sim.stations.push(sample_station("1", "Atocha", 40.40, -3.69));
+            sim.stations.push(sample_station("2", "Sol", 40.41, -3.70));
+            sim.station_index.insert("1".into(), 0);
+            sim.station_index.insert("2".into(), 1);
+            sim.trains.push(Train {
+                id: "T1".into(),
+                line_id: "10T0001C1".into(),
+                line_short: "C1".into(),
+                series: "465".into(),
+                capacity: 900,
+                passengers: 0,
+                speed_kmh: 80.0,
+                departure_minute: 480,
+                active: false,
+                route_station_ids: vec!["1".into(), "2".into()],
+                current_station_idx: 0,
+                progress_to_next: 0.0,
+                dwell_remaining_sec: 0,
+                delay_sec: 0,
+                lat: 40.40,
+                lon: -3.69,
+            });
+        }
+        for _ in 0..10 {
+            s1.step(30);
+            s2.step(30);
+        }
+        assert_eq!(s1.snapshot_json(), s2.snapshot_json());
+    }
+
+    #[test]
+    fn train_occupancy_never_exceeds_capacity() {
+        let mut sim = Simulation::new(42, 480);
+        sim.stations.push(sample_station("1", "Atocha", 40.40, -3.69));
+        sim.stations.push(sample_station("2", "Sol", 40.41, -3.70));
+        sim.station_index.insert("1".into(), 0);
+        sim.station_index.insert("2".into(), 1);
+        sim.stations[0].waiting_passengers = 1800;
+        sim.trains.push(Train {
+            id: "T1".into(),
+            line_id: "10T0001C1".into(),
+            line_short: "C1".into(),
+            series: "446".into(),
+            capacity: 500,
+            passengers: 0,
+            speed_kmh: 80.0,
+            departure_minute: 480,
+            active: true,
+            route_station_ids: vec!["1".into(), "2".into()],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 10,
+            delay_sec: 0,
+            lat: 40.40,
+            lon: -3.69,
+        });
+        sim.step(10);
+        assert_eq!(sim.trains[0].passengers, 500);
+        assert!(sim.trains[0].passengers <= sim.trains[0].capacity);
+    }
+
+    #[test]
+    fn decision_updates_kpis_deterministically() {
+        let mut sim = Simulation::new(100, 480);
+        sim.apply_decision(2400, 5, 4.0);
+        assert_eq!(sim.cost_eur, 2400);
+        assert_eq!(sim.incidents_resolved, 1);
+        assert_eq!(sim.satisfaction_pct, 94.0);
+        assert!((sim.punctuality_pct - 96.0).abs() < 0.01);
     }
 }

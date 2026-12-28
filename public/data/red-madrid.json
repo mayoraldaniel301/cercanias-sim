@@ -2,7 +2,7 @@
   "meta": {
     "source": "Renfe Datos Abiertos - Horarios Cercanías (GTFS)",
     "url": "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip",
-    "generatedAt": "2026-12-28T11:10:24.530Z",
+    "generatedAt": "2026-12-28T11:30:29.740Z",
     "licenseNote": "Todos los derechos reservados por Renfe. Archivo derivado y simplificado."
   },
   "stats": {
@@ -54,6 +54,11 @@
           "departureTime": "06:50:00"
         },
         {
+          "tripId": "1062M19799C1",
+          "headsign": "",
+          "departureTime": "05:16:00"
+        },
+        {
           "tripId": "1061L19808C1",
           "headsign": "",
           "departureTime": "07:05:00"
@@ -102,6 +107,16 @@
           "tripId": "1061L19826C1",
           "headsign": "",
           "departureTime": "09:20:00"
+        },
+        {
+          "tripId": "1062M19808C1",
+          "headsign": "",
+          "departureTime": "07:05:00"
+        },
+        {
+          "tripId": "1062M19810C1",
+          "headsign": "",
+          "departureTime": "07:20:00"
         },
         {
           "tripId": "1061L19828C1",
@@ -164,69 +179,94 @@
           "departureTime": "12:20:00"
         },
         {
-          "tripId": "1061L19852C1",
+          "tripId": "1061L19892C1",
           "headsign": "",
-          "departureTime": "12:35:00"
+          "departureTime": "17:35:00"
         },
         {
-          "tripId": "1061L19854C1",
+          "tripId": "1061L19894C1",
           "headsign": "",
-          "departureTime": "12:50:00"
+          "departureTime": "17:50:00"
         },
         {
-          "tripId": "1061L19856C1",
+          "tripId": "1061L19896C1",
           "headsign": "",
-          "departureTime": "13:05:00"
+          "departureTime": "18:05:00"
         },
         {
-          "tripId": "1061L19858C1",
+          "tripId": "1061L19898C1",
           "headsign": "",
-          "departureTime": "13:20:00"
+          "departureTime": "18:20:00"
         },
         {
-          "tripId": "1061L19860C1",
+          "tripId": "1061L19900C1",
           "headsign": "",
-          "departureTime": "13:35:00"
+          "departureTime": "18:35:00"
         },
         {
-          "tripId": "1061L19862C1",
+          "tripId": "1061L19902C1",
           "headsign": "",
-          "departureTime": "13:50:00"
+          "departureTime": "18:50:00"
         },
         {
-          "tripId": "1061L19864C1",
+          "tripId": "1061L19904C1",
           "headsign": "",
-          "departureTime": "14:05:00"
+          "departureTime": "19:05:00"
         },
         {
-          "tripId": "1061L19866C1",
+          "tripId": "1061L19906C1",
           "headsign": "",
-          "departureTime": "14:20:00"
+          "departureTime": "19:20:00"
         },
         {
-          "tripId": "1061L19868C1",
+          "tripId": "1061L19908C1",
           "headsign": "",
-          "departureTime": "14:35:00"
+          "departureTime": "19:35:00"
         },
         {
-          "tripId": "1061L19870C1",
+          "tripId": "1061L19910C1",
           "headsign": "",
-          "departureTime": "14:50:00"
+          "departureTime": "19:50:00"
         },
         {
-          "tripId": "1061L19872C1",
+          "tripId": "1061L19912C1",
           "headsign": "",
-          "departureTime": "15:05:00"
+          "departureTime": "20:05:00"
         },
         {
-          "tripId": "1061L19874C1",
+          "tripId": "1061L19914C1",
           "headsign": "",
-          "departureTime": "15:20:00"
+          "departureTime": "20:20:00"
         },
         {
-          "tripId": "1061L19876C1",
+          "tripId": "1061L19916C1",
           "headsign": "",
-          "departureTime": "15:35:00"
+          "departureTime": "20:35:00"
+        },
+        {
+          "tripId": "1061L19918C1",
+          "headsign": "",
+          "departureTime": "20:50:00"
+        },
+        {
+          "tripId": "1061L19920C1",
+          "headsign": "",
+          "departureTime": "21:05:00"
+        },
+        {
+          "tripId": "1061L19922C1",
+          "headsign": "",
+          "departureTime": "21:20:00"
+        },
+        {
+          "tripId": "1061L19924C1",
+          "headsign": "",
+          "departureTime": "21:35:00"
+        },
+        {
+          "tripId": "1061L19926C1",
+          "headsign": "",
+          "departureTime": "21:50:00"
         }
       ]
     },
@@ -267,6 +307,11 @@
           "tripId": "1061L19811C1",
           "headsign": "",
           "departureTime": "06:57:00"
+        },
+        {
+          "tripId": "1061L19945C1",
+          "headsign": "",
+          "departureTime": "00:10:00"
         },
         {
           "tripId": "1061L19813C1",
@@ -317,6 +362,16 @@
           "tripId": "1061L19831C1",
           "headsign": "",
           "departureTime": "09:27:00"
+        },
+        {
+          "tripId": "1062M19813C1",
+          "headsign": "",
+          "departureTime": "07:12:00"
+        },
+        {
+          "tripId": "1062M19815C1",
+          "headsign": "",
+          "departureTime": "07:27:00"
         },
         {
           "tripId": "1061L19833C1",
@@ -379,69 +434,94 @@
           "departureTime": "12:27:00"
         },
         {
-          "tripId": "1061L19857C1",
+          "tripId": "1061L19897C1",
           "headsign": "",
-          "departureTime": "12:42:00"
+          "departureTime": "17:42:00"
         },
         {
-          "tripId": "1061L19859C1",
+          "tripId": "1061L19899C1",
           "headsign": "",
-          "departureTime": "12:57:00"
+          "departureTime": "17:57:00"
         },
         {
-          "tripId": "1061L19861C1",
+          "tripId": "1061L19901C1",
           "headsign": "",
-          "departureTime": "13:12:00"
+          "departureTime": "18:12:00"
         },
         {
-          "tripId": "1061L19863C1",
+          "tripId": "1061L19903C1",
           "headsign": "",
-          "departureTime": "13:27:00"
+          "departureTime": "18:27:00"
         },
         {
-          "tripId": "1061L19865C1",
+          "tripId": "1061L19905C1",
           "headsign": "",
-          "departureTime": "13:42:00"
+          "departureTime": "18:42:00"
         },
         {
-          "tripId": "1061L19867C1",
+          "tripId": "1061L19907C1",
           "headsign": "",
-          "departureTime": "13:57:00"
+          "departureTime": "18:57:00"
         },
         {
-          "tripId": "1061L19869C1",
+          "tripId": "1061L19909C1",
           "headsign": "",
-          "departureTime": "14:12:00"
+          "departureTime": "19:12:00"
         },
         {
-          "tripId": "1061L19871C1",
+          "tripId": "1061L19911C1",
           "headsign": "",
-          "departureTime": "14:27:00"
+          "departureTime": "19:27:00"
         },
         {
-          "tripId": "1061L19873C1",
+          "tripId": "1061L19913C1",
           "headsign": "",
-          "departureTime": "14:42:00"
+          "departureTime": "19:42:00"
         },
         {
-          "tripId": "1061L19875C1",
+          "tripId": "1061L19915C1",
           "headsign": "",
-          "departureTime": "14:57:00"
+          "departureTime": "19:57:00"
         },
         {
-          "tripId": "1061L19877C1",
+          "tripId": "1061L19917C1",
           "headsign": "",
-          "departureTime": "15:12:00"
+          "departureTime": "20:12:00"
         },
         {
-          "tripId": "1061L19879C1",
+          "tripId": "1061L19919C1",
           "headsign": "",
-          "departureTime": "15:27:00"
+          "departureTime": "20:27:00"
         },
         {
-          "tripId": "1061L19881C1",
+          "tripId": "1061L19921C1",
           "headsign": "",
-          "departureTime": "15:42:00"
+          "departureTime": "20:42:00"
+        },
+        {
+          "tripId": "1061L19923C1",
+          "headsign": "",
+          "departureTime": "20:57:00"
+        },
+        {
+          "tripId": "1061L19925C1",
+          "headsign": "",
+          "departureTime": "21:12:00"
+        },
+        {
+          "tripId": "1061L19927C1",
+          "headsign": "",
+          "departureTime": "21:27:00"
+        },
+        {
+          "tripId": "1061L19929C1",
+          "headsign": "",
+          "departureTime": "21:42:00"
+        },
+        {
+          "tripId": "1061L19931C1",
+          "headsign": "",
+          "departureTime": "21:57:00"
         }
       ]
     },
@@ -478,6 +558,31 @@
           "departureTime": "05:33:00"
         },
         {
+          "tripId": "1061L76170C10",
+          "headsign": "",
+          "departureTime": "05:58:00"
+        },
+        {
+          "tripId": "1061L76172C10",
+          "headsign": "",
+          "departureTime": "06:28:00"
+        },
+        {
+          "tripId": "1061L76182C10",
+          "headsign": "CIVIS",
+          "departureTime": "06:56:00"
+        },
+        {
+          "tripId": "1062M21100C10",
+          "headsign": "",
+          "departureTime": "05:33:00"
+        },
+        {
+          "tripId": "1062M76170C10",
+          "headsign": "",
+          "departureTime": "05:58:00"
+        },
+        {
           "tripId": "1061L21186C10",
           "headsign": "CIVIS",
           "departureTime": "07:24:00"
@@ -491,6 +596,51 @@
           "tripId": "1061L75116C10",
           "headsign": "",
           "departureTime": "09:12:00"
+        },
+        {
+          "tripId": "1061L76174C10",
+          "headsign": "",
+          "departureTime": "07:27:00"
+        },
+        {
+          "tripId": "1061L76176C10",
+          "headsign": "",
+          "departureTime": "07:58:00"
+        },
+        {
+          "tripId": "1061L76178C10",
+          "headsign": "",
+          "departureTime": "08:42:00"
+        },
+        {
+          "tripId": "1062M21186C10",
+          "headsign": "CIVIS",
+          "departureTime": "07:24:00"
+        },
+        {
+          "tripId": "1062M75108C10",
+          "headsign": "",
+          "departureTime": "07:12:00"
+        },
+        {
+          "tripId": "1062M75116C10",
+          "headsign": "",
+          "departureTime": "09:12:00"
+        },
+        {
+          "tripId": "1062M76174C10",
+          "headsign": "",
+          "departureTime": "07:27:00"
+        },
+        {
+          "tripId": "1062M76176C10",
+          "headsign": "",
+          "departureTime": "07:58:00"
+        },
+        {
+          "tripId": "1062M76178C10",
+          "headsign": "",
+          "departureTime": "08:42:00"
         },
         {
           "tripId": "1061L75118C10",
@@ -553,26 +703,6 @@
           "departureTime": "15:12:00"
         },
         {
-          "tripId": "1061L75142C10",
-          "headsign": "",
-          "departureTime": "15:42:00"
-        },
-        {
-          "tripId": "1061L75144C10",
-          "headsign": "",
-          "departureTime": "16:12:00"
-        },
-        {
-          "tripId": "1061L75146C10",
-          "headsign": "",
-          "departureTime": "16:42:00"
-        },
-        {
-          "tripId": "1061L75148C10",
-          "headsign": "",
-          "departureTime": "17:12:00"
-        },
-        {
           "tripId": "1061L75150C10",
           "headsign": "",
           "departureTime": "17:42:00"
@@ -599,6 +729,36 @@
         },
         {
           "tripId": "1061L75160C10",
+          "headsign": "",
+          "departureTime": "20:12:00"
+        },
+        {
+          "tripId": "1062M75150C10",
+          "headsign": "",
+          "departureTime": "17:42:00"
+        },
+        {
+          "tripId": "1062M75152C10",
+          "headsign": "",
+          "departureTime": "18:12:00"
+        },
+        {
+          "tripId": "1062M75154C10",
+          "headsign": "",
+          "departureTime": "18:42:00"
+        },
+        {
+          "tripId": "1062M75156C10",
+          "headsign": "",
+          "departureTime": "19:12:00"
+        },
+        {
+          "tripId": "1062M75158C10",
+          "headsign": "",
+          "departureTime": "19:42:00"
+        },
+        {
+          "tripId": "1062M75160C10",
           "headsign": "",
           "departureTime": "20:12:00"
         },
@@ -631,46 +791,6 @@
           "tripId": "1061L75172C10",
           "headsign": "",
           "departureTime": "23:12:00"
-        },
-        {
-          "tripId": "1061L76170C10",
-          "headsign": "",
-          "departureTime": "05:58:00"
-        },
-        {
-          "tripId": "1061L76172C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1061L76174C10",
-          "headsign": "",
-          "departureTime": "07:27:00"
-        },
-        {
-          "tripId": "1061L76176C10",
-          "headsign": "",
-          "departureTime": "07:58:00"
-        },
-        {
-          "tripId": "1061L76178C10",
-          "headsign": "",
-          "departureTime": "08:42:00"
-        },
-        {
-          "tripId": "1061L76182C10",
-          "headsign": "CIVIS",
-          "departureTime": "06:56:00"
-        },
-        {
-          "tripId": "1062M21100C10",
-          "headsign": "",
-          "departureTime": "05:33:00"
-        },
-        {
-          "tripId": "1062M21186C10",
-          "headsign": "CIVIS",
-          "departureTime": "07:24:00"
         }
       ]
     },
@@ -702,14 +822,34 @@
       ],
       "sampleDepartures": [
         {
-          "tripId": "1061L21280C10",
-          "headsign": "CIVIS",
-          "departureTime": "14:15:00"
+          "tripId": "1061L76280C10",
+          "headsign": "",
+          "departureTime": "06:08:00"
         },
         {
-          "tripId": "1061L21282C10",
-          "headsign": "CIVIS",
-          "departureTime": "14:43:00"
+          "tripId": "1062M76280C10",
+          "headsign": "",
+          "departureTime": "06:08:00"
+        },
+        {
+          "tripId": "1063X76280C10",
+          "headsign": "",
+          "departureTime": "06:08:00"
+        },
+        {
+          "tripId": "1064J76280C10",
+          "headsign": "",
+          "departureTime": "06:08:00"
+        },
+        {
+          "tripId": "1066S75202C10",
+          "headsign": "",
+          "departureTime": "06:47:00"
+        },
+        {
+          "tripId": "1067D75202C10",
+          "headsign": "",
+          "departureTime": "06:47:00"
         },
         {
           "tripId": "1061L75206C10",
@@ -730,6 +870,56 @@
           "tripId": "1061L75212C10",
           "headsign": "",
           "departureTime": "09:00:00"
+        },
+        {
+          "tripId": "1061L76284C10",
+          "headsign": "",
+          "departureTime": "07:03:00"
+        },
+        {
+          "tripId": "1062M75206C10",
+          "headsign": "",
+          "departureTime": "07:33:00"
+        },
+        {
+          "tripId": "1062M75208C10",
+          "headsign": "",
+          "departureTime": "08:03:00"
+        },
+        {
+          "tripId": "1062M75210C10",
+          "headsign": "",
+          "departureTime": "08:33:00"
+        },
+        {
+          "tripId": "1062M75212C10",
+          "headsign": "",
+          "departureTime": "09:00:00"
+        },
+        {
+          "tripId": "1062M76284C10",
+          "headsign": "",
+          "departureTime": "07:03:00"
+        },
+        {
+          "tripId": "1063X75206C10",
+          "headsign": "",
+          "departureTime": "07:33:00"
+        },
+        {
+          "tripId": "1063X75208C10",
+          "headsign": "",
+          "departureTime": "08:03:00"
+        },
+        {
+          "tripId": "1061L21280C10",
+          "headsign": "CIVIS",
+          "departureTime": "14:15:00"
+        },
+        {
+          "tripId": "1061L21282C10",
+          "headsign": "CIVIS",
+          "departureTime": "14:43:00"
         },
         {
           "tripId": "1061L75214C10",
@@ -782,36 +972,6 @@
           "departureTime": "14:03:00"
         },
         {
-          "tripId": "1061L75234C10",
-          "headsign": "",
-          "departureTime": "14:33:00"
-        },
-        {
-          "tripId": "1061L75236C10",
-          "headsign": "",
-          "departureTime": "15:03:00"
-        },
-        {
-          "tripId": "1061L75238C10",
-          "headsign": "",
-          "departureTime": "15:33:00"
-        },
-        {
-          "tripId": "1061L75240C10",
-          "headsign": "",
-          "departureTime": "16:03:00"
-        },
-        {
-          "tripId": "1061L75242C10",
-          "headsign": "",
-          "departureTime": "16:32:00"
-        },
-        {
-          "tripId": "1061L75244C10",
-          "headsign": "",
-          "departureTime": "17:03:00"
-        },
-        {
           "tripId": "1061L75246C10",
           "headsign": "",
           "departureTime": "17:33:00"
@@ -838,6 +998,36 @@
         },
         {
           "tripId": "1061L75256C10",
+          "headsign": "",
+          "departureTime": "20:03:00"
+        },
+        {
+          "tripId": "1062M75246C10",
+          "headsign": "",
+          "departureTime": "17:33:00"
+        },
+        {
+          "tripId": "1062M75248C10",
+          "headsign": "",
+          "departureTime": "18:03:00"
+        },
+        {
+          "tripId": "1062M75250C10",
+          "headsign": "",
+          "departureTime": "18:33:00"
+        },
+        {
+          "tripId": "1062M75252C10",
+          "headsign": "",
+          "departureTime": "19:03:00"
+        },
+        {
+          "tripId": "1062M75254C10",
+          "headsign": "",
+          "departureTime": "19:33:00"
+        },
+        {
+          "tripId": "1062M75256C10",
           "headsign": "",
           "departureTime": "20:03:00"
         },
@@ -870,36 +1060,6 @@
           "tripId": "1061L75268C10",
           "headsign": "",
           "departureTime": "23:03:00"
-        },
-        {
-          "tripId": "1061L76280C10",
-          "headsign": "",
-          "departureTime": "06:08:00"
-        },
-        {
-          "tripId": "1061L76284C10",
-          "headsign": "",
-          "departureTime": "07:03:00"
-        },
-        {
-          "tripId": "1062M21280C10",
-          "headsign": "CIVIS",
-          "departureTime": "14:15:00"
-        },
-        {
-          "tripId": "1062M21282C10",
-          "headsign": "CIVIS",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1062M75206C10",
-          "headsign": "",
-          "departureTime": "07:33:00"
-        },
-        {
-          "tripId": "1062M75208C10",
-          "headsign": "",
-          "departureTime": "08:03:00"
         }
       ]
     },
@@ -942,14 +1102,29 @@
           "departureTime": "05:06:00"
         },
         {
-          "tripId": "1061L35607C2",
-          "headsign": "",
-          "departureTime": "07:28:00"
-        },
-        {
           "tripId": "1061L35751C2",
           "headsign": "",
           "departureTime": "06:29:00"
+        },
+        {
+          "tripId": "1061L75501C2",
+          "headsign": "",
+          "departureTime": "06:26:00"
+        },
+        {
+          "tripId": "1061L75601C2",
+          "headsign": "",
+          "departureTime": "05:30:00"
+        },
+        {
+          "tripId": "1061L75603C2",
+          "headsign": "",
+          "departureTime": "05:56:00"
+        },
+        {
+          "tripId": "1061L35607C2",
+          "headsign": "",
+          "departureTime": "07:28:00"
         },
         {
           "tripId": "1061L35753C2",
@@ -992,6 +1167,21 @@
           "departureTime": "09:19:00"
         },
         {
+          "tripId": "1061L75503C2",
+          "headsign": "",
+          "departureTime": "07:31:00"
+        },
+        {
+          "tripId": "1061L75505C2",
+          "headsign": "",
+          "departureTime": "08:26:00"
+        },
+        {
+          "tripId": "1061L75507C2",
+          "headsign": "",
+          "departureTime": "09:27:00"
+        },
+        {
           "tripId": "1061L35769C2",
           "headsign": "",
           "departureTime": "13:48:00"
@@ -1015,56 +1205,6 @@
           "tripId": "1061L35779C2",
           "headsign": "",
           "departureTime": "15:42:00"
-        },
-        {
-          "tripId": "1061L35781C2",
-          "headsign": "",
-          "departureTime": "18:48:00"
-        },
-        {
-          "tripId": "1061L35783C2",
-          "headsign": "",
-          "departureTime": "19:18:00"
-        },
-        {
-          "tripId": "1061L35785C2",
-          "headsign": "",
-          "departureTime": "19:48:00"
-        },
-        {
-          "tripId": "1061L35787C2",
-          "headsign": "",
-          "departureTime": "20:19:00"
-        },
-        {
-          "tripId": "1061L35789C2",
-          "headsign": "",
-          "departureTime": "20:49:00"
-        },
-        {
-          "tripId": "1061L35791C2",
-          "headsign": "",
-          "departureTime": "21:19:00"
-        },
-        {
-          "tripId": "1061L75501C2",
-          "headsign": "",
-          "departureTime": "06:26:00"
-        },
-        {
-          "tripId": "1061L75503C2",
-          "headsign": "",
-          "departureTime": "07:31:00"
-        },
-        {
-          "tripId": "1061L75505C2",
-          "headsign": "",
-          "departureTime": "08:26:00"
-        },
-        {
-          "tripId": "1061L75507C2",
-          "headsign": "",
-          "departureTime": "09:27:00"
         },
         {
           "tripId": "1061L75509C2",
@@ -1097,6 +1237,31 @@
           "departureTime": "16:22:00"
         },
         {
+          "tripId": "1061L75613C2",
+          "headsign": "",
+          "departureTime": "09:57:00"
+        },
+        {
+          "tripId": "1061L35781C2",
+          "headsign": "",
+          "departureTime": "18:48:00"
+        },
+        {
+          "tripId": "1061L35783C2",
+          "headsign": "",
+          "departureTime": "19:18:00"
+        },
+        {
+          "tripId": "1061L35785C2",
+          "headsign": "",
+          "departureTime": "19:48:00"
+        },
+        {
+          "tripId": "1061L35787C2",
+          "headsign": "",
+          "departureTime": "20:19:00"
+        },
+        {
           "tripId": "1061L75521C2",
           "headsign": "",
           "departureTime": "19:22:00"
@@ -1105,6 +1270,46 @@
           "tripId": "1061L75523C2",
           "headsign": "",
           "departureTime": "20:27:00"
+        },
+        {
+          "tripId": "1061L75633C2",
+          "headsign": "",
+          "departureTime": "17:56:00"
+        },
+        {
+          "tripId": "1061L75635C2",
+          "headsign": "",
+          "departureTime": "18:25:00"
+        },
+        {
+          "tripId": "1061L75637C2",
+          "headsign": "",
+          "departureTime": "18:56:00"
+        },
+        {
+          "tripId": "1061L75639C2",
+          "headsign": "",
+          "departureTime": "19:56:00"
+        },
+        {
+          "tripId": "1061L76867C2",
+          "headsign": "",
+          "departureTime": "19:43:00"
+        },
+        {
+          "tripId": "1062M35781C2",
+          "headsign": "",
+          "departureTime": "18:48:00"
+        },
+        {
+          "tripId": "1061L35789C2",
+          "headsign": "",
+          "departureTime": "20:49:00"
+        },
+        {
+          "tripId": "1061L35791C2",
+          "headsign": "",
+          "departureTime": "21:19:00"
         },
         {
           "tripId": "1061L75525C2",
@@ -1122,14 +1327,9 @@
           "departureTime": "22:57:00"
         },
         {
-          "tripId": "1061L75601C2",
+          "tripId": "1061L75641C2",
           "headsign": "",
-          "departureTime": "05:30:00"
-        },
-        {
-          "tripId": "1061L75603C2",
-          "headsign": "",
-          "departureTime": "05:56:00"
+          "departureTime": "20:56:00"
         }
       ]
     },
@@ -1192,11 +1392,6 @@
           "departureTime": "06:35:00"
         },
         {
-          "tripId": "1061L35756C2",
-          "headsign": "",
-          "departureTime": "06:59:00"
-        },
-        {
           "tripId": "1061L35758C2",
           "headsign": "",
           "departureTime": "07:14:00"
@@ -1227,6 +1422,36 @@
           "departureTime": "09:00:00"
         },
         {
+          "tripId": "1061L75600C2",
+          "headsign": "",
+          "departureTime": "07:08:00"
+        },
+        {
+          "tripId": "1061L75602C2",
+          "headsign": "",
+          "departureTime": "07:37:00"
+        },
+        {
+          "tripId": "1061L75604C2",
+          "headsign": "",
+          "departureTime": "08:08:00"
+        },
+        {
+          "tripId": "1061L75606C2",
+          "headsign": "",
+          "departureTime": "08:38:00"
+        },
+        {
+          "tripId": "1061L75608C2",
+          "headsign": "",
+          "departureTime": "09:09:00"
+        },
+        {
+          "tripId": "1062M35758C2",
+          "headsign": "",
+          "departureTime": "07:14:00"
+        },
+        {
           "tripId": "1061L35770C2",
           "headsign": "",
           "departureTime": "13:28:00"
@@ -1250,51 +1475,6 @@
           "tripId": "1061L35778C2",
           "headsign": "",
           "departureTime": "15:27:00"
-        },
-        {
-          "tripId": "1061L35780C2",
-          "headsign": "",
-          "departureTime": "18:30:00"
-        },
-        {
-          "tripId": "1061L35782C2",
-          "headsign": "",
-          "departureTime": "18:59:00"
-        },
-        {
-          "tripId": "1061L35784C2",
-          "headsign": "",
-          "departureTime": "19:29:00"
-        },
-        {
-          "tripId": "1061L35786C2",
-          "headsign": "",
-          "departureTime": "19:59:00"
-        },
-        {
-          "tripId": "1061L35788C2",
-          "headsign": "",
-          "departureTime": "20:30:00"
-        },
-        {
-          "tripId": "1061L75500C2",
-          "headsign": "",
-          "departureTime": "05:28:00"
-        },
-        {
-          "tripId": "1061L75502C2",
-          "headsign": "",
-          "departureTime": "06:01:00"
-        },
-        {
-          "tripId": "1061L75504C2",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1061L75506C2",
-          "headsign": "",
-          "departureTime": "06:39:00"
         },
         {
           "tripId": "1061L75508C2",
@@ -1332,6 +1512,26 @@
           "departureTime": "16:10:00"
         },
         {
+          "tripId": "1061L35780C2",
+          "headsign": "",
+          "departureTime": "18:30:00"
+        },
+        {
+          "tripId": "1061L35782C2",
+          "headsign": "",
+          "departureTime": "18:59:00"
+        },
+        {
+          "tripId": "1061L35784C2",
+          "headsign": "",
+          "departureTime": "19:29:00"
+        },
+        {
+          "tripId": "1061L35786C2",
+          "headsign": "",
+          "departureTime": "19:59:00"
+        },
+        {
           "tripId": "1061L75522C2",
           "headsign": "",
           "departureTime": "18:09:00"
@@ -1347,6 +1547,36 @@
           "departureTime": "20:08:00"
         },
         {
+          "tripId": "1061L75628C2",
+          "headsign": "",
+          "departureTime": "17:39:00"
+        },
+        {
+          "tripId": "1061L75630C2",
+          "headsign": "",
+          "departureTime": "18:39:00"
+        },
+        {
+          "tripId": "1061L75632C2",
+          "headsign": "",
+          "departureTime": "19:40:00"
+        },
+        {
+          "tripId": "1062M35780C2",
+          "headsign": "",
+          "departureTime": "18:30:00"
+        },
+        {
+          "tripId": "1062M35782C2",
+          "headsign": "",
+          "departureTime": "18:59:00"
+        },
+        {
+          "tripId": "1061L35788C2",
+          "headsign": "",
+          "departureTime": "20:30:00"
+        },
+        {
           "tripId": "1061L75528C2",
           "headsign": "",
           "departureTime": "22:10:00"
@@ -1357,9 +1587,19 @@
           "departureTime": "23:09:00"
         },
         {
-          "tripId": "1061L75600C2",
+          "tripId": "1061L75634C2",
           "headsign": "",
-          "departureTime": "07:08:00"
+          "departureTime": "20:37:00"
+        },
+        {
+          "tripId": "1061L75636C2",
+          "headsign": "",
+          "departureTime": "21:08:00"
+        },
+        {
+          "tripId": "1061L75638C2",
+          "headsign": "",
+          "departureTime": "21:38:00"
         }
       ]
     },
@@ -1466,6 +1706,16 @@
           "departureTime": "09:28:00"
         },
         {
+          "tripId": "1062M20014C3",
+          "headsign": "",
+          "departureTime": "07:00:00"
+        },
+        {
+          "tripId": "1062M20016C3",
+          "headsign": "",
+          "departureTime": "07:12:00"
+        },
+        {
           "tripId": "1061L20034C3",
           "headsign": "",
           "departureTime": "09:56:00"
@@ -1526,56 +1776,6 @@
           "departureTime": "14:12:00"
         },
         {
-          "tripId": "1061L20058C3",
-          "headsign": "",
-          "departureTime": "14:29:00"
-        },
-        {
-          "tripId": "1061L20060C3",
-          "headsign": "",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1061L20062C3",
-          "headsign": "",
-          "departureTime": "14:59:00"
-        },
-        {
-          "tripId": "1061L20064C3",
-          "headsign": "",
-          "departureTime": "15:13:00"
-        },
-        {
-          "tripId": "1061L20066C3",
-          "headsign": "",
-          "departureTime": "15:30:00"
-        },
-        {
-          "tripId": "1061L20068C3",
-          "headsign": "",
-          "departureTime": "15:48:00"
-        },
-        {
-          "tripId": "1061L20070C3",
-          "headsign": "",
-          "departureTime": "16:00:00"
-        },
-        {
-          "tripId": "1061L20072C3",
-          "headsign": "",
-          "departureTime": "16:20:00"
-        },
-        {
-          "tripId": "1061L20074C3",
-          "headsign": "",
-          "departureTime": "16:44:00"
-        },
-        {
-          "tripId": "1061L20076C3",
-          "headsign": "",
-          "departureTime": "17:13:00"
-        },
-        {
           "tripId": "1061L20078C3",
           "headsign": "",
           "departureTime": "17:34:00"
@@ -1584,6 +1784,86 @@
           "tripId": "1061L20080C3",
           "headsign": "",
           "departureTime": "17:55:00"
+        },
+        {
+          "tripId": "1061L20082C3",
+          "headsign": "",
+          "departureTime": "18:13:00"
+        },
+        {
+          "tripId": "1061L20084C3",
+          "headsign": "",
+          "departureTime": "18:35:00"
+        },
+        {
+          "tripId": "1061L20088C3",
+          "headsign": "",
+          "departureTime": "18:58:00"
+        },
+        {
+          "tripId": "1061L20090C3",
+          "headsign": "",
+          "departureTime": "19:24:00"
+        },
+        {
+          "tripId": "1061L20094C3",
+          "headsign": "",
+          "departureTime": "19:44:00"
+        },
+        {
+          "tripId": "1061L20096C3",
+          "headsign": "",
+          "departureTime": "19:56:00"
+        },
+        {
+          "tripId": "1061L20098C3",
+          "headsign": "",
+          "departureTime": "20:14:00"
+        },
+        {
+          "tripId": "1061L20100C3",
+          "headsign": "",
+          "departureTime": "20:28:00"
+        },
+        {
+          "tripId": "1062M20078C3",
+          "headsign": "",
+          "departureTime": "17:34:00"
+        },
+        {
+          "tripId": "1062M20080C3",
+          "headsign": "",
+          "departureTime": "17:55:00"
+        },
+        {
+          "tripId": "1061L20102C3",
+          "headsign": "",
+          "departureTime": "20:44:00"
+        },
+        {
+          "tripId": "1061L20104C3",
+          "headsign": "",
+          "departureTime": "21:00:00"
+        },
+        {
+          "tripId": "1061L20106C3",
+          "headsign": "",
+          "departureTime": "21:13:00"
+        },
+        {
+          "tripId": "1061L20108C3",
+          "headsign": "",
+          "departureTime": "21:44:00"
+        },
+        {
+          "tripId": "1061L20110C3",
+          "headsign": "",
+          "departureTime": "22:14:00"
+        },
+        {
+          "tripId": "1061L20112C3",
+          "headsign": "",
+          "departureTime": "22:44:00"
         }
       ]
     },
@@ -1640,11 +1920,6 @@
           "departureTime": "06:37:00"
         },
         {
-          "tripId": "1061L20015C3",
-          "headsign": "",
-          "departureTime": "06:51:00"
-        },
-        {
           "tripId": "1061L20017C3",
           "headsign": "",
           "departureTime": "07:01:00"
@@ -1688,6 +1963,21 @@
           "tripId": "1061L20033C3",
           "headsign": "",
           "departureTime": "09:14:00"
+        },
+        {
+          "tripId": "1062M20017C3",
+          "headsign": "",
+          "departureTime": "07:01:00"
+        },
+        {
+          "tripId": "1062M20019C3",
+          "headsign": "",
+          "departureTime": "07:20:00"
+        },
+        {
+          "tripId": "1062M20021C3",
+          "headsign": "",
+          "departureTime": "07:36:00"
         },
         {
           "tripId": "1061L20035C3",
@@ -1750,56 +2040,6 @@
           "departureTime": "14:22:00"
         },
         {
-          "tripId": "1061L20059C3",
-          "headsign": "",
-          "departureTime": "14:35:00"
-        },
-        {
-          "tripId": "1061L20061C3",
-          "headsign": "",
-          "departureTime": "14:51:00"
-        },
-        {
-          "tripId": "1061L20063C3",
-          "headsign": "",
-          "departureTime": "15:05:00"
-        },
-        {
-          "tripId": "1061L20065C3",
-          "headsign": "",
-          "departureTime": "15:21:00"
-        },
-        {
-          "tripId": "1061L20067C3",
-          "headsign": "",
-          "departureTime": "15:36:00"
-        },
-        {
-          "tripId": "1061L20069C3",
-          "headsign": "",
-          "departureTime": "15:51:00"
-        },
-        {
-          "tripId": "1061L20071C3",
-          "headsign": "",
-          "departureTime": "16:17:00"
-        },
-        {
-          "tripId": "1061L20073C3",
-          "headsign": "",
-          "departureTime": "16:32:00"
-        },
-        {
-          "tripId": "1061L20075C3",
-          "headsign": "",
-          "departureTime": "16:51:00"
-        },
-        {
-          "tripId": "1061L20077C3",
-          "headsign": "",
-          "departureTime": "17:22:00"
-        },
-        {
           "tripId": "1061L20079C3",
           "headsign": "",
           "departureTime": "17:43:00"
@@ -1808,6 +2048,86 @@
           "tripId": "1061L20081C3",
           "headsign": "",
           "departureTime": "18:06:00"
+        },
+        {
+          "tripId": "1061L20083C3",
+          "headsign": "",
+          "departureTime": "18:19:00"
+        },
+        {
+          "tripId": "1061L20085C3",
+          "headsign": "",
+          "departureTime": "18:41:00"
+        },
+        {
+          "tripId": "1061L20087C3",
+          "headsign": "",
+          "departureTime": "19:03:00"
+        },
+        {
+          "tripId": "1061L20089C3",
+          "headsign": "",
+          "departureTime": "19:20:00"
+        },
+        {
+          "tripId": "1061L20091C3",
+          "headsign": "",
+          "departureTime": "19:37:00"
+        },
+        {
+          "tripId": "1061L20093C3",
+          "headsign": "",
+          "departureTime": "19:51:00"
+        },
+        {
+          "tripId": "1061L20095C3",
+          "headsign": "",
+          "departureTime": "20:08:00"
+        },
+        {
+          "tripId": "1062M20079C3",
+          "headsign": "",
+          "departureTime": "17:43:00"
+        },
+        {
+          "tripId": "1062M20081C3",
+          "headsign": "",
+          "departureTime": "18:06:00"
+        },
+        {
+          "tripId": "1062M20083C3",
+          "headsign": "",
+          "departureTime": "18:19:00"
+        },
+        {
+          "tripId": "1061L20097C3",
+          "headsign": "",
+          "departureTime": "20:36:00"
+        },
+        {
+          "tripId": "1061L20099C3",
+          "headsign": "",
+          "departureTime": "20:51:00"
+        },
+        {
+          "tripId": "1061L20101C3",
+          "headsign": "",
+          "departureTime": "21:18:00"
+        },
+        {
+          "tripId": "1061L20103C3",
+          "headsign": "",
+          "departureTime": "21:50:00"
+        },
+        {
+          "tripId": "1061L20105C3",
+          "headsign": "",
+          "departureTime": "22:05:00"
+        },
+        {
+          "tripId": "1061L20107C3",
+          "headsign": "",
+          "departureTime": "22:21:00"
         }
       ]
     },
@@ -1865,111 +2185,6 @@
           "departureTime": "06:27:00"
         },
         {
-          "tripId": "1061L20404C4",
-          "headsign": "",
-          "departureTime": "05:59:00"
-        },
-        {
-          "tripId": "1062M20202C4",
-          "headsign": "",
-          "departureTime": "05:23:00"
-        },
-        {
-          "tripId": "1062M20204C4",
-          "headsign": "",
-          "departureTime": "05:26:00"
-        },
-        {
-          "tripId": "1062M20206C4",
-          "headsign": "",
-          "departureTime": "05:54:00"
-        },
-        {
-          "tripId": "1062M20208C4",
-          "headsign": "",
-          "departureTime": "05:48:00"
-        },
-        {
-          "tripId": "1062M20210C4",
-          "headsign": "",
-          "departureTime": "06:19:00"
-        },
-        {
-          "tripId": "1062M20214C4",
-          "headsign": "",
-          "departureTime": "06:27:00"
-        },
-        {
-          "tripId": "1062M20404C4",
-          "headsign": "",
-          "departureTime": "05:59:00"
-        },
-        {
-          "tripId": "1063X20202C4",
-          "headsign": "",
-          "departureTime": "05:23:00"
-        },
-        {
-          "tripId": "1063X20204C4",
-          "headsign": "",
-          "departureTime": "05:26:00"
-        },
-        {
-          "tripId": "1063X20206C4",
-          "headsign": "",
-          "departureTime": "05:54:00"
-        },
-        {
-          "tripId": "1063X20208C4",
-          "headsign": "",
-          "departureTime": "05:48:00"
-        },
-        {
-          "tripId": "1063X20210C4",
-          "headsign": "",
-          "departureTime": "06:19:00"
-        },
-        {
-          "tripId": "1063X20214C4",
-          "headsign": "",
-          "departureTime": "06:27:00"
-        },
-        {
-          "tripId": "1063X20404C4",
-          "headsign": "",
-          "departureTime": "05:59:00"
-        },
-        {
-          "tripId": "1064J27202C4",
-          "headsign": "",
-          "departureTime": "05:29:00"
-        },
-        {
-          "tripId": "1064J27204C4",
-          "headsign": "",
-          "departureTime": "05:38:00"
-        },
-        {
-          "tripId": "1064J27206C4",
-          "headsign": "",
-          "departureTime": "05:35:00"
-        },
-        {
-          "tripId": "1064J27402C4",
-          "headsign": "",
-          "departureTime": "05:57:00"
-        },
-        {
-          "tripId": "1064J35208C4",
-          "headsign": "",
-          "departureTime": "05:56:00"
-        },
-        {
-          "tripId": "1064J35402C4",
-          "headsign": "",
-          "departureTime": "05:50:00"
-        },
-        {
           "tripId": "1065V27214C4",
           "headsign": "",
           "departureTime": "07:06:00"
@@ -1998,41 +2213,6 @@
           "tripId": "1065V27412C4",
           "headsign": "",
           "departureTime": "07:56:00"
-        },
-        {
-          "tripId": "1066S27202C4",
-          "headsign": "",
-          "departureTime": "05:29:00"
-        },
-        {
-          "tripId": "1066S27206C4",
-          "headsign": "",
-          "departureTime": "05:35:00"
-        },
-        {
-          "tripId": "1066S27208C4",
-          "headsign": "",
-          "departureTime": "06:04:00"
-        },
-        {
-          "tripId": "1067D27202C4",
-          "headsign": "",
-          "departureTime": "05:29:00"
-        },
-        {
-          "tripId": "1067D27206C4",
-          "headsign": "",
-          "departureTime": "05:35:00"
-        },
-        {
-          "tripId": "1067D27208C4",
-          "headsign": "",
-          "departureTime": "06:04:00"
-        },
-        {
-          "tripId": "1068L20202C4",
-          "headsign": "",
-          "departureTime": "05:23:00"
         }
       ]
     },
@@ -2060,11 +2240,6 @@
       ],
       "sampleDepartures": [
         {
-          "tripId": "1061L20327C4",
-          "headsign": "",
-          "departureTime": "23:15:00"
-        },
-        {
           "tripId": "1061L20437C4",
           "headsign": "",
           "departureTime": "08:20:00"
@@ -2078,21 +2253,6 @@
           "tripId": "1061L20447C4",
           "headsign": "",
           "departureTime": "09:25:00"
-        },
-        {
-          "tripId": "1061L20531C4",
-          "headsign": "",
-          "departureTime": "23:30:00"
-        },
-        {
-          "tripId": "1061L20533C4",
-          "headsign": "",
-          "departureTime": "23:50:00"
-        },
-        {
-          "tripId": "1062M20327C4",
-          "headsign": "",
-          "departureTime": "23:15:00"
         },
         {
           "tripId": "1062M20437C4",
@@ -2110,21 +2270,6 @@
           "departureTime": "09:25:00"
         },
         {
-          "tripId": "1062M20531C4",
-          "headsign": "",
-          "departureTime": "23:30:00"
-        },
-        {
-          "tripId": "1062M20533C4",
-          "headsign": "",
-          "departureTime": "23:50:00"
-        },
-        {
-          "tripId": "1063X20327C4",
-          "headsign": "",
-          "departureTime": "23:15:00"
-        },
-        {
           "tripId": "1063X20437C4",
           "headsign": "",
           "departureTime": "08:20:00"
@@ -2140,111 +2285,6 @@
           "departureTime": "09:25:00"
         },
         {
-          "tripId": "1063X20531C4",
-          "headsign": "",
-          "departureTime": "23:30:00"
-        },
-        {
-          "tripId": "1063X20533C4",
-          "headsign": "",
-          "departureTime": "23:50:00"
-        },
-        {
-          "tripId": "1064J27299C4",
-          "headsign": "",
-          "departureTime": "20:43:00"
-        },
-        {
-          "tripId": "1064J27301C4",
-          "headsign": "",
-          "departureTime": "21:03:00"
-        },
-        {
-          "tripId": "1064J27303C4",
-          "headsign": "",
-          "departureTime": "21:23:00"
-        },
-        {
-          "tripId": "1064J27499C4",
-          "headsign": "",
-          "departureTime": "20:33:00"
-        },
-        {
-          "tripId": "1064J27501C4",
-          "headsign": "",
-          "departureTime": "20:55:00"
-        },
-        {
-          "tripId": "1064J27503C4",
-          "headsign": "",
-          "departureTime": "21:13:00"
-        },
-        {
-          "tripId": "1065V27313C4",
-          "headsign": "",
-          "departureTime": "23:19:00"
-        },
-        {
-          "tripId": "1065V27315C4",
-          "headsign": "",
-          "departureTime": "23:31:00"
-        },
-        {
-          "tripId": "1065V35317C4",
-          "headsign": "",
-          "departureTime": "23:50:00"
-        },
-        {
-          "tripId": "1065V35513C4",
-          "headsign": "",
-          "departureTime": "23:02:00"
-        },
-        {
-          "tripId": "1066S27313C4",
-          "headsign": "",
-          "departureTime": "23:19:00"
-        },
-        {
-          "tripId": "1066S27315C4",
-          "headsign": "",
-          "departureTime": "23:31:00"
-        },
-        {
-          "tripId": "1066S35317C4",
-          "headsign": "",
-          "departureTime": "23:50:00"
-        },
-        {
-          "tripId": "1066S35513C4",
-          "headsign": "",
-          "departureTime": "23:02:00"
-        },
-        {
-          "tripId": "1067D27313C4",
-          "headsign": "",
-          "departureTime": "23:19:00"
-        },
-        {
-          "tripId": "1067D27315C4",
-          "headsign": "",
-          "departureTime": "23:31:00"
-        },
-        {
-          "tripId": "1067D35317C4",
-          "headsign": "",
-          "departureTime": "23:50:00"
-        },
-        {
-          "tripId": "1067D35513C4",
-          "headsign": "",
-          "departureTime": "23:02:00"
-        },
-        {
-          "tripId": "1068L20327C4",
-          "headsign": "",
-          "departureTime": "23:15:00"
-        },
-        {
           "tripId": "1068L20437C4",
           "headsign": "",
           "departureTime": "08:20:00"
@@ -2258,6 +2298,36 @@
           "tripId": "1068L20447C4",
           "headsign": "",
           "departureTime": "09:25:00"
+        },
+        {
+          "tripId": "1061L20327C4",
+          "headsign": "",
+          "departureTime": "23:15:00"
+        },
+        {
+          "tripId": "1061L20531C4",
+          "headsign": "",
+          "departureTime": "23:30:00"
+        },
+        {
+          "tripId": "1061L20533C4",
+          "headsign": "",
+          "departureTime": "23:50:00"
+        },
+        {
+          "tripId": "1062M20327C4",
+          "headsign": "",
+          "departureTime": "23:15:00"
+        },
+        {
+          "tripId": "1062M20531C4",
+          "headsign": "",
+          "departureTime": "23:30:00"
+        },
+        {
+          "tripId": "1062M20533C4",
+          "headsign": "",
+          "departureTime": "23:50:00"
         }
       ]
     },
@@ -2436,54 +2506,94 @@
           "departureTime": "13:16:00"
         },
         {
-          "tripId": "1061L20274C4a",
+          "tripId": "1061L20298C4a",
           "headsign": "",
-          "departureTime": "13:36:00"
+          "departureTime": "17:31:00"
         },
         {
-          "tripId": "1061L20276C4a",
+          "tripId": "1061L20300C4a",
           "headsign": "",
-          "departureTime": "13:59:00"
+          "departureTime": "17:49:00"
         },
         {
-          "tripId": "1061L20278C4a",
+          "tripId": "1061L20302C4a",
           "headsign": "",
-          "departureTime": "14:18:00"
+          "departureTime": "18:02:00"
         },
         {
-          "tripId": "1061L20280C4a",
+          "tripId": "1061L20304C4a",
           "headsign": "",
-          "departureTime": "14:36:00"
+          "departureTime": "18:24:00"
         },
         {
-          "tripId": "1061L20282C4a",
+          "tripId": "1061L20306C4a",
           "headsign": "",
-          "departureTime": "14:57:00"
+          "departureTime": "18:44:00"
         },
         {
-          "tripId": "1061L20284C4a",
+          "tripId": "1061L20308C4a",
           "headsign": "",
-          "departureTime": "15:17:00"
+          "departureTime": "19:08:00"
         },
         {
-          "tripId": "1061L20286C4a",
+          "tripId": "1061L20310C4a",
           "headsign": "",
-          "departureTime": "15:35:00"
+          "departureTime": "19:33:00"
         },
         {
-          "tripId": "1061L20288C4a",
+          "tripId": "1061L20312C4a",
           "headsign": "",
-          "departureTime": "15:55:00"
+          "departureTime": "19:51:00"
         },
         {
-          "tripId": "1061L20290C4a",
+          "tripId": "1061L20314C4a",
           "headsign": "",
-          "departureTime": "16:15:00"
+          "departureTime": "20:13:00"
         },
         {
-          "tripId": "1061L20292C4a",
+          "tripId": "1062M20298C4a",
           "headsign": "",
-          "departureTime": "16:30:00"
+          "departureTime": "17:31:00"
+        },
+        {
+          "tripId": "1062M20300C4a",
+          "headsign": "",
+          "departureTime": "17:49:00"
+        },
+        {
+          "tripId": "1062M20302C4a",
+          "headsign": "",
+          "departureTime": "18:02:00"
+        },
+        {
+          "tripId": "1061L20316C4a",
+          "headsign": "",
+          "departureTime": "20:33:00"
+        },
+        {
+          "tripId": "1061L20318C4a",
+          "headsign": "",
+          "departureTime": "20:51:00"
+        },
+        {
+          "tripId": "1061L20320C4a",
+          "headsign": "",
+          "departureTime": "21:13:00"
+        },
+        {
+          "tripId": "1061L20322C4a",
+          "headsign": "",
+          "departureTime": "21:33:00"
+        },
+        {
+          "tripId": "1061L20324C4a",
+          "headsign": "",
+          "departureTime": "21:51:00"
+        },
+        {
+          "tripId": "1061L20326C4a",
+          "headsign": "",
+          "departureTime": "22:11:00"
         }
       ]
     },
@@ -2540,26 +2650,6 @@
           "tripId": "1061L20213C4a",
           "headsign": "",
           "departureTime": "06:32:00"
-        },
-        {
-          "tripId": "1061L20215C4a",
-          "headsign": "",
-          "departureTime": "06:15:00"
-        },
-        {
-          "tripId": "1061L20217C4a",
-          "headsign": "",
-          "departureTime": "06:25:00"
-        },
-        {
-          "tripId": "1061L20219C4a",
-          "headsign": "",
-          "departureTime": "06:40:00"
-        },
-        {
-          "tripId": "1061L20221C4a",
-          "headsign": "",
-          "departureTime": "06:50:00"
         },
         {
           "tripId": "1061L20223C4a",
@@ -2682,34 +2772,94 @@
           "departureTime": "13:25:00"
         },
         {
-          "tripId": "1061L20271C4a",
+          "tripId": "1061L20295C4a",
           "headsign": "",
-          "departureTime": "13:46:00"
+          "departureTime": "17:43:00"
         },
         {
-          "tripId": "1061L20273C4a",
+          "tripId": "1061L20297C4a",
           "headsign": "",
-          "departureTime": "14:04:00"
+          "departureTime": "18:04:00"
         },
         {
-          "tripId": "1061L20275C4a",
+          "tripId": "1061L20299C4a",
           "headsign": "",
-          "departureTime": "14:22:00"
+          "departureTime": "18:19:00"
         },
         {
-          "tripId": "1061L20277C4a",
+          "tripId": "1061L20301C4a",
           "headsign": "",
-          "departureTime": "14:43:00"
+          "departureTime": "18:38:00"
         },
         {
-          "tripId": "1061L20279C4a",
+          "tripId": "1061L20303C4a",
           "headsign": "",
-          "departureTime": "15:04:00"
+          "departureTime": "18:54:00"
         },
         {
-          "tripId": "1061L20281C4a",
+          "tripId": "1061L20305C4a",
           "headsign": "",
-          "departureTime": "15:24:00"
+          "departureTime": "19:10:00"
+        },
+        {
+          "tripId": "1061L20307C4a",
+          "headsign": "",
+          "departureTime": "19:30:00"
+        },
+        {
+          "tripId": "1061L20309C4a",
+          "headsign": "",
+          "departureTime": "19:49:00"
+        },
+        {
+          "tripId": "1061L20311C4a",
+          "headsign": "",
+          "departureTime": "20:19:00"
+        },
+        {
+          "tripId": "1062M20295C4a",
+          "headsign": "",
+          "departureTime": "17:43:00"
+        },
+        {
+          "tripId": "1062M20297C4a",
+          "headsign": "",
+          "departureTime": "18:04:00"
+        },
+        {
+          "tripId": "1062M20299C4a",
+          "headsign": "",
+          "departureTime": "18:19:00"
+        },
+        {
+          "tripId": "1061L20313C4a",
+          "headsign": "",
+          "departureTime": "20:43:00"
+        },
+        {
+          "tripId": "1061L20315C4a",
+          "headsign": "",
+          "departureTime": "20:59:00"
+        },
+        {
+          "tripId": "1061L20317C4a",
+          "headsign": "",
+          "departureTime": "21:20:00"
+        },
+        {
+          "tripId": "1061L20319C4a",
+          "headsign": "",
+          "departureTime": "21:42:00"
+        },
+        {
+          "tripId": "1061L20321C4a",
+          "headsign": "",
+          "departureTime": "22:03:00"
+        },
+        {
+          "tripId": "1061L20323C4a",
+          "headsign": "",
+          "departureTime": "22:24:00"
         }
       ]
     },
@@ -2823,6 +2973,11 @@
           "departureTime": "09:18:00"
         },
         {
+          "tripId": "1062M20416C4b",
+          "headsign": "",
+          "departureTime": "07:05:00"
+        },
+        {
           "tripId": "1061L20438C4b",
           "headsign": "",
           "departureTime": "09:38:00"
@@ -2883,59 +3038,94 @@
           "departureTime": "13:20:00"
         },
         {
-          "tripId": "1061L20462C4b",
+          "tripId": "1061L20486C4b",
           "headsign": "",
-          "departureTime": "13:40:00"
+          "departureTime": "17:35:00"
         },
         {
-          "tripId": "1061L20464C4b",
+          "tripId": "1061L20488C4b",
           "headsign": "",
-          "departureTime": "13:59:00"
+          "departureTime": "17:50:00"
         },
         {
-          "tripId": "1061L20466C4b",
+          "tripId": "1061L20490C4b",
           "headsign": "",
-          "departureTime": "14:20:00"
+          "departureTime": "18:05:00"
         },
         {
-          "tripId": "1061L20468C4b",
+          "tripId": "1061L20492C4b",
           "headsign": "",
-          "departureTime": "14:38:00"
+          "departureTime": "18:24:00"
         },
         {
-          "tripId": "1061L20470C4b",
+          "tripId": "1061L20494C4b",
           "headsign": "",
-          "departureTime": "14:58:00"
+          "departureTime": "18:47:00"
         },
         {
-          "tripId": "1061L20472C4b",
+          "tripId": "1061L20496C4b",
           "headsign": "",
-          "departureTime": "15:16:00"
+          "departureTime": "19:14:00"
         },
         {
-          "tripId": "1061L20474C4b",
+          "tripId": "1061L20498C4b",
           "headsign": "",
-          "departureTime": "15:38:00"
+          "departureTime": "19:34:00"
         },
         {
-          "tripId": "1061L20476C4b",
+          "tripId": "1061L20500C4b",
           "headsign": "",
-          "departureTime": "15:57:00"
+          "departureTime": "19:54:00"
         },
         {
-          "tripId": "1061L20478C4b",
+          "tripId": "1061L20502C4b",
           "headsign": "",
-          "departureTime": "16:12:00"
+          "departureTime": "20:14:00"
         },
         {
-          "tripId": "1061L20480C4b",
+          "tripId": "1062M20486C4b",
           "headsign": "",
-          "departureTime": "16:35:00"
+          "departureTime": "17:35:00"
         },
         {
-          "tripId": "1061L20482C4b",
+          "tripId": "1062M20488C4b",
           "headsign": "",
-          "departureTime": "16:55:00"
+          "departureTime": "17:50:00"
+        },
+        {
+          "tripId": "1062M20490C4b",
+          "headsign": "",
+          "departureTime": "18:05:00"
+        },
+        {
+          "tripId": "1061L20504C4b",
+          "headsign": "",
+          "departureTime": "20:37:00"
+        },
+        {
+          "tripId": "1061L20506C4b",
+          "headsign": "",
+          "departureTime": "20:55:00"
+        },
+        {
+          "tripId": "1061L20508C4b",
+          "headsign": "",
+          "departureTime": "21:21:00"
+        },
+        {
+          "tripId": "1061L20510C4b",
+          "headsign": "",
+          "departureTime": "21:35:00"
+        },
+        {
+          "tripId": "1061L20512C4b",
+          "headsign": "",
+          "departureTime": "21:55:00"
+        },
+        {
+          "tripId": "1061L20514C4b",
+          "headsign": "",
+          "departureTime": "22:15:00"
         }
       ]
     },
@@ -2994,31 +3184,6 @@
           "departureTime": "05:57:00"
         },
         {
-          "tripId": "1061L20415C4b",
-          "headsign": "",
-          "departureTime": "06:09:00"
-        },
-        {
-          "tripId": "1061L20417C4b",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1061L20419C4b",
-          "headsign": "",
-          "departureTime": "06:32:00"
-        },
-        {
-          "tripId": "1061L20421C4b",
-          "headsign": "",
-          "departureTime": "06:44:00"
-        },
-        {
-          "tripId": "1061L20423C4b",
-          "headsign": "",
-          "departureTime": "06:57:00"
-        },
-        {
           "tripId": "1061L20425C4b",
           "headsign": "",
           "departureTime": "07:10:00"
@@ -3062,6 +3227,21 @@
           "tripId": "1061L20445C4b",
           "headsign": "",
           "departureTime": "09:12:00"
+        },
+        {
+          "tripId": "1062M20425C4b",
+          "headsign": "",
+          "departureTime": "07:10:00"
+        },
+        {
+          "tripId": "1062M20427C4b",
+          "headsign": "",
+          "departureTime": "07:20:00"
+        },
+        {
+          "tripId": "1062M20429C4b",
+          "headsign": "",
+          "departureTime": "07:33:00"
         },
         {
           "tripId": "1061L20449C4b",
@@ -3124,44 +3304,94 @@
           "departureTime": "13:13:00"
         },
         {
-          "tripId": "1061L20473C4b",
+          "tripId": "1061L20497C4b",
           "headsign": "",
-          "departureTime": "13:34:00"
+          "departureTime": "17:32:00"
         },
         {
-          "tripId": "1061L20475C4b",
+          "tripId": "1061L20499C4b",
           "headsign": "",
-          "departureTime": "13:56:00"
+          "departureTime": "17:54:00"
         },
         {
-          "tripId": "1061L20477C4b",
+          "tripId": "1061L20501C4b",
           "headsign": "",
-          "departureTime": "14:13:00"
+          "departureTime": "18:11:00"
         },
         {
-          "tripId": "1061L20479C4b",
+          "tripId": "1061L20503C4b",
           "headsign": "",
-          "departureTime": "14:34:00"
+          "departureTime": "18:31:00"
         },
         {
-          "tripId": "1061L20481C4b",
+          "tripId": "1061L20505C4b",
           "headsign": "",
-          "departureTime": "14:55:00"
+          "departureTime": "18:49:00"
         },
         {
-          "tripId": "1061L20483C4b",
+          "tripId": "1061L20507C4b",
           "headsign": "",
-          "departureTime": "15:14:00"
+          "departureTime": "19:04:00"
         },
         {
-          "tripId": "1061L20485C4b",
+          "tripId": "1061L20509C4b",
           "headsign": "",
-          "departureTime": "15:34:00"
+          "departureTime": "19:22:00"
         },
         {
-          "tripId": "1061L20487C4b",
+          "tripId": "1061L20511C4b",
           "headsign": "",
-          "departureTime": "15:55:00"
+          "departureTime": "19:39:00"
+        },
+        {
+          "tripId": "1061L20513C4b",
+          "headsign": "",
+          "departureTime": "20:02:00"
+        },
+        {
+          "tripId": "1061L20515C4b",
+          "headsign": "",
+          "departureTime": "20:14:00"
+        },
+        {
+          "tripId": "1061L20517C4b",
+          "headsign": "",
+          "departureTime": "20:28:00"
+        },
+        {
+          "tripId": "1062M20497C4b",
+          "headsign": "",
+          "departureTime": "17:32:00"
+        },
+        {
+          "tripId": "1061L20519C4b",
+          "headsign": "",
+          "departureTime": "20:49:00"
+        },
+        {
+          "tripId": "1061L20521C4b",
+          "headsign": "",
+          "departureTime": "21:11:00"
+        },
+        {
+          "tripId": "1061L20523C4b",
+          "headsign": "",
+          "departureTime": "21:31:00"
+        },
+        {
+          "tripId": "1061L20525C4b",
+          "headsign": "",
+          "departureTime": "21:53:00"
+        },
+        {
+          "tripId": "1061L20527C4b",
+          "headsign": "",
+          "departureTime": "22:13:00"
+        },
+        {
+          "tripId": "1061L20529C4b",
+          "headsign": "",
+          "departureTime": "22:40:00"
         }
       ]
     },
@@ -3226,21 +3456,6 @@
           "tripId": "1061L19516C5",
           "headsign": "",
           "departureTime": "06:11:00"
-        },
-        {
-          "tripId": "1061L19524C5",
-          "headsign": "",
-          "departureTime": "06:27:00"
-        },
-        {
-          "tripId": "1061L19532C5",
-          "headsign": "",
-          "departureTime": "06:41:00"
-        },
-        {
-          "tripId": "1061L19538C5",
-          "headsign": "",
-          "departureTime": "06:55:00"
         },
         {
           "tripId": "1061L19542C5",
@@ -3363,39 +3578,94 @@
           "departureTime": "13:20:00"
         },
         {
-          "tripId": "1061L19642C5",
+          "tripId": "1061L19708C5",
           "headsign": "",
-          "departureTime": "13:28:00"
+          "departureTime": "17:45:00"
         },
         {
-          "tripId": "1061L19646C5",
+          "tripId": "1061L19714C5",
           "headsign": "",
-          "departureTime": "13:44:00"
+          "departureTime": "18:01:00"
         },
         {
-          "tripId": "1061L19650C5",
+          "tripId": "1061L19718C5",
           "headsign": "",
-          "departureTime": "14:00:00"
+          "departureTime": "18:17:00"
         },
         {
-          "tripId": "1061L19654C5",
+          "tripId": "1061L19726C5",
           "headsign": "",
-          "departureTime": "14:17:00"
+          "departureTime": "18:35:00"
         },
         {
-          "tripId": "1061L19658C5",
+          "tripId": "1061L19728C5",
           "headsign": "",
-          "departureTime": "14:32:00"
+          "departureTime": "18:41:00"
         },
         {
-          "tripId": "1061L19662C5",
+          "tripId": "1061L19730C5",
           "headsign": "",
-          "departureTime": "14:48:00"
+          "departureTime": "18:49:00"
         },
         {
-          "tripId": "1061L19666C5",
+          "tripId": "1061L19738C5",
           "headsign": "",
-          "departureTime": "15:04:00"
+          "departureTime": "19:05:00"
+        },
+        {
+          "tripId": "1061L19742C5",
+          "headsign": "",
+          "departureTime": "19:13:00"
+        },
+        {
+          "tripId": "1061L19746C5",
+          "headsign": "",
+          "departureTime": "19:21:00"
+        },
+        {
+          "tripId": "1061L19750C5",
+          "headsign": "",
+          "departureTime": "19:37:00"
+        },
+        {
+          "tripId": "1061L19754C5",
+          "headsign": "",
+          "departureTime": "19:53:00"
+        },
+        {
+          "tripId": "1061L19758C5",
+          "headsign": "",
+          "departureTime": "20:09:00"
+        },
+        {
+          "tripId": "1061L19768C5",
+          "headsign": "",
+          "departureTime": "20:50:00"
+        },
+        {
+          "tripId": "1061L19770C5",
+          "headsign": "",
+          "departureTime": "21:10:00"
+        },
+        {
+          "tripId": "1061L19772C5",
+          "headsign": "",
+          "departureTime": "21:30:00"
+        },
+        {
+          "tripId": "1061L19774C5",
+          "headsign": "",
+          "departureTime": "21:40:00"
+        },
+        {
+          "tripId": "1061L19776C5",
+          "headsign": "",
+          "departureTime": "21:50:00"
+        },
+        {
+          "tripId": "1061L19778C5",
+          "headsign": "",
+          "departureTime": "22:00:00"
         }
       ]
     },
@@ -3462,26 +3732,6 @@
           "departureTime": "06:04:00"
         },
         {
-          "tripId": "1061L19535C5",
-          "headsign": "",
-          "departureTime": "06:18:00"
-        },
-        {
-          "tripId": "1061L19541C5",
-          "headsign": "",
-          "departureTime": "06:31:00"
-        },
-        {
-          "tripId": "1061L19547C5",
-          "headsign": "",
-          "departureTime": "06:45:00"
-        },
-        {
-          "tripId": "1061L19555C5",
-          "headsign": "",
-          "departureTime": "06:59:00"
-        },
-        {
           "tripId": "1061L19561C5",
           "headsign": "",
           "departureTime": "07:13:00"
@@ -3530,6 +3780,16 @@
           "tripId": "1061L19615C5",
           "headsign": "",
           "departureTime": "09:18:00"
+        },
+        {
+          "tripId": "1061L20727C5",
+          "headsign": "",
+          "departureTime": "07:10:00"
+        },
+        {
+          "tripId": "1061L20733C5",
+          "headsign": "",
+          "departureTime": "07:23:00"
         },
         {
           "tripId": "1061L19619C5",
@@ -3592,44 +3852,94 @@
           "departureTime": "12:56:00"
         },
         {
-          "tripId": "1061L19645C5",
+          "tripId": "1061L19709C5",
           "headsign": "",
-          "departureTime": "13:13:00"
+          "departureTime": "17:34:00"
         },
         {
-          "tripId": "1061L19649C5",
+          "tripId": "1061L19713C5",
           "headsign": "",
-          "departureTime": "13:29:00"
+          "departureTime": "17:54:00"
         },
         {
-          "tripId": "1061L19653C5",
+          "tripId": "1061L19721C5",
           "headsign": "",
-          "departureTime": "13:45:00"
+          "departureTime": "18:12:00"
         },
         {
-          "tripId": "1061L19657C5",
+          "tripId": "1061L19725C5",
           "headsign": "",
-          "departureTime": "14:00:00"
+          "departureTime": "18:28:00"
         },
         {
-          "tripId": "1061L19659C5",
+          "tripId": "1061L19733C5",
           "headsign": "",
-          "departureTime": "14:16:00"
+          "departureTime": "18:44:00"
         },
         {
-          "tripId": "1061L19663C5",
+          "tripId": "1061L19737C5",
           "headsign": "",
-          "departureTime": "14:32:00"
+          "departureTime": "19:00:00"
         },
         {
-          "tripId": "1061L19669C5",
+          "tripId": "1061L19741C5",
           "headsign": "",
-          "departureTime": "14:49:00"
+          "departureTime": "19:18:00"
         },
         {
-          "tripId": "1061L19675C5",
+          "tripId": "1061L19745C5",
           "headsign": "",
-          "departureTime": "15:05:00"
+          "departureTime": "19:32:00"
+        },
+        {
+          "tripId": "1061L19749C5",
+          "headsign": "",
+          "departureTime": "19:41:00"
+        },
+        {
+          "tripId": "1061L19755C5",
+          "headsign": "",
+          "departureTime": "19:52:00"
+        },
+        {
+          "tripId": "1061L19757C5",
+          "headsign": "",
+          "departureTime": "20:02:00"
+        },
+        {
+          "tripId": "1061L19763C5",
+          "headsign": "",
+          "departureTime": "20:12:00"
+        },
+        {
+          "tripId": "1061L19769C5",
+          "headsign": "",
+          "departureTime": "20:30:00"
+        },
+        {
+          "tripId": "1061L19771C5",
+          "headsign": "",
+          "departureTime": "20:48:00"
+        },
+        {
+          "tripId": "1061L19773C5",
+          "headsign": "",
+          "departureTime": "21:06:00"
+        },
+        {
+          "tripId": "1061L19775C5",
+          "headsign": "",
+          "departureTime": "21:25:00"
+        },
+        {
+          "tripId": "1061L19777C5",
+          "headsign": "",
+          "departureTime": "21:45:00"
+        },
+        {
+          "tripId": "1061L19779C5",
+          "headsign": "",
+          "departureTime": "22:05:00"
         }
       ]
     },
@@ -3675,71 +3985,6 @@
           "tripId": "1071J17098C8a",
           "headsign": "",
           "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1072V17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1075L17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1076M17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1077X17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1078J17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1079V17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1082L17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1083M17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1084X17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1085J17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1086V17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1089L17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
-        },
-        {
-          "tripId": "1090M17098C8a",
-          "headsign": "",
-          "departureTime": "06:36:00"
         }
       ]
     },
@@ -3758,6 +4003,16 @@
         "35002"
       ],
       "sampleDepartures": [
+        {
+          "tripId": "1081D77100C5",
+          "headsign": "",
+          "departureTime": "00:04:00"
+        },
+        {
+          "tripId": "1082L77100C5",
+          "headsign": "",
+          "departureTime": "00:04:00"
+        },
         {
           "tripId": "1080S77000C5",
           "headsign": "",
@@ -3792,6 +4047,31 @@
           "tripId": "1080S77012C5",
           "headsign": "",
           "departureTime": "09:24:00"
+        },
+        {
+          "tripId": "1081D77000C5",
+          "headsign": "",
+          "departureTime": "07:24:00"
+        },
+        {
+          "tripId": "1081D77002C5",
+          "headsign": "",
+          "departureTime": "07:45:00"
+        },
+        {
+          "tripId": "1081D77004C5",
+          "headsign": "",
+          "departureTime": "08:04:00"
+        },
+        {
+          "tripId": "1081D77006C5",
+          "headsign": "",
+          "departureTime": "08:24:00"
+        },
+        {
+          "tripId": "1081D77008C5",
+          "headsign": "",
+          "departureTime": "08:44:00"
         },
         {
           "tripId": "1080S77014C5",
@@ -3854,66 +4134,6 @@
           "departureTime": "13:24:00"
         },
         {
-          "tripId": "1080S77038C5",
-          "headsign": "",
-          "departureTime": "13:44:00"
-        },
-        {
-          "tripId": "1080S77040C5",
-          "headsign": "",
-          "departureTime": "14:04:00"
-        },
-        {
-          "tripId": "1080S77042C5",
-          "headsign": "",
-          "departureTime": "14:24:00"
-        },
-        {
-          "tripId": "1080S77044C5",
-          "headsign": "",
-          "departureTime": "14:44:00"
-        },
-        {
-          "tripId": "1080S77046C5",
-          "headsign": "",
-          "departureTime": "15:04:00"
-        },
-        {
-          "tripId": "1080S77048C5",
-          "headsign": "",
-          "departureTime": "15:24:00"
-        },
-        {
-          "tripId": "1080S77050C5",
-          "headsign": "",
-          "departureTime": "15:44:00"
-        },
-        {
-          "tripId": "1080S77052C5",
-          "headsign": "",
-          "departureTime": "16:04:00"
-        },
-        {
-          "tripId": "1080S77054C5",
-          "headsign": "",
-          "departureTime": "16:24:00"
-        },
-        {
-          "tripId": "1080S77056C5",
-          "headsign": "",
-          "departureTime": "16:44:00"
-        },
-        {
-          "tripId": "1080S77058C5",
-          "headsign": "",
-          "departureTime": "17:04:00"
-        },
-        {
-          "tripId": "1080S77060C5",
-          "headsign": "",
-          "departureTime": "17:24:00"
-        },
-        {
           "tripId": "1080S77062C5",
           "headsign": "",
           "departureTime": "17:44:00"
@@ -3957,6 +4177,51 @@
           "tripId": "1080S77078C5",
           "headsign": "",
           "departureTime": "20:24:00"
+        },
+        {
+          "tripId": "1081D77062C5",
+          "headsign": "",
+          "departureTime": "17:44:00"
+        },
+        {
+          "tripId": "1081D77064C5",
+          "headsign": "",
+          "departureTime": "18:04:00"
+        },
+        {
+          "tripId": "1081D77066C5",
+          "headsign": "",
+          "departureTime": "18:27:00"
+        },
+        {
+          "tripId": "1080S77080C5",
+          "headsign": "",
+          "departureTime": "20:44:00"
+        },
+        {
+          "tripId": "1080S77082C5",
+          "headsign": "",
+          "departureTime": "21:04:00"
+        },
+        {
+          "tripId": "1080S77084C5",
+          "headsign": "",
+          "departureTime": "21:24:00"
+        },
+        {
+          "tripId": "1080S77086C5",
+          "headsign": "",
+          "departureTime": "21:44:00"
+        },
+        {
+          "tripId": "1080S77088C5",
+          "headsign": "",
+          "departureTime": "22:04:00"
+        },
+        {
+          "tripId": "1080S77090C5",
+          "headsign": "",
+          "departureTime": "22:24:00"
         }
       ]
     },
@@ -4002,6 +4267,36 @@
         },
         {
           "tripId": "1080S77011C5",
+          "headsign": "",
+          "departureTime": "09:16:00"
+        },
+        {
+          "tripId": "1081D77001C5",
+          "headsign": "",
+          "departureTime": "07:36:00"
+        },
+        {
+          "tripId": "1081D77003C5",
+          "headsign": "",
+          "departureTime": "07:56:00"
+        },
+        {
+          "tripId": "1081D77005C5",
+          "headsign": "",
+          "departureTime": "08:16:00"
+        },
+        {
+          "tripId": "1081D77007C5",
+          "headsign": "",
+          "departureTime": "08:36:00"
+        },
+        {
+          "tripId": "1081D77009C5",
+          "headsign": "",
+          "departureTime": "08:56:00"
+        },
+        {
+          "tripId": "1081D77011C5",
           "headsign": "",
           "departureTime": "09:16:00"
         },
@@ -4066,66 +4361,6 @@
           "departureTime": "13:16:00"
         },
         {
-          "tripId": "1080S77037C5",
-          "headsign": "",
-          "departureTime": "13:36:00"
-        },
-        {
-          "tripId": "1080S77039C5",
-          "headsign": "",
-          "departureTime": "13:56:00"
-        },
-        {
-          "tripId": "1080S77041C5",
-          "headsign": "",
-          "departureTime": "14:17:00"
-        },
-        {
-          "tripId": "1080S77043C5",
-          "headsign": "",
-          "departureTime": "14:36:00"
-        },
-        {
-          "tripId": "1080S77045C5",
-          "headsign": "",
-          "departureTime": "14:56:00"
-        },
-        {
-          "tripId": "1080S77047C5",
-          "headsign": "",
-          "departureTime": "15:16:00"
-        },
-        {
-          "tripId": "1080S77049C5",
-          "headsign": "",
-          "departureTime": "15:36:00"
-        },
-        {
-          "tripId": "1080S77051C5",
-          "headsign": "",
-          "departureTime": "15:56:00"
-        },
-        {
-          "tripId": "1080S77053C5",
-          "headsign": "",
-          "departureTime": "16:16:00"
-        },
-        {
-          "tripId": "1080S77055C5",
-          "headsign": "",
-          "departureTime": "16:36:00"
-        },
-        {
-          "tripId": "1080S77057C5",
-          "headsign": "",
-          "departureTime": "16:56:00"
-        },
-        {
-          "tripId": "1080S77059C5",
-          "headsign": "",
-          "departureTime": "17:16:00"
-        },
-        {
           "tripId": "1080S77061C5",
           "headsign": "",
           "departureTime": "17:36:00"
@@ -4171,9 +4406,49 @@
           "departureTime": "20:16:00"
         },
         {
+          "tripId": "1081D77061C5",
+          "headsign": "",
+          "departureTime": "17:36:00"
+        },
+        {
+          "tripId": "1081D77063C5",
+          "headsign": "",
+          "departureTime": "17:56:00"
+        },
+        {
+          "tripId": "1081D77065C5",
+          "headsign": "",
+          "departureTime": "18:17:00"
+        },
+        {
           "tripId": "1080S77079C5",
           "headsign": "",
           "departureTime": "20:36:00"
+        },
+        {
+          "tripId": "1080S77081C5",
+          "headsign": "",
+          "departureTime": "20:56:00"
+        },
+        {
+          "tripId": "1080S77083C5",
+          "headsign": "",
+          "departureTime": "21:16:00"
+        },
+        {
+          "tripId": "1080S77085C5",
+          "headsign": "",
+          "departureTime": "21:36:00"
+        },
+        {
+          "tripId": "1080S77087C5",
+          "headsign": "",
+          "departureTime": "21:56:00"
+        },
+        {
+          "tripId": "1080S77089C5",
+          "headsign": "",
+          "departureTime": "22:16:00"
         }
       ]
     },
@@ -4247,19 +4522,34 @@
       ],
       "sampleDepartures": [
         {
-          "tripId": "1061L21824C7",
+          "tripId": "1061L76804C7",
           "headsign": "",
-          "departureTime": "11:16:00"
+          "departureTime": "06:09:00"
         },
         {
-          "tripId": "1061L21838C7",
+          "tripId": "1061L76806C7",
           "headsign": "",
-          "departureTime": "14:47:00"
+          "departureTime": "06:41:00"
         },
         {
-          "tripId": "1061L21840C7",
+          "tripId": "1062M76804C7",
           "headsign": "",
-          "departureTime": "15:16:00"
+          "departureTime": "06:09:00"
+        },
+        {
+          "tripId": "1062M76806C7",
+          "headsign": "",
+          "departureTime": "06:41:00"
+        },
+        {
+          "tripId": "1063X76804C7",
+          "headsign": "",
+          "departureTime": "06:09:00"
+        },
+        {
+          "tripId": "1063X76806C7",
+          "headsign": "",
+          "departureTime": "06:41:00"
         },
         {
           "tripId": "1061L35810C7",
@@ -4280,6 +4570,61 @@
           "tripId": "1061L75816C7",
           "headsign": "",
           "departureTime": "09:09:00"
+        },
+        {
+          "tripId": "1061L76808C7",
+          "headsign": "",
+          "departureTime": "07:11:00"
+        },
+        {
+          "tripId": "1062M35810C7",
+          "headsign": "",
+          "departureTime": "07:33:00"
+        },
+        {
+          "tripId": "1062M75812C7",
+          "headsign": "",
+          "departureTime": "08:09:00"
+        },
+        {
+          "tripId": "1062M75814C7",
+          "headsign": "",
+          "departureTime": "08:38:00"
+        },
+        {
+          "tripId": "1062M75816C7",
+          "headsign": "",
+          "departureTime": "09:09:00"
+        },
+        {
+          "tripId": "1062M76808C7",
+          "headsign": "",
+          "departureTime": "07:11:00"
+        },
+        {
+          "tripId": "1063X35810C7",
+          "headsign": "",
+          "departureTime": "07:33:00"
+        },
+        {
+          "tripId": "1063X75812C7",
+          "headsign": "",
+          "departureTime": "08:09:00"
+        },
+        {
+          "tripId": "1061L21824C7",
+          "headsign": "",
+          "departureTime": "11:16:00"
+        },
+        {
+          "tripId": "1061L21838C7",
+          "headsign": "",
+          "departureTime": "14:47:00"
+        },
+        {
+          "tripId": "1061L21840C7",
+          "headsign": "",
+          "departureTime": "15:16:00"
         },
         {
           "tripId": "1061L75818C7",
@@ -4327,11 +4672,6 @@
           "departureTime": "16:39:00"
         },
         {
-          "tripId": "1061L75848C7",
-          "headsign": "",
-          "departureTime": "17:09:00"
-        },
-        {
           "tripId": "1061L75856C7",
           "headsign": "",
           "departureTime": "19:09:00"
@@ -4345,41 +4685,6 @@
           "tripId": "1061L75860C7",
           "headsign": "",
           "departureTime": "20:09:00"
-        },
-        {
-          "tripId": "1061L75862C7",
-          "headsign": "",
-          "departureTime": "20:39:00"
-        },
-        {
-          "tripId": "1061L75866C7",
-          "headsign": "",
-          "departureTime": "21:39:00"
-        },
-        {
-          "tripId": "1061L75872C7",
-          "headsign": "",
-          "departureTime": "23:09:00"
-        },
-        {
-          "tripId": "1061L76804C7",
-          "headsign": "",
-          "departureTime": "06:09:00"
-        },
-        {
-          "tripId": "1061L76806C7",
-          "headsign": "",
-          "departureTime": "06:41:00"
-        },
-        {
-          "tripId": "1061L76808C7",
-          "headsign": "",
-          "departureTime": "07:11:00"
-        },
-        {
-          "tripId": "1061L76830C7",
-          "headsign": "",
-          "departureTime": "12:39:00"
         },
         {
           "tripId": "1061L76850C7",
@@ -4397,54 +4702,64 @@
           "departureTime": "18:39:00"
         },
         {
+          "tripId": "1062M75856C7",
+          "headsign": "",
+          "departureTime": "19:09:00"
+        },
+        {
+          "tripId": "1062M75858C7",
+          "headsign": "",
+          "departureTime": "19:39:00"
+        },
+        {
+          "tripId": "1062M75860C7",
+          "headsign": "",
+          "departureTime": "20:09:00"
+        },
+        {
+          "tripId": "1062M76850C7",
+          "headsign": "",
+          "departureTime": "17:39:00"
+        },
+        {
+          "tripId": "1062M76852C7",
+          "headsign": "",
+          "departureTime": "18:09:00"
+        },
+        {
+          "tripId": "1062M76854C7",
+          "headsign": "",
+          "departureTime": "18:39:00"
+        },
+        {
+          "tripId": "1061L75862C7",
+          "headsign": "",
+          "departureTime": "20:39:00"
+        },
+        {
+          "tripId": "1061L75866C7",
+          "headsign": "",
+          "departureTime": "21:39:00"
+        },
+        {
+          "tripId": "1061L75872C7",
+          "headsign": "",
+          "departureTime": "23:09:00"
+        },
+        {
           "tripId": "1061L76864C7",
           "headsign": "",
           "departureTime": "21:17:00"
         },
         {
-          "tripId": "1062M21824C7",
+          "tripId": "1062M75862C7",
           "headsign": "",
-          "departureTime": "11:16:00"
+          "departureTime": "20:39:00"
         },
         {
-          "tripId": "1062M21838C7",
+          "tripId": "1062M75866C7",
           "headsign": "",
-          "departureTime": "14:47:00"
-        },
-        {
-          "tripId": "1062M21840C7",
-          "headsign": "",
-          "departureTime": "15:16:00"
-        },
-        {
-          "tripId": "1062M35810C7",
-          "headsign": "",
-          "departureTime": "07:33:00"
-        },
-        {
-          "tripId": "1062M75812C7",
-          "headsign": "",
-          "departureTime": "08:09:00"
-        },
-        {
-          "tripId": "1062M75814C7",
-          "headsign": "",
-          "departureTime": "08:38:00"
-        },
-        {
-          "tripId": "1062M75816C7",
-          "headsign": "",
-          "departureTime": "09:09:00"
-        },
-        {
-          "tripId": "1062M75818C7",
-          "headsign": "",
-          "departureTime": "09:39:00"
-        },
-        {
-          "tripId": "1062M75820C7",
-          "headsign": "",
-          "departureTime": "10:09:00"
+          "departureTime": "21:39:00"
         }
       ]
     },
@@ -4494,6 +4809,86 @@
           "tripId": "1061L35020C7",
           "headsign": "",
           "departureTime": "05:35:00"
+        },
+        {
+          "tripId": "1061L76811C7",
+          "headsign": "",
+          "departureTime": "05:40:00"
+        },
+        {
+          "tripId": "1061L76813C7",
+          "headsign": "",
+          "departureTime": "06:16:00"
+        },
+        {
+          "tripId": "1061L76815C7",
+          "headsign": "",
+          "departureTime": "06:43:00"
+        },
+        {
+          "tripId": "1062M21811C7",
+          "headsign": "",
+          "departureTime": "06:30:00"
+        },
+        {
+          "tripId": "1061L76817C7",
+          "headsign": "",
+          "departureTime": "07:14:00"
+        },
+        {
+          "tripId": "1061L76819C7",
+          "headsign": "",
+          "departureTime": "07:43:00"
+        },
+        {
+          "tripId": "1061L76821C7",
+          "headsign": "",
+          "departureTime": "08:13:00"
+        },
+        {
+          "tripId": "1061L76823C7",
+          "headsign": "",
+          "departureTime": "08:43:00"
+        },
+        {
+          "tripId": "1062M76817C7",
+          "headsign": "",
+          "departureTime": "07:14:00"
+        },
+        {
+          "tripId": "1062M76819C7",
+          "headsign": "",
+          "departureTime": "07:43:00"
+        },
+        {
+          "tripId": "1062M76821C7",
+          "headsign": "",
+          "departureTime": "08:13:00"
+        },
+        {
+          "tripId": "1062M76823C7",
+          "headsign": "",
+          "departureTime": "08:43:00"
+        },
+        {
+          "tripId": "1063X76817C7",
+          "headsign": "",
+          "departureTime": "07:14:00"
+        },
+        {
+          "tripId": "1063X76819C7",
+          "headsign": "",
+          "departureTime": "07:43:00"
+        },
+        {
+          "tripId": "1063X76821C7",
+          "headsign": "",
+          "departureTime": "08:13:00"
+        },
+        {
+          "tripId": "1063X76823C7",
+          "headsign": "",
+          "departureTime": "08:43:00"
         },
         {
           "tripId": "1061L75825C7",
@@ -4551,6 +4946,11 @@
           "departureTime": "17:06:00"
         },
         {
+          "tripId": "1061L76843C7",
+          "headsign": "",
+          "departureTime": "13:43:00"
+        },
+        {
           "tripId": "1061L75857C7",
           "headsign": "",
           "departureTime": "17:36:00"
@@ -4564,6 +4964,51 @@
           "tripId": "1061L75861C7",
           "headsign": "",
           "departureTime": "18:35:00"
+        },
+        {
+          "tripId": "1061L76863C7",
+          "headsign": "",
+          "departureTime": "18:45:00"
+        },
+        {
+          "tripId": "1061L76865C7",
+          "headsign": "",
+          "departureTime": "19:13:00"
+        },
+        {
+          "tripId": "1062M75857C7",
+          "headsign": "",
+          "departureTime": "17:36:00"
+        },
+        {
+          "tripId": "1062M75859C7",
+          "headsign": "",
+          "departureTime": "18:06:00"
+        },
+        {
+          "tripId": "1062M75861C7",
+          "headsign": "",
+          "departureTime": "18:35:00"
+        },
+        {
+          "tripId": "1062M76863C7",
+          "headsign": "",
+          "departureTime": "18:45:00"
+        },
+        {
+          "tripId": "1062M76865C7",
+          "headsign": "",
+          "departureTime": "19:13:00"
+        },
+        {
+          "tripId": "1063X75857C7",
+          "headsign": "",
+          "departureTime": "17:36:00"
+        },
+        {
+          "tripId": "1063X75859C7",
+          "headsign": "",
+          "departureTime": "18:06:00"
         },
         {
           "tripId": "1061L75869C7",
@@ -4591,99 +5036,9 @@
           "departureTime": "22:36:00"
         },
         {
-          "tripId": "1061L76811C7",
+          "tripId": "1062M75869C7",
           "headsign": "",
-          "departureTime": "05:40:00"
-        },
-        {
-          "tripId": "1061L76813C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1061L76815C7",
-          "headsign": "",
-          "departureTime": "06:43:00"
-        },
-        {
-          "tripId": "1061L76817C7",
-          "headsign": "",
-          "departureTime": "07:14:00"
-        },
-        {
-          "tripId": "1061L76819C7",
-          "headsign": "",
-          "departureTime": "07:43:00"
-        },
-        {
-          "tripId": "1061L76821C7",
-          "headsign": "",
-          "departureTime": "08:13:00"
-        },
-        {
-          "tripId": "1061L76823C7",
-          "headsign": "",
-          "departureTime": "08:43:00"
-        },
-        {
-          "tripId": "1061L76843C7",
-          "headsign": "",
-          "departureTime": "13:43:00"
-        },
-        {
-          "tripId": "1061L76845C7",
-          "headsign": "",
-          "departureTime": "14:13:00"
-        },
-        {
-          "tripId": "1061L76847C7",
-          "headsign": "",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1061L76863C7",
-          "headsign": "",
-          "departureTime": "18:45:00"
-        },
-        {
-          "tripId": "1061L76865C7",
-          "headsign": "",
-          "departureTime": "19:13:00"
-        },
-        {
-          "tripId": "1062M21811C7",
-          "headsign": "",
-          "departureTime": "06:30:00"
-        },
-        {
-          "tripId": "1062M35020C7",
-          "headsign": "",
-          "departureTime": "05:35:00"
-        },
-        {
-          "tripId": "1062M75825C7",
-          "headsign": "",
-          "departureTime": "09:36:00"
-        },
-        {
-          "tripId": "1062M75827C7",
-          "headsign": "",
-          "departureTime": "10:06:00"
-        },
-        {
-          "tripId": "1062M75829C7",
-          "headsign": "",
-          "departureTime": "10:36:00"
-        },
-        {
-          "tripId": "1062M75835C7",
-          "headsign": "",
-          "departureTime": "12:06:00"
-        },
-        {
-          "tripId": "1062M75837C7",
-          "headsign": "",
-          "departureTime": "12:36:00"
+          "departureTime": "20:36:00"
         }
       ]
     },
@@ -4736,121 +5091,6 @@
         },
         {
           "tripId": "1067D75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1068L75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1069M75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1070X75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1071J75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1072V75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1073S75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1074D75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1075L75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1076M75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1077X75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1078J75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1079V75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1080S75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1081D75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1082L75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1083M75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1084X75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1085J75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1086V75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1087S75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1088D75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1089L75870C7",
-          "headsign": "",
-          "departureTime": "22:39:00"
-        },
-        {
-          "tripId": "1090M75870C7",
           "headsign": "",
           "departureTime": "22:39:00"
         }
@@ -4907,121 +5147,6 @@
           "tripId": "1067D75809C7",
           "headsign": "",
           "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1068L75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1069M75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1070X75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1071J75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1072V75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1073S75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1074D75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1075L75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1076M75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1077X75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1078J75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1079V75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1080S75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1081D75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1082L75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1083M75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1084X75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1085J75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1086V75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1087S75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1088D75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1089L75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
-        },
-        {
-          "tripId": "1090M75809C7",
-          "headsign": "",
-          "departureTime": "06:16:00"
         }
       ]
     },
@@ -5050,26 +5175,6 @@
       ],
       "sampleDepartures": [
         {
-          "tripId": "1061L76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1062M76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1063X76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1065V75806C7",
-          "headsign": "",
-          "departureTime": "07:24:00"
-        },
-        {
           "tripId": "1066S75800C7",
           "headsign": "",
           "departureTime": "05:45:00"
@@ -5090,16 +5195,6 @@
           "departureTime": "06:13:00"
         },
         {
-          "tripId": "1068L76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1069M76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
           "tripId": "1070X75800C7",
           "headsign": "",
           "departureTime": "05:45:00"
@@ -5110,132 +5205,37 @@
           "departureTime": "06:13:00"
         },
         {
+          "tripId": "1065V75806C7",
+          "headsign": "",
+          "departureTime": "07:24:00"
+        },
+        {
+          "tripId": "1061L76868C7",
+          "headsign": "",
+          "departureTime": "22:52:00"
+        },
+        {
+          "tripId": "1062M76868C7",
+          "headsign": "",
+          "departureTime": "22:52:00"
+        },
+        {
+          "tripId": "1063X76868C7",
+          "headsign": "",
+          "departureTime": "22:52:00"
+        },
+        {
+          "tripId": "1068L76868C7",
+          "headsign": "",
+          "departureTime": "22:52:00"
+        },
+        {
+          "tripId": "1069M76868C7",
+          "headsign": "",
+          "departureTime": "22:52:00"
+        },
+        {
           "tripId": "1071J76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1072V76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1073S75800C7",
-          "headsign": "",
-          "departureTime": "05:45:00"
-        },
-        {
-          "tripId": "1073S75802C7",
-          "headsign": "",
-          "departureTime": "06:13:00"
-        },
-        {
-          "tripId": "1074D75800C7",
-          "headsign": "",
-          "departureTime": "05:45:00"
-        },
-        {
-          "tripId": "1074D75802C7",
-          "headsign": "",
-          "departureTime": "06:13:00"
-        },
-        {
-          "tripId": "1075L76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1076M76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1077X76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1078J76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1079V76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1080S75800C7",
-          "headsign": "",
-          "departureTime": "05:45:00"
-        },
-        {
-          "tripId": "1080S75802C7",
-          "headsign": "",
-          "departureTime": "06:13:00"
-        },
-        {
-          "tripId": "1081D75800C7",
-          "headsign": "",
-          "departureTime": "05:45:00"
-        },
-        {
-          "tripId": "1081D75802C7",
-          "headsign": "",
-          "departureTime": "06:13:00"
-        },
-        {
-          "tripId": "1082L76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1083M76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1084X76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1085J76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1086V76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1087S75800C7",
-          "headsign": "",
-          "departureTime": "05:45:00"
-        },
-        {
-          "tripId": "1087S75802C7",
-          "headsign": "",
-          "departureTime": "06:13:00"
-        },
-        {
-          "tripId": "1088D75800C7",
-          "headsign": "",
-          "departureTime": "05:45:00"
-        },
-        {
-          "tripId": "1088D75802C7",
-          "headsign": "",
-          "departureTime": "06:13:00"
-        },
-        {
-          "tripId": "1089L76868C7",
-          "headsign": "",
-          "departureTime": "22:52:00"
-        },
-        {
-          "tripId": "1090M76868C7",
           "headsign": "",
           "departureTime": "22:52:00"
         }
@@ -5324,146 +5324,6 @@
           "tripId": "1069M76833C7",
           "headsign": "",
           "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1071J76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1071J76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1072V76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1072V76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1075L76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1075L76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1076M76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1076M76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1077X76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1077X76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1078J76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1078J76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1079V76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1079V76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1082L76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1082L76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1083M76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1083M76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1084X76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1084X76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1085J76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1085J76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1086V76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1086V76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1089L76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1089L76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
-        },
-        {
-          "tripId": "1090M76831C7",
-          "headsign": "",
-          "departureTime": "11:06:00"
-        },
-        {
-          "tripId": "1090M76833C7",
-          "headsign": "",
-          "departureTime": "11:36:00"
         }
       ]
     },
@@ -5489,21 +5349,6 @@
       ],
       "sampleDepartures": [
         {
-          "tripId": "1061L17113C8a",
-          "headsign": "",
-          "departureTime": "22:55:00"
-        },
-        {
-          "tripId": "1061L17151C8a",
-          "headsign": "",
-          "departureTime": "10:55:00"
-        },
-        {
-          "tripId": "1061L17161C8a",
-          "headsign": "",
-          "departureTime": "15:47:00"
-        },
-        {
           "tripId": "1061L21002C8a",
           "headsign": "",
           "departureTime": "06:23:00"
@@ -5514,14 +5359,29 @@
           "departureTime": "06:49:00"
         },
         {
-          "tripId": "1061L35004C8a",
-          "headsign": "",
-          "departureTime": "07:25:00"
-        },
-        {
           "tripId": "1061L75000C8a",
           "headsign": "",
           "departureTime": "05:43:00"
+        },
+        {
+          "tripId": "1062M21002C8a",
+          "headsign": "",
+          "departureTime": "06:23:00"
+        },
+        {
+          "tripId": "1062M21004C8a",
+          "headsign": "",
+          "departureTime": "06:49:00"
+        },
+        {
+          "tripId": "1062M75000C8a",
+          "headsign": "",
+          "departureTime": "05:43:00"
+        },
+        {
+          "tripId": "1061L35004C8a",
+          "headsign": "",
+          "departureTime": "07:25:00"
         },
         {
           "tripId": "1061L75006C8a",
@@ -5532,6 +5392,61 @@
           "tripId": "1061L75008C8a",
           "headsign": "",
           "departureTime": "09:11:00"
+        },
+        {
+          "tripId": "1062M35004C8a",
+          "headsign": "",
+          "departureTime": "07:25:00"
+        },
+        {
+          "tripId": "1062M75006C8a",
+          "headsign": "",
+          "departureTime": "08:11:00"
+        },
+        {
+          "tripId": "1062M75008C8a",
+          "headsign": "",
+          "departureTime": "09:11:00"
+        },
+        {
+          "tripId": "1063X35004C8a",
+          "headsign": "",
+          "departureTime": "07:25:00"
+        },
+        {
+          "tripId": "1063X75006C8a",
+          "headsign": "",
+          "departureTime": "08:11:00"
+        },
+        {
+          "tripId": "1063X75008C8a",
+          "headsign": "",
+          "departureTime": "09:11:00"
+        },
+        {
+          "tripId": "1064J35004C8a",
+          "headsign": "",
+          "departureTime": "07:25:00"
+        },
+        {
+          "tripId": "1064J75006C8a",
+          "headsign": "",
+          "departureTime": "08:11:00"
+        },
+        {
+          "tripId": "1064J75008C8a",
+          "headsign": "",
+          "departureTime": "09:11:00"
+        },
+        {
+          "tripId": "1061L17151C8a",
+          "headsign": "",
+          "departureTime": "10:55:00"
+        },
+        {
+          "tripId": "1061L17161C8a",
+          "headsign": "",
+          "departureTime": "15:47:00"
         },
         {
           "tripId": "1061L75010C8a",
@@ -5574,6 +5489,16 @@
           "departureTime": "17:11:00"
         },
         {
+          "tripId": "1062M17151C8a",
+          "headsign": "",
+          "departureTime": "10:55:00"
+        },
+        {
+          "tripId": "1062M17161C8a",
+          "headsign": "",
+          "departureTime": "15:47:00"
+        },
+        {
           "tripId": "1061L75026C8a",
           "headsign": "",
           "departureTime": "18:13:00"
@@ -5587,6 +5512,56 @@
           "tripId": "1061L75030C8a",
           "headsign": "",
           "departureTime": "20:11:00"
+        },
+        {
+          "tripId": "1062M75026C8a",
+          "headsign": "",
+          "departureTime": "18:13:00"
+        },
+        {
+          "tripId": "1062M75028C8a",
+          "headsign": "",
+          "departureTime": "19:11:00"
+        },
+        {
+          "tripId": "1062M75030C8a",
+          "headsign": "",
+          "departureTime": "20:11:00"
+        },
+        {
+          "tripId": "1063X75026C8a",
+          "headsign": "",
+          "departureTime": "18:13:00"
+        },
+        {
+          "tripId": "1063X75028C8a",
+          "headsign": "",
+          "departureTime": "19:11:00"
+        },
+        {
+          "tripId": "1063X75030C8a",
+          "headsign": "",
+          "departureTime": "20:11:00"
+        },
+        {
+          "tripId": "1064J75026C8a",
+          "headsign": "",
+          "departureTime": "18:13:00"
+        },
+        {
+          "tripId": "1064J75028C8a",
+          "headsign": "",
+          "departureTime": "19:11:00"
+        },
+        {
+          "tripId": "1064J75030C8a",
+          "headsign": "",
+          "departureTime": "20:11:00"
+        },
+        {
+          "tripId": "1061L17113C8a",
+          "headsign": "",
+          "departureTime": "22:55:00"
         },
         {
           "tripId": "1061L75032C8a",
@@ -5604,89 +5579,14 @@
           "departureTime": "22:55:00"
         },
         {
-          "tripId": "1062M17151C8a",
+          "tripId": "1062M75032C8a",
           "headsign": "",
-          "departureTime": "10:55:00"
+          "departureTime": "21:11:00"
         },
         {
-          "tripId": "1062M17161C8a",
+          "tripId": "1062M75034C8a",
           "headsign": "",
-          "departureTime": "15:47:00"
-        },
-        {
-          "tripId": "1062M21002C8a",
-          "headsign": "",
-          "departureTime": "06:23:00"
-        },
-        {
-          "tripId": "1062M21004C8a",
-          "headsign": "",
-          "departureTime": "06:49:00"
-        },
-        {
-          "tripId": "1062M35004C8a",
-          "headsign": "",
-          "departureTime": "07:25:00"
-        },
-        {
-          "tripId": "1062M75000C8a",
-          "headsign": "",
-          "departureTime": "05:43:00"
-        },
-        {
-          "tripId": "1062M75006C8a",
-          "headsign": "",
-          "departureTime": "08:11:00"
-        },
-        {
-          "tripId": "1062M75008C8a",
-          "headsign": "",
-          "departureTime": "09:11:00"
-        },
-        {
-          "tripId": "1062M75010C8a",
-          "headsign": "",
-          "departureTime": "10:11:00"
-        },
-        {
-          "tripId": "1062M75012C8a",
-          "headsign": "",
-          "departureTime": "11:11:00"
-        },
-        {
-          "tripId": "1062M75014C8a",
-          "headsign": "",
-          "departureTime": "12:11:00"
-        },
-        {
-          "tripId": "1062M75016C8a",
-          "headsign": "",
-          "departureTime": "13:11:00"
-        },
-        {
-          "tripId": "1062M75018C8a",
-          "headsign": "",
-          "departureTime": "14:11:00"
-        },
-        {
-          "tripId": "1062M75020C8a",
-          "headsign": "",
-          "departureTime": "15:11:00"
-        },
-        {
-          "tripId": "1062M75022C8a",
-          "headsign": "",
-          "departureTime": "16:11:00"
-        },
-        {
-          "tripId": "1062M75024C8a",
-          "headsign": "",
-          "departureTime": "17:11:00"
-        },
-        {
-          "tripId": "1062M75026C8a",
-          "headsign": "",
-          "departureTime": "18:13:00"
+          "departureTime": "22:11:00"
         }
       ]
     },
@@ -5717,14 +5617,34 @@
           "departureTime": "06:00:00"
         },
         {
-          "tripId": "1061L36111C8a",
-          "headsign": "",
-          "departureTime": "08:44:00"
-        },
-        {
           "tripId": "1061L75001C8a",
           "headsign": "",
           "departureTime": "06:50:00"
+        },
+        {
+          "tripId": "1062M21001C8a",
+          "headsign": "",
+          "departureTime": "06:00:00"
+        },
+        {
+          "tripId": "1062M75001C8a",
+          "headsign": "",
+          "departureTime": "06:50:00"
+        },
+        {
+          "tripId": "1063X21001C8a",
+          "headsign": "",
+          "departureTime": "06:00:00"
+        },
+        {
+          "tripId": "1063X75001C8a",
+          "headsign": "",
+          "departureTime": "06:50:00"
+        },
+        {
+          "tripId": "1061L36111C8a",
+          "headsign": "",
+          "departureTime": "08:44:00"
         },
         {
           "tripId": "1061L75003C8a",
@@ -5733,6 +5653,51 @@
         },
         {
           "tripId": "1061L75005C8a",
+          "headsign": "",
+          "departureTime": "08:52:00"
+        },
+        {
+          "tripId": "1062M36111C8a",
+          "headsign": "",
+          "departureTime": "08:44:00"
+        },
+        {
+          "tripId": "1062M75003C8a",
+          "headsign": "",
+          "departureTime": "07:44:00"
+        },
+        {
+          "tripId": "1062M75005C8a",
+          "headsign": "",
+          "departureTime": "08:52:00"
+        },
+        {
+          "tripId": "1063X36111C8a",
+          "headsign": "",
+          "departureTime": "08:44:00"
+        },
+        {
+          "tripId": "1063X75003C8a",
+          "headsign": "",
+          "departureTime": "07:44:00"
+        },
+        {
+          "tripId": "1063X75005C8a",
+          "headsign": "",
+          "departureTime": "08:52:00"
+        },
+        {
+          "tripId": "1064J36111C8a",
+          "headsign": "",
+          "departureTime": "08:44:00"
+        },
+        {
+          "tripId": "1064J75003C8a",
+          "headsign": "",
+          "departureTime": "07:44:00"
+        },
+        {
+          "tripId": "1064J75005C8a",
           "headsign": "",
           "departureTime": "08:52:00"
         },
@@ -5777,6 +5742,26 @@
           "departureTime": "16:45:00"
         },
         {
+          "tripId": "1062M75007C8a",
+          "headsign": "",
+          "departureTime": "09:45:00"
+        },
+        {
+          "tripId": "1062M75009C8a",
+          "headsign": "",
+          "departureTime": "10:45:00"
+        },
+        {
+          "tripId": "1062M75011C8a",
+          "headsign": "",
+          "departureTime": "11:45:00"
+        },
+        {
+          "tripId": "1062M75013C8a",
+          "headsign": "",
+          "departureTime": "12:43:00"
+        },
+        {
           "tripId": "1061L75023C8a",
           "headsign": "",
           "departureTime": "17:39:00"
@@ -5788,6 +5773,51 @@
         },
         {
           "tripId": "1061L75027C8a",
+          "headsign": "",
+          "departureTime": "19:44:00"
+        },
+        {
+          "tripId": "1062M75023C8a",
+          "headsign": "",
+          "departureTime": "17:39:00"
+        },
+        {
+          "tripId": "1062M75025C8a",
+          "headsign": "",
+          "departureTime": "18:45:00"
+        },
+        {
+          "tripId": "1062M75027C8a",
+          "headsign": "",
+          "departureTime": "19:44:00"
+        },
+        {
+          "tripId": "1063X75023C8a",
+          "headsign": "",
+          "departureTime": "17:39:00"
+        },
+        {
+          "tripId": "1063X75025C8a",
+          "headsign": "",
+          "departureTime": "18:45:00"
+        },
+        {
+          "tripId": "1063X75027C8a",
+          "headsign": "",
+          "departureTime": "19:44:00"
+        },
+        {
+          "tripId": "1064J75023C8a",
+          "headsign": "",
+          "departureTime": "17:39:00"
+        },
+        {
+          "tripId": "1064J75025C8a",
+          "headsign": "",
+          "departureTime": "18:45:00"
+        },
+        {
+          "tripId": "1064J75027C8a",
           "headsign": "",
           "departureTime": "19:44:00"
         },
@@ -5812,86 +5842,6 @@
           "departureTime": "23:43:00"
         },
         {
-          "tripId": "1062M21001C8a",
-          "headsign": "",
-          "departureTime": "06:00:00"
-        },
-        {
-          "tripId": "1062M36111C8a",
-          "headsign": "",
-          "departureTime": "08:44:00"
-        },
-        {
-          "tripId": "1062M75001C8a",
-          "headsign": "",
-          "departureTime": "06:50:00"
-        },
-        {
-          "tripId": "1062M75003C8a",
-          "headsign": "",
-          "departureTime": "07:44:00"
-        },
-        {
-          "tripId": "1062M75005C8a",
-          "headsign": "",
-          "departureTime": "08:52:00"
-        },
-        {
-          "tripId": "1062M75007C8a",
-          "headsign": "",
-          "departureTime": "09:45:00"
-        },
-        {
-          "tripId": "1062M75009C8a",
-          "headsign": "",
-          "departureTime": "10:45:00"
-        },
-        {
-          "tripId": "1062M75011C8a",
-          "headsign": "",
-          "departureTime": "11:45:00"
-        },
-        {
-          "tripId": "1062M75013C8a",
-          "headsign": "",
-          "departureTime": "12:43:00"
-        },
-        {
-          "tripId": "1062M75015C8a",
-          "headsign": "",
-          "departureTime": "13:43:00"
-        },
-        {
-          "tripId": "1062M75017C8a",
-          "headsign": "",
-          "departureTime": "14:44:00"
-        },
-        {
-          "tripId": "1062M75019C8a",
-          "headsign": "",
-          "departureTime": "15:43:00"
-        },
-        {
-          "tripId": "1062M75021C8a",
-          "headsign": "",
-          "departureTime": "16:45:00"
-        },
-        {
-          "tripId": "1062M75023C8a",
-          "headsign": "",
-          "departureTime": "17:39:00"
-        },
-        {
-          "tripId": "1062M75025C8a",
-          "headsign": "",
-          "departureTime": "18:45:00"
-        },
-        {
-          "tripId": "1062M75027C8a",
-          "headsign": "",
-          "departureTime": "19:44:00"
-        },
-        {
           "tripId": "1062M75031C8a",
           "headsign": "",
           "departureTime": "20:39:00"
@@ -5900,16 +5850,6 @@
           "tripId": "1062M75033C8a",
           "headsign": "",
           "departureTime": "21:45:00"
-        },
-        {
-          "tripId": "1062M75035C8a",
-          "headsign": "",
-          "departureTime": "22:47:00"
-        },
-        {
-          "tripId": "1062M75037C8a",
-          "headsign": "",
-          "departureTime": "23:43:00"
         }
       ]
     },
@@ -5969,176 +5909,6 @@
           "tripId": "1063X76282C10",
           "headsign": "",
           "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1064J75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1064J76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1066S75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1067D75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1068L75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1068L76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1069M75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1069M76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1070X75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1071J75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1071J76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1072V75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1072V76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1073S75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1074D75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1075L75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1075L76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1076M75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1076M76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1077X75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1077X76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1078J75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1078J76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1079V75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1079V76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1080S75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1081D75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1082L75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1082L76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1083M75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1083M76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1084X75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
-        },
-        {
-          "tripId": "1084X76282C10",
-          "headsign": "",
-          "departureTime": "06:47:00"
-        },
-        {
-          "tripId": "1085J75301C10",
-          "headsign": "",
-          "departureTime": "06:28:00"
         }
       ]
     },
@@ -6184,6 +5954,46 @@
           "tripId": "1061L75311C10",
           "headsign": "",
           "departureTime": "09:14:00"
+        },
+        {
+          "tripId": "1061L76305C10",
+          "headsign": "",
+          "departureTime": "07:42:00"
+        },
+        {
+          "tripId": "1062M75303C10",
+          "headsign": "",
+          "departureTime": "07:14:00"
+        },
+        {
+          "tripId": "1062M75307C10",
+          "headsign": "",
+          "departureTime": "08:14:00"
+        },
+        {
+          "tripId": "1062M75309C10",
+          "headsign": "",
+          "departureTime": "08:44:00"
+        },
+        {
+          "tripId": "1062M75311C10",
+          "headsign": "",
+          "departureTime": "09:14:00"
+        },
+        {
+          "tripId": "1062M76305C10",
+          "headsign": "",
+          "departureTime": "07:42:00"
+        },
+        {
+          "tripId": "1063X75303C10",
+          "headsign": "",
+          "departureTime": "07:14:00"
+        },
+        {
+          "tripId": "1063X75307C10",
+          "headsign": "",
+          "departureTime": "08:14:00"
         },
         {
           "tripId": "1061L75313C10",
@@ -6246,26 +6056,6 @@
           "departureTime": "15:14:00"
         },
         {
-          "tripId": "1061L75337C10",
-          "headsign": "",
-          "departureTime": "15:44:00"
-        },
-        {
-          "tripId": "1061L75339C10",
-          "headsign": "",
-          "departureTime": "16:14:00"
-        },
-        {
-          "tripId": "1061L75341C10",
-          "headsign": "",
-          "departureTime": "16:44:00"
-        },
-        {
-          "tripId": "1061L75343C10",
-          "headsign": "",
-          "departureTime": "17:14:00"
-        },
-        {
           "tripId": "1061L75345C10",
           "headsign": "",
           "departureTime": "17:44:00"
@@ -6296,6 +6086,36 @@
           "departureTime": "20:14:00"
         },
         {
+          "tripId": "1062M75345C10",
+          "headsign": "",
+          "departureTime": "17:44:00"
+        },
+        {
+          "tripId": "1062M75347C10",
+          "headsign": "",
+          "departureTime": "18:14:00"
+        },
+        {
+          "tripId": "1062M75349C10",
+          "headsign": "",
+          "departureTime": "18:44:00"
+        },
+        {
+          "tripId": "1062M75351C10",
+          "headsign": "",
+          "departureTime": "19:15:00"
+        },
+        {
+          "tripId": "1062M75353C10",
+          "headsign": "",
+          "departureTime": "19:44:00"
+        },
+        {
+          "tripId": "1062M75355C10",
+          "headsign": "",
+          "departureTime": "20:14:00"
+        },
+        {
           "tripId": "1061L75357C10",
           "headsign": "",
           "departureTime": "20:44:00"
@@ -6321,49 +6141,9 @@
           "departureTime": "22:44:00"
         },
         {
-          "tripId": "1061L76305C10",
+          "tripId": "1062M75357C10",
           "headsign": "",
-          "departureTime": "07:42:00"
-        },
-        {
-          "tripId": "1062M75303C10",
-          "headsign": "",
-          "departureTime": "07:14:00"
-        },
-        {
-          "tripId": "1062M75307C10",
-          "headsign": "",
-          "departureTime": "08:14:00"
-        },
-        {
-          "tripId": "1062M75309C10",
-          "headsign": "",
-          "departureTime": "08:44:00"
-        },
-        {
-          "tripId": "1062M75311C10",
-          "headsign": "",
-          "departureTime": "09:14:00"
-        },
-        {
-          "tripId": "1062M75313C10",
-          "headsign": "",
-          "departureTime": "09:44:00"
-        },
-        {
-          "tripId": "1062M75315C10",
-          "headsign": "",
-          "departureTime": "10:14:00"
-        },
-        {
-          "tripId": "1062M75317C10",
-          "headsign": "",
-          "departureTime": "10:44:00"
-        },
-        {
-          "tripId": "1062M75319C10",
-          "headsign": "",
-          "departureTime": "11:15:00"
+          "departureTime": "20:44:00"
         }
       ]
     },
@@ -6391,17 +6171,32 @@
       ],
       "sampleDepartures": [
         {
-          "tripId": "1061L21322C10",
-          "headsign": "",
-          "departureTime": "10:47:00"
-        },
-        {
           "tripId": "1061L75302C10",
           "headsign": "",
           "departureTime": "06:18:00"
         },
         {
           "tripId": "1061L75304C10",
+          "headsign": "",
+          "departureTime": "06:48:00"
+        },
+        {
+          "tripId": "1062M75302C10",
+          "headsign": "",
+          "departureTime": "06:18:00"
+        },
+        {
+          "tripId": "1062M75304C10",
+          "headsign": "",
+          "departureTime": "06:48:00"
+        },
+        {
+          "tripId": "1063X75302C10",
+          "headsign": "",
+          "departureTime": "06:18:00"
+        },
+        {
+          "tripId": "1063X75304C10",
           "headsign": "",
           "departureTime": "06:48:00"
         },
@@ -6429,6 +6224,46 @@
           "tripId": "1061L75314C10",
           "headsign": "",
           "departureTime": "09:18:00"
+        },
+        {
+          "tripId": "1062M75306C10",
+          "headsign": "",
+          "departureTime": "07:18:00"
+        },
+        {
+          "tripId": "1062M75308C10",
+          "headsign": "",
+          "departureTime": "07:46:00"
+        },
+        {
+          "tripId": "1062M75310C10",
+          "headsign": "",
+          "departureTime": "08:15:00"
+        },
+        {
+          "tripId": "1062M75312C10",
+          "headsign": "",
+          "departureTime": "08:46:00"
+        },
+        {
+          "tripId": "1062M75314C10",
+          "headsign": "",
+          "departureTime": "09:18:00"
+        },
+        {
+          "tripId": "1063X75306C10",
+          "headsign": "",
+          "departureTime": "07:18:00"
+        },
+        {
+          "tripId": "1063X75308C10",
+          "headsign": "",
+          "departureTime": "07:46:00"
+        },
+        {
+          "tripId": "1061L21322C10",
+          "headsign": "",
+          "departureTime": "10:47:00"
         },
         {
           "tripId": "1061L75316C10",
@@ -6486,26 +6321,6 @@
           "departureTime": "15:16:00"
         },
         {
-          "tripId": "1061L75340C10",
-          "headsign": "",
-          "departureTime": "15:48:00"
-        },
-        {
-          "tripId": "1061L75342C10",
-          "headsign": "",
-          "departureTime": "16:19:00"
-        },
-        {
-          "tripId": "1061L75344C10",
-          "headsign": "",
-          "departureTime": "16:48:00"
-        },
-        {
-          "tripId": "1061L75346C10",
-          "headsign": "",
-          "departureTime": "17:18:00"
-        },
-        {
           "tripId": "1061L75348C10",
           "headsign": "",
           "departureTime": "17:46:00"
@@ -6536,6 +6351,36 @@
           "departureTime": "20:18:00"
         },
         {
+          "tripId": "1062M75348C10",
+          "headsign": "",
+          "departureTime": "17:46:00"
+        },
+        {
+          "tripId": "1062M75350C10",
+          "headsign": "",
+          "departureTime": "18:18:00"
+        },
+        {
+          "tripId": "1062M75352C10",
+          "headsign": "",
+          "departureTime": "18:47:00"
+        },
+        {
+          "tripId": "1062M75354C10",
+          "headsign": "",
+          "departureTime": "19:17:00"
+        },
+        {
+          "tripId": "1062M75356C10",
+          "headsign": "",
+          "departureTime": "19:47:00"
+        },
+        {
+          "tripId": "1062M75358C10",
+          "headsign": "",
+          "departureTime": "20:18:00"
+        },
+        {
           "tripId": "1061L75360C10",
           "headsign": "",
           "departureTime": "20:48:00"
@@ -6556,39 +6401,14 @@
           "departureTime": "22:15:00"
         },
         {
-          "tripId": "1062M21322C10",
+          "tripId": "1062M75360C10",
           "headsign": "",
-          "departureTime": "10:47:00"
+          "departureTime": "20:48:00"
         },
         {
-          "tripId": "1062M75302C10",
+          "tripId": "1062M75362C10",
           "headsign": "",
-          "departureTime": "06:18:00"
-        },
-        {
-          "tripId": "1062M75304C10",
-          "headsign": "",
-          "departureTime": "06:48:00"
-        },
-        {
-          "tripId": "1062M75306C10",
-          "headsign": "",
-          "departureTime": "07:18:00"
-        },
-        {
-          "tripId": "1062M75308C10",
-          "headsign": "",
-          "departureTime": "07:46:00"
-        },
-        {
-          "tripId": "1062M75310C10",
-          "headsign": "",
-          "departureTime": "08:15:00"
-        },
-        {
-          "tripId": "1062M75312C10",
-          "headsign": "",
-          "departureTime": "08:46:00"
+          "departureTime": "21:18:00"
         }
       ]
     },
@@ -6611,6 +6431,61 @@
           "departureTime": "07:06:00"
         },
         {
+          "tripId": "1062M17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1063X17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1064J17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1068L17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1069M17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1071J17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1072V17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1075L17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1076M17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1077X17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
+          "tripId": "1078J17100C8a",
+          "headsign": "",
+          "departureTime": "07:06:00"
+        },
+        {
           "tripId": "1061L17104C8a",
           "headsign": "",
           "departureTime": "15:36:00"
@@ -6619,11 +6494,6 @@
           "tripId": "1061L17152C8a",
           "headsign": "",
           "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1062M17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
         },
         {
           "tripId": "1062M17104C8a",
@@ -6636,11 +6506,6 @@
           "departureTime": "13:51:00"
         },
         {
-          "tripId": "1063X17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
-        },
-        {
           "tripId": "1063X17104C8a",
           "headsign": "",
           "departureTime": "15:36:00"
@@ -6649,11 +6514,6 @@
           "tripId": "1063X17152C8a",
           "headsign": "",
           "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1064J17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
         },
         {
           "tripId": "1064J17104C8a",
@@ -6684,126 +6544,6 @@
           "tripId": "1066S17154C8a",
           "headsign": "",
           "departureTime": "15:54:00"
-        },
-        {
-          "tripId": "1067D17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1067D17154C8a",
-          "headsign": "",
-          "departureTime": "15:54:00"
-        },
-        {
-          "tripId": "1068L17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
-        },
-        {
-          "tripId": "1068L17104C8a",
-          "headsign": "",
-          "departureTime": "15:36:00"
-        },
-        {
-          "tripId": "1068L17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1069M17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
-        },
-        {
-          "tripId": "1069M17104C8a",
-          "headsign": "",
-          "departureTime": "15:36:00"
-        },
-        {
-          "tripId": "1069M17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1070X17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1070X17154C8a",
-          "headsign": "",
-          "departureTime": "15:54:00"
-        },
-        {
-          "tripId": "1071J17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
-        },
-        {
-          "tripId": "1071J17104C8a",
-          "headsign": "",
-          "departureTime": "15:36:00"
-        },
-        {
-          "tripId": "1071J17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1072V17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
-        },
-        {
-          "tripId": "1072V17104C8a",
-          "headsign": "",
-          "departureTime": "15:36:00"
-        },
-        {
-          "tripId": "1072V17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1073S17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1073S17154C8a",
-          "headsign": "",
-          "departureTime": "15:54:00"
-        },
-        {
-          "tripId": "1074D17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1074D17154C8a",
-          "headsign": "",
-          "departureTime": "15:54:00"
-        },
-        {
-          "tripId": "1075L17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
-        },
-        {
-          "tripId": "1075L17104C8a",
-          "headsign": "",
-          "departureTime": "15:36:00"
-        },
-        {
-          "tripId": "1075L17152C8a",
-          "headsign": "",
-          "departureTime": "13:51:00"
-        },
-        {
-          "tripId": "1076M17100C8a",
-          "headsign": "",
-          "departureTime": "07:06:00"
         }
       ]
     },
@@ -6836,6 +6576,31 @@
           "departureTime": "06:14:00"
         },
         {
+          "tripId": "1062M20601C8b",
+          "headsign": "",
+          "departureTime": "06:14:00"
+        },
+        {
+          "tripId": "1063X20601C8b",
+          "headsign": "",
+          "departureTime": "06:14:00"
+        },
+        {
+          "tripId": "1064J20601C8b",
+          "headsign": "",
+          "departureTime": "06:14:00"
+        },
+        {
+          "tripId": "1068L20601C8b",
+          "headsign": "",
+          "departureTime": "06:14:00"
+        },
+        {
+          "tripId": "1069M20601C8b",
+          "headsign": "",
+          "departureTime": "06:14:00"
+        },
+        {
           "tripId": "1061L27603C8b",
           "headsign": "",
           "departureTime": "07:15:00"
@@ -6849,6 +6614,51 @@
           "tripId": "1061L27609C8b",
           "headsign": "",
           "departureTime": "09:13:00"
+        },
+        {
+          "tripId": "1061L35109C8b",
+          "headsign": "",
+          "departureTime": "08:25:00"
+        },
+        {
+          "tripId": "1062M27603C8b",
+          "headsign": "",
+          "departureTime": "07:15:00"
+        },
+        {
+          "tripId": "1062M27605C8b",
+          "headsign": "",
+          "departureTime": "08:13:00"
+        },
+        {
+          "tripId": "1062M27609C8b",
+          "headsign": "",
+          "departureTime": "09:13:00"
+        },
+        {
+          "tripId": "1062M35109C8b",
+          "headsign": "",
+          "departureTime": "08:25:00"
+        },
+        {
+          "tripId": "1063X27603C8b",
+          "headsign": "",
+          "departureTime": "07:15:00"
+        },
+        {
+          "tripId": "1063X27605C8b",
+          "headsign": "",
+          "departureTime": "08:13:00"
+        },
+        {
+          "tripId": "1063X27609C8b",
+          "headsign": "",
+          "departureTime": "09:13:00"
+        },
+        {
+          "tripId": "1063X35109C8b",
+          "headsign": "",
+          "departureTime": "08:25:00"
         },
         {
           "tripId": "1061L27611C8b",
@@ -6891,61 +6701,6 @@
           "departureTime": "17:15:00"
         },
         {
-          "tripId": "1061L27629C8b",
-          "headsign": "",
-          "departureTime": "18:15:00"
-        },
-        {
-          "tripId": "1061L27633C8b",
-          "headsign": "",
-          "departureTime": "19:14:00"
-        },
-        {
-          "tripId": "1061L27637C8b",
-          "headsign": "",
-          "departureTime": "20:14:00"
-        },
-        {
-          "tripId": "1061L27639C8b",
-          "headsign": "",
-          "departureTime": "21:15:00"
-        },
-        {
-          "tripId": "1061L27641C8b",
-          "headsign": "",
-          "departureTime": "22:13:00"
-        },
-        {
-          "tripId": "1061L27643C8b",
-          "headsign": "",
-          "departureTime": "23:17:00"
-        },
-        {
-          "tripId": "1061L35109C8b",
-          "headsign": "",
-          "departureTime": "08:25:00"
-        },
-        {
-          "tripId": "1062M20601C8b",
-          "headsign": "",
-          "departureTime": "06:14:00"
-        },
-        {
-          "tripId": "1062M27603C8b",
-          "headsign": "",
-          "departureTime": "07:15:00"
-        },
-        {
-          "tripId": "1062M27605C8b",
-          "headsign": "",
-          "departureTime": "08:13:00"
-        },
-        {
-          "tripId": "1062M27609C8b",
-          "headsign": "",
-          "departureTime": "09:13:00"
-        },
-        {
           "tripId": "1062M27611C8b",
           "headsign": "",
           "departureTime": "10:14:00"
@@ -6966,24 +6721,19 @@
           "departureTime": "13:15:00"
         },
         {
-          "tripId": "1062M27619C8b",
+          "tripId": "1061L27629C8b",
           "headsign": "",
-          "departureTime": "14:15:00"
+          "departureTime": "18:15:00"
         },
         {
-          "tripId": "1062M27623C8b",
+          "tripId": "1061L27633C8b",
           "headsign": "",
-          "departureTime": "15:14:00"
+          "departureTime": "19:14:00"
         },
         {
-          "tripId": "1062M27625C8b",
+          "tripId": "1061L27637C8b",
           "headsign": "",
-          "departureTime": "16:15:00"
-        },
-        {
-          "tripId": "1062M27627C8b",
-          "headsign": "",
-          "departureTime": "17:15:00"
+          "departureTime": "20:14:00"
         },
         {
           "tripId": "1062M27629C8b",
@@ -7001,6 +6751,51 @@
           "departureTime": "20:14:00"
         },
         {
+          "tripId": "1063X27629C8b",
+          "headsign": "",
+          "departureTime": "18:15:00"
+        },
+        {
+          "tripId": "1063X27633C8b",
+          "headsign": "",
+          "departureTime": "19:14:00"
+        },
+        {
+          "tripId": "1063X27637C8b",
+          "headsign": "",
+          "departureTime": "20:14:00"
+        },
+        {
+          "tripId": "1064J27629C8b",
+          "headsign": "",
+          "departureTime": "18:15:00"
+        },
+        {
+          "tripId": "1064J27633C8b",
+          "headsign": "",
+          "departureTime": "19:14:00"
+        },
+        {
+          "tripId": "1064J27637C8b",
+          "headsign": "",
+          "departureTime": "20:14:00"
+        },
+        {
+          "tripId": "1061L27639C8b",
+          "headsign": "",
+          "departureTime": "21:15:00"
+        },
+        {
+          "tripId": "1061L27641C8b",
+          "headsign": "",
+          "departureTime": "22:13:00"
+        },
+        {
+          "tripId": "1061L27643C8b",
+          "headsign": "",
+          "departureTime": "23:17:00"
+        },
+        {
           "tripId": "1062M27639C8b",
           "headsign": "",
           "departureTime": "21:15:00"
@@ -7014,21 +6809,6 @@
           "tripId": "1062M27643C8b",
           "headsign": "",
           "departureTime": "23:17:00"
-        },
-        {
-          "tripId": "1062M35109C8b",
-          "headsign": "",
-          "departureTime": "08:25:00"
-        },
-        {
-          "tripId": "1063X20601C8b",
-          "headsign": "",
-          "departureTime": "06:14:00"
-        },
-        {
-          "tripId": "1063X27603C8b",
-          "headsign": "",
-          "departureTime": "07:15:00"
         }
       ]
     },
@@ -7066,12 +6846,82 @@
           "departureTime": "06:31:00"
         },
         {
+          "tripId": "1061L35604C8b",
+          "headsign": "",
+          "departureTime": "06:59:00"
+        },
+        {
+          "tripId": "1062M20600C8b",
+          "headsign": "",
+          "departureTime": "06:00:00"
+        },
+        {
+          "tripId": "1062M27602C8b",
+          "headsign": "",
+          "departureTime": "06:31:00"
+        },
+        {
+          "tripId": "1062M35604C8b",
+          "headsign": "",
+          "departureTime": "06:59:00"
+        },
+        {
           "tripId": "1061L27606C8b",
           "headsign": "",
           "departureTime": "07:31:00"
         },
         {
           "tripId": "1061L27610C8b",
+          "headsign": "",
+          "departureTime": "08:29:00"
+        },
+        {
+          "tripId": "1062M27606C8b",
+          "headsign": "",
+          "departureTime": "07:31:00"
+        },
+        {
+          "tripId": "1062M27610C8b",
+          "headsign": "",
+          "departureTime": "08:29:00"
+        },
+        {
+          "tripId": "1063X27606C8b",
+          "headsign": "",
+          "departureTime": "07:31:00"
+        },
+        {
+          "tripId": "1063X27610C8b",
+          "headsign": "",
+          "departureTime": "08:29:00"
+        },
+        {
+          "tripId": "1064J27606C8b",
+          "headsign": "",
+          "departureTime": "07:31:00"
+        },
+        {
+          "tripId": "1064J27610C8b",
+          "headsign": "",
+          "departureTime": "08:29:00"
+        },
+        {
+          "tripId": "1065V27606C8b",
+          "headsign": "",
+          "departureTime": "07:31:00"
+        },
+        {
+          "tripId": "1065V27610C8b",
+          "headsign": "",
+          "departureTime": "08:29:00"
+        },
+        {
+          "tripId": "1066S27606C8b",
+          "headsign": "",
+          "departureTime": "07:31:00"
+        },
+        {
+          "tripId": "1066S27610C8b",
           "headsign": "",
           "departureTime": "08:29:00"
         },
@@ -7116,61 +6966,6 @@
           "departureTime": "16:31:00"
         },
         {
-          "tripId": "1061L27630C8b",
-          "headsign": "",
-          "departureTime": "17:32:00"
-        },
-        {
-          "tripId": "1061L27632C8b",
-          "headsign": "",
-          "departureTime": "18:32:00"
-        },
-        {
-          "tripId": "1061L27634C8b",
-          "headsign": "",
-          "departureTime": "19:31:00"
-        },
-        {
-          "tripId": "1061L27638C8b",
-          "headsign": "",
-          "departureTime": "20:31:00"
-        },
-        {
-          "tripId": "1061L27640C8b",
-          "headsign": "",
-          "departureTime": "21:31:00"
-        },
-        {
-          "tripId": "1061L27644C8b",
-          "headsign": "",
-          "departureTime": "22:31:00"
-        },
-        {
-          "tripId": "1061L35604C8b",
-          "headsign": "",
-          "departureTime": "06:59:00"
-        },
-        {
-          "tripId": "1062M20600C8b",
-          "headsign": "",
-          "departureTime": "06:00:00"
-        },
-        {
-          "tripId": "1062M27602C8b",
-          "headsign": "",
-          "departureTime": "06:31:00"
-        },
-        {
-          "tripId": "1062M27606C8b",
-          "headsign": "",
-          "departureTime": "07:31:00"
-        },
-        {
-          "tripId": "1062M27610C8b",
-          "headsign": "",
-          "departureTime": "08:29:00"
-        },
-        {
           "tripId": "1062M27612C8b",
           "headsign": "",
           "departureTime": "09:32:00"
@@ -7191,24 +6986,19 @@
           "departureTime": "12:32:00"
         },
         {
-          "tripId": "1062M27620C8b",
+          "tripId": "1061L27630C8b",
           "headsign": "",
-          "departureTime": "13:32:00"
+          "departureTime": "17:32:00"
         },
         {
-          "tripId": "1062M27622C8b",
+          "tripId": "1061L27632C8b",
           "headsign": "",
-          "departureTime": "14:31:00"
+          "departureTime": "18:32:00"
         },
         {
-          "tripId": "1062M27624C8b",
+          "tripId": "1061L27634C8b",
           "headsign": "",
-          "departureTime": "15:31:00"
-        },
-        {
-          "tripId": "1062M27628C8b",
-          "headsign": "",
-          "departureTime": "16:31:00"
+          "departureTime": "19:31:00"
         },
         {
           "tripId": "1062M27630C8b",
@@ -7226,6 +7016,51 @@
           "departureTime": "19:31:00"
         },
         {
+          "tripId": "1063X27630C8b",
+          "headsign": "",
+          "departureTime": "17:32:00"
+        },
+        {
+          "tripId": "1063X27632C8b",
+          "headsign": "",
+          "departureTime": "18:32:00"
+        },
+        {
+          "tripId": "1063X27634C8b",
+          "headsign": "",
+          "departureTime": "19:31:00"
+        },
+        {
+          "tripId": "1064J27630C8b",
+          "headsign": "",
+          "departureTime": "17:32:00"
+        },
+        {
+          "tripId": "1064J27632C8b",
+          "headsign": "",
+          "departureTime": "18:32:00"
+        },
+        {
+          "tripId": "1064J27634C8b",
+          "headsign": "",
+          "departureTime": "19:31:00"
+        },
+        {
+          "tripId": "1061L27638C8b",
+          "headsign": "",
+          "departureTime": "20:31:00"
+        },
+        {
+          "tripId": "1061L27640C8b",
+          "headsign": "",
+          "departureTime": "21:31:00"
+        },
+        {
+          "tripId": "1061L27644C8b",
+          "headsign": "",
+          "departureTime": "22:31:00"
+        },
+        {
           "tripId": "1062M27638C8b",
           "headsign": "",
           "departureTime": "20:31:00"
@@ -7239,21 +7074,6 @@
           "tripId": "1062M27644C8b",
           "headsign": "",
           "departureTime": "22:31:00"
-        },
-        {
-          "tripId": "1062M35604C8b",
-          "headsign": "",
-          "departureTime": "06:59:00"
-        },
-        {
-          "tripId": "1063X20600C8b",
-          "headsign": "",
-          "departureTime": "06:00:00"
-        },
-        {
-          "tripId": "1063X27602C8b",
-          "headsign": "",
-          "departureTime": "06:31:00"
         }
       ]
     },
@@ -7282,19 +7102,9 @@
           "departureTime": "12:32:00"
         },
         {
-          "tripId": "1061L17135C8b",
-          "headsign": "",
-          "departureTime": "19:32:00"
-        },
-        {
           "tripId": "1062M17127C8b",
           "headsign": "",
           "departureTime": "12:32:00"
-        },
-        {
-          "tripId": "1062M17135C8b",
-          "headsign": "",
-          "departureTime": "19:32:00"
         },
         {
           "tripId": "1063X17127C8b",
@@ -7302,19 +7112,9 @@
           "departureTime": "12:32:00"
         },
         {
-          "tripId": "1063X17135C8b",
-          "headsign": "",
-          "departureTime": "19:32:00"
-        },
-        {
           "tripId": "1064J17127C8b",
           "headsign": "",
           "departureTime": "12:32:00"
-        },
-        {
-          "tripId": "1064J17135C8b",
-          "headsign": "",
-          "departureTime": "19:32:00"
         },
         {
           "tripId": "1065V17123C8b",
@@ -7352,24 +7152,34 @@
           "departureTime": "12:32:00"
         },
         {
-          "tripId": "1069M17135C8b",
-          "headsign": "",
-          "departureTime": "19:32:00"
-        },
-        {
           "tripId": "1070X17123C8b",
           "headsign": "",
           "departureTime": "09:46:00"
         },
         {
-          "tripId": "1070X17125C8b",
+          "tripId": "1061L17135C8b",
           "headsign": "",
-          "departureTime": "11:31:00"
+          "departureTime": "19:32:00"
         },
         {
-          "tripId": "1071J17127C8b",
+          "tripId": "1062M17135C8b",
           "headsign": "",
-          "departureTime": "12:32:00"
+          "departureTime": "19:32:00"
+        },
+        {
+          "tripId": "1063X17135C8b",
+          "headsign": "",
+          "departureTime": "19:32:00"
+        },
+        {
+          "tripId": "1064J17135C8b",
+          "headsign": "",
+          "departureTime": "19:32:00"
+        },
+        {
+          "tripId": "1069M17135C8b",
+          "headsign": "",
+          "departureTime": "19:32:00"
         },
         {
           "tripId": "1071J17135C8b",
@@ -7377,44 +7187,9 @@
           "departureTime": "19:32:00"
         },
         {
-          "tripId": "1072V17127C8b",
-          "headsign": "",
-          "departureTime": "12:32:00"
-        },
-        {
-          "tripId": "1072V17131C8b",
-          "headsign": "",
-          "departureTime": "16:34:00"
-        },
-        {
           "tripId": "1072V17135C8b",
           "headsign": "",
           "departureTime": "19:32:00"
-        },
-        {
-          "tripId": "1073S17123C8b",
-          "headsign": "",
-          "departureTime": "09:46:00"
-        },
-        {
-          "tripId": "1073S17125C8b",
-          "headsign": "",
-          "departureTime": "11:31:00"
-        },
-        {
-          "tripId": "1074D17123C8b",
-          "headsign": "",
-          "departureTime": "09:46:00"
-        },
-        {
-          "tripId": "1074D17125C8b",
-          "headsign": "",
-          "departureTime": "11:31:00"
-        },
-        {
-          "tripId": "1075L17127C8b",
-          "headsign": "",
-          "departureTime": "12:32:00"
         },
         {
           "tripId": "1075L17135C8b",
@@ -7422,19 +7197,9 @@
           "departureTime": "19:32:00"
         },
         {
-          "tripId": "1076M17127C8b",
-          "headsign": "",
-          "departureTime": "12:32:00"
-        },
-        {
           "tripId": "1076M17135C8b",
           "headsign": "",
           "departureTime": "19:32:00"
-        },
-        {
-          "tripId": "1077X17127C8b",
-          "headsign": "",
-          "departureTime": "12:32:00"
         },
         {
           "tripId": "1077X17135C8b",
@@ -7442,39 +7207,14 @@
           "departureTime": "19:32:00"
         },
         {
-          "tripId": "1078J17127C8b",
-          "headsign": "",
-          "departureTime": "12:32:00"
-        },
-        {
           "tripId": "1078J17135C8b",
           "headsign": "",
           "departureTime": "19:32:00"
         },
         {
-          "tripId": "1079V17127C8b",
-          "headsign": "",
-          "departureTime": "12:32:00"
-        },
-        {
-          "tripId": "1079V17131C8b",
-          "headsign": "",
-          "departureTime": "16:34:00"
-        },
-        {
           "tripId": "1079V17135C8b",
           "headsign": "",
           "departureTime": "19:32:00"
-        },
-        {
-          "tripId": "1080S17123C8b",
-          "headsign": "",
-          "departureTime": "09:46:00"
-        },
-        {
-          "tripId": "1080S17125C8b",
-          "headsign": "",
-          "departureTime": "11:31:00"
         }
       ]
     },
@@ -7502,19 +7242,9 @@
           "departureTime": "06:33:00"
         },
         {
-          "tripId": "1075L35979C2c",
-          "headsign": "CIVIS",
-          "departureTime": "08:03:00"
-        },
-        {
           "tripId": "1076M20975C2c",
           "headsign": "CIVIS",
           "departureTime": "06:33:00"
-        },
-        {
-          "tripId": "1076M35979C2c",
-          "headsign": "CIVIS",
-          "departureTime": "08:03:00"
         },
         {
           "tripId": "1077X20975C2c",
@@ -7522,19 +7252,9 @@
           "departureTime": "06:33:00"
         },
         {
-          "tripId": "1077X35979C2c",
-          "headsign": "CIVIS",
-          "departureTime": "08:03:00"
-        },
-        {
           "tripId": "1078J20975C2c",
           "headsign": "CIVIS",
           "departureTime": "06:33:00"
-        },
-        {
-          "tripId": "1078J35979C2c",
-          "headsign": "CIVIS",
-          "departureTime": "08:03:00"
         },
         {
           "tripId": "1082L20975C2c",
@@ -7542,14 +7262,34 @@
           "departureTime": "06:33:00"
         },
         {
-          "tripId": "1082L35979C2c",
+          "tripId": "1083M20975C2c",
+          "headsign": "CIVIS",
+          "departureTime": "06:33:00"
+        },
+        {
+          "tripId": "1075L35979C2c",
           "headsign": "CIVIS",
           "departureTime": "08:03:00"
         },
         {
-          "tripId": "1083M20975C2c",
+          "tripId": "1076M35979C2c",
           "headsign": "CIVIS",
-          "departureTime": "06:33:00"
+          "departureTime": "08:03:00"
+        },
+        {
+          "tripId": "1077X35979C2c",
+          "headsign": "CIVIS",
+          "departureTime": "08:03:00"
+        },
+        {
+          "tripId": "1078J35979C2c",
+          "headsign": "CIVIS",
+          "departureTime": "08:03:00"
+        },
+        {
+          "tripId": "1082L35979C2c",
+          "headsign": "CIVIS",
+          "departureTime": "08:03:00"
         },
         {
           "tripId": "1083M35979C2c",
@@ -7557,19 +7297,9 @@
           "departureTime": "08:03:00"
         },
         {
-          "tripId": "1084X20975C2c",
-          "headsign": "CIVIS",
-          "departureTime": "06:33:00"
-        },
-        {
           "tripId": "1084X35979C2c",
           "headsign": "CIVIS",
           "departureTime": "08:03:00"
-        },
-        {
-          "tripId": "1085J20975C2c",
-          "headsign": "CIVIS",
-          "departureTime": "06:33:00"
         },
         {
           "tripId": "1085J35979C2c",
@@ -7577,29 +7307,14 @@
           "departureTime": "08:03:00"
         },
         {
-          "tripId": "1086V20975C2c",
-          "headsign": "CIVIS",
-          "departureTime": "06:33:00"
-        },
-        {
           "tripId": "1086V35979C2c",
           "headsign": "CIVIS",
           "departureTime": "08:03:00"
         },
         {
-          "tripId": "1089L20975C2c",
-          "headsign": "CIVIS",
-          "departureTime": "06:33:00"
-        },
-        {
           "tripId": "1089L35979C2c",
           "headsign": "CIVIS",
           "departureTime": "08:03:00"
-        },
-        {
-          "tripId": "1090M20975C2c",
-          "headsign": "CIVIS",
-          "departureTime": "06:33:00"
         },
         {
           "tripId": "1090M35979C2c",
@@ -7685,56 +7400,6 @@
           "tripId": "1083M35974C2c",
           "headsign": "CIVIS",
           "departureTime": "15:15:00"
-        },
-        {
-          "tripId": "1084X35972C2c",
-          "headsign": "CIVIS",
-          "departureTime": "14:15:00"
-        },
-        {
-          "tripId": "1084X35974C2c",
-          "headsign": "CIVIS",
-          "departureTime": "15:15:00"
-        },
-        {
-          "tripId": "1085J35972C2c",
-          "headsign": "CIVIS",
-          "departureTime": "14:15:00"
-        },
-        {
-          "tripId": "1085J35974C2c",
-          "headsign": "CIVIS",
-          "departureTime": "15:15:00"
-        },
-        {
-          "tripId": "1086V35972C2c",
-          "headsign": "CIVIS",
-          "departureTime": "14:15:00"
-        },
-        {
-          "tripId": "1086V35974C2c",
-          "headsign": "CIVIS",
-          "departureTime": "15:15:00"
-        },
-        {
-          "tripId": "1089L35972C2c",
-          "headsign": "CIVIS",
-          "departureTime": "14:15:00"
-        },
-        {
-          "tripId": "1089L35974C2c",
-          "headsign": "CIVIS",
-          "departureTime": "15:15:00"
-        },
-        {
-          "tripId": "1090M35972C2c",
-          "headsign": "CIVIS",
-          "departureTime": "14:15:00"
-        },
-        {
-          "tripId": "1090M35974C2c",
-          "headsign": "CIVIS",
-          "departureTime": "15:15:00"
         }
       ]
     },
@@ -7771,11 +7436,6 @@
           "departureTime": "15:35:00"
         },
         {
-          "tripId": "1061L80693C9",
-          "headsign": "",
-          "departureTime": "17:35:00"
-        },
-        {
           "tripId": "1062M80681C9",
           "headsign": "",
           "departureTime": "09:35:00"
@@ -7794,11 +7454,6 @@
           "tripId": "1062M80691C9",
           "headsign": "",
           "departureTime": "15:35:00"
-        },
-        {
-          "tripId": "1062M80693C9",
-          "headsign": "",
-          "departureTime": "17:35:00"
         },
         {
           "tripId": "1063X80681C9",
@@ -7821,29 +7476,19 @@
           "departureTime": "15:35:00"
         },
         {
-          "tripId": "1063X80693C9",
+          "tripId": "1061L80693C9",
           "headsign": "",
           "departureTime": "17:35:00"
         },
         {
-          "tripId": "1064J80681C9",
+          "tripId": "1062M80693C9",
           "headsign": "",
-          "departureTime": "09:35:00"
+          "departureTime": "17:35:00"
         },
         {
-          "tripId": "1064J80685C9",
+          "tripId": "1063X80693C9",
           "headsign": "",
-          "departureTime": "11:35:00"
-        },
-        {
-          "tripId": "1064J80689C9",
-          "headsign": "",
-          "departureTime": "13:35:00"
-        },
-        {
-          "tripId": "1064J80691C9",
-          "headsign": "",
-          "departureTime": "15:35:00"
+          "departureTime": "17:35:00"
         },
         {
           "tripId": "1064J80693C9",
@@ -7851,49 +7496,9 @@
           "departureTime": "17:35:00"
         },
         {
-          "tripId": "1065V80681C9",
-          "headsign": "",
-          "departureTime": "09:35:00"
-        },
-        {
-          "tripId": "1065V80685C9",
-          "headsign": "",
-          "departureTime": "11:35:00"
-        },
-        {
-          "tripId": "1065V80689C9",
-          "headsign": "",
-          "departureTime": "13:35:00"
-        },
-        {
-          "tripId": "1065V80691C9",
-          "headsign": "",
-          "departureTime": "15:35:00"
-        },
-        {
           "tripId": "1065V80693C9",
           "headsign": "",
           "departureTime": "17:35:00"
-        },
-        {
-          "tripId": "1066S80681C9",
-          "headsign": "",
-          "departureTime": "09:35:00"
-        },
-        {
-          "tripId": "1066S80685C9",
-          "headsign": "",
-          "departureTime": "11:35:00"
-        },
-        {
-          "tripId": "1066S80689C9",
-          "headsign": "",
-          "departureTime": "13:35:00"
-        },
-        {
-          "tripId": "1066S80691C9",
-          "headsign": "",
-          "departureTime": "15:35:00"
         },
         {
           "tripId": "1066S80693C9",
@@ -7901,52 +7506,32 @@
           "departureTime": "17:35:00"
         },
         {
-          "tripId": "1067D80681C9",
-          "headsign": "",
-          "departureTime": "09:35:00"
-        },
-        {
-          "tripId": "1067D80685C9",
-          "headsign": "",
-          "departureTime": "11:35:00"
-        },
-        {
-          "tripId": "1067D80689C9",
-          "headsign": "",
-          "departureTime": "13:35:00"
-        },
-        {
-          "tripId": "1067D80691C9",
-          "headsign": "",
-          "departureTime": "15:35:00"
-        },
-        {
           "tripId": "1067D80693C9",
           "headsign": "",
           "departureTime": "17:35:00"
         },
         {
-          "tripId": "1068L80681C9",
-          "headsign": "",
-          "departureTime": "09:35:00"
-        },
-        {
-          "tripId": "1068L80685C9",
-          "headsign": "",
-          "departureTime": "11:35:00"
-        },
-        {
-          "tripId": "1068L80689C9",
-          "headsign": "",
-          "departureTime": "13:35:00"
-        },
-        {
-          "tripId": "1068L80691C9",
-          "headsign": "",
-          "departureTime": "15:35:00"
-        },
-        {
           "tripId": "1068L80693C9",
+          "headsign": "",
+          "departureTime": "17:35:00"
+        },
+        {
+          "tripId": "1069M80693C9",
+          "headsign": "",
+          "departureTime": "17:35:00"
+        },
+        {
+          "tripId": "1070X80693C9",
+          "headsign": "",
+          "departureTime": "17:35:00"
+        },
+        {
+          "tripId": "1071J80693C9",
+          "headsign": "",
+          "departureTime": "17:35:00"
+        },
+        {
+          "tripId": "1072V80693C9",
           "headsign": "",
           "departureTime": "17:35:00"
         }
@@ -7985,11 +7570,6 @@
           "departureTime": "16:43:00"
         },
         {
-          "tripId": "1061L80692C9",
-          "headsign": "",
-          "departureTime": "18:43:00"
-        },
-        {
           "tripId": "1062M80680C9",
           "headsign": "",
           "departureTime": "10:43:00"
@@ -8008,11 +7588,6 @@
           "tripId": "1062M80690C9",
           "headsign": "",
           "departureTime": "16:43:00"
-        },
-        {
-          "tripId": "1062M80692C9",
-          "headsign": "",
-          "departureTime": "18:43:00"
         },
         {
           "tripId": "1063X80680C9",
@@ -8035,29 +7610,19 @@
           "departureTime": "16:43:00"
         },
         {
-          "tripId": "1063X80692C9",
+          "tripId": "1061L80692C9",
           "headsign": "",
           "departureTime": "18:43:00"
         },
         {
-          "tripId": "1064J80680C9",
+          "tripId": "1062M80692C9",
           "headsign": "",
-          "departureTime": "10:43:00"
+          "departureTime": "18:43:00"
         },
         {
-          "tripId": "1064J80684C9",
+          "tripId": "1063X80692C9",
           "headsign": "",
-          "departureTime": "12:43:00"
-        },
-        {
-          "tripId": "1064J80688C9",
-          "headsign": "",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1064J80690C9",
-          "headsign": "",
-          "departureTime": "16:43:00"
+          "departureTime": "18:43:00"
         },
         {
           "tripId": "1064J80692C9",
@@ -8065,49 +7630,9 @@
           "departureTime": "18:43:00"
         },
         {
-          "tripId": "1065V80680C9",
-          "headsign": "",
-          "departureTime": "10:43:00"
-        },
-        {
-          "tripId": "1065V80684C9",
-          "headsign": "",
-          "departureTime": "12:43:00"
-        },
-        {
-          "tripId": "1065V80688C9",
-          "headsign": "",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1065V80690C9",
-          "headsign": "",
-          "departureTime": "16:43:00"
-        },
-        {
           "tripId": "1065V80692C9",
           "headsign": "",
           "departureTime": "18:43:00"
-        },
-        {
-          "tripId": "1066S80680C9",
-          "headsign": "",
-          "departureTime": "10:43:00"
-        },
-        {
-          "tripId": "1066S80684C9",
-          "headsign": "",
-          "departureTime": "12:43:00"
-        },
-        {
-          "tripId": "1066S80688C9",
-          "headsign": "",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1066S80690C9",
-          "headsign": "",
-          "departureTime": "16:43:00"
         },
         {
           "tripId": "1066S80692C9",
@@ -8115,52 +7640,32 @@
           "departureTime": "18:43:00"
         },
         {
-          "tripId": "1067D80680C9",
-          "headsign": "",
-          "departureTime": "10:43:00"
-        },
-        {
-          "tripId": "1067D80684C9",
-          "headsign": "",
-          "departureTime": "12:43:00"
-        },
-        {
-          "tripId": "1067D80688C9",
-          "headsign": "",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1067D80690C9",
-          "headsign": "",
-          "departureTime": "16:43:00"
-        },
-        {
           "tripId": "1067D80692C9",
           "headsign": "",
           "departureTime": "18:43:00"
         },
         {
-          "tripId": "1068L80680C9",
-          "headsign": "",
-          "departureTime": "10:43:00"
-        },
-        {
-          "tripId": "1068L80684C9",
-          "headsign": "",
-          "departureTime": "12:43:00"
-        },
-        {
-          "tripId": "1068L80688C9",
-          "headsign": "",
-          "departureTime": "14:43:00"
-        },
-        {
-          "tripId": "1068L80690C9",
-          "headsign": "",
-          "departureTime": "16:43:00"
-        },
-        {
           "tripId": "1068L80692C9",
+          "headsign": "",
+          "departureTime": "18:43:00"
+        },
+        {
+          "tripId": "1069M80692C9",
+          "headsign": "",
+          "departureTime": "18:43:00"
+        },
+        {
+          "tripId": "1070X80692C9",
+          "headsign": "",
+          "departureTime": "18:43:00"
+        },
+        {
+          "tripId": "1071J80692C9",
+          "headsign": "",
+          "departureTime": "18:43:00"
+        },
+        {
+          "tripId": "1072V80692C9",
           "headsign": "",
           "departureTime": "18:43:00"
         }

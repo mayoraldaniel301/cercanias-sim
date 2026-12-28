@@ -28,7 +28,9 @@
           <button type="button" class="btn-ctrl" data-speed="2">2x</button>
           <button type="button" class="btn-ctrl" data-speed="4">4x</button>
           <button type="button" class="btn-ctrl" data-speed="8">8x</button>
+          <button type="button" id="lang-toggle" class="btn-ctrl" title="Cambiar idioma">ES/EN</button>
           <button type="button" id="theme-toggle" class="btn-ctrl" aria-label="Cambiar tema claro u oscuro">Tema</button>
+          <button type="button" id="finish-day-btn" class="btn-ctrl">Fin jornada</button>
         </div>
       </header>
 
@@ -44,11 +46,30 @@
         </section>
 
         <aside id="inspector-panel" class="inspector" aria-label="Panel de inspección">
+          <section id="kpi-bar" class="kpi-bar" aria-label="Indicadores de jornada">
+            <div><span class="muted">Puntualidad</span><strong id="kpi-punctuality">98%</strong></div>
+            <div><span class="muted">Satisfacción</span><strong id="kpi-satisfaction">90%</strong></div>
+            <div><span class="muted">Coste</span><strong id="kpi-cost">0 €</strong></div>
+          </section>
+          <section id="incidents-panel" aria-label="Incidencias activas">
+            <h2>Incidencias</h2>
+            <div id="incidents-list" class="muted">Sin incidencias activas.</div>
+          </section>
+          <hr class="sep" />
           <h2>Inspector</h2>
           <p class="muted">Haz clic o toca una estación o un tren en el mapa para ver sus datos en directo.</p>
           <div id="inspector-content"></div>
         </aside>
       </main>
+
+      <dialog id="summary-modal" class="summary-modal" aria-labelledby="summary-title">
+        <h2 id="summary-title">Resumen de jornada</h2>
+        <div id="summary-body"></div>
+        <div class="summary-actions">
+          <button type="button" id="download-png-btn" class="btn-ctrl active">Descargar tarjeta PNG</button>
+          <button type="button" id="close-summary-btn" class="btn-ctrl">Cerrar</button>
+        </div>
+      </dialog>
 
       <footer class="footer">
         <p>

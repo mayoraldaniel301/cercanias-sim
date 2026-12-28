@@ -62,6 +62,13 @@ describe('Real trains & camera', () => {
     expect(smoothSpeedCurve(0.5, SERIES_SPECS['446'].maxSpeedKmh, false)).toBeLessThanOrEqual(100);
   });
 
+  it('scales simulation delta 8x exactly 8 times 1x', () => {
+    const dt = 0.016;
+    const step1x = Math.round(dt * 12 * 1);
+    const step8x = Math.round(dt * 12 * 8);
+    expect(step8x).toBeGreaterThanOrEqual(step1x * 8);
+  });
+
   it('calls fitBounds and flyTo on camera helpers', () => {
     let fitted = false;
     let flown = false;

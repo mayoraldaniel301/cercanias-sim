@@ -1,0 +1,108 @@
+{
+  "measuredAt": "2026-12-28T16:46:51.475Z",
+  "targetUrl": "https://mayoraldaniel301.github.io/cercanias-sim/?nocache=5",
+  "loads": [
+    {
+      "viewport": {
+        "width": 1910,
+        "height": 901
+      },
+      "throttle4G": false,
+      "firstPaintMs": 1400,
+      "firstContentfulPaintMs": 1400,
+      "interactiveMs": 1715,
+      "realMapFullMs": 12493,
+      "requests": 21,
+      "totalBytes": 1032896,
+      "totalMB": 0.99,
+      "assetSizes": {
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/index-DfquO-0D.js": 18144,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/sim_core_bg-CI9aTtsz.wasm": 88562,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/esquema.json": 3238,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/incidencias.json": 2830,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/red-madrid.json": 13995,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/vias-madrid-low.geojson": 6927,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/real-map-DFfMFJm3.js": 10026,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/maplibre-gl-DAowx4NT.js": 277724,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/madrid.pmtiles": 16384,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/madrid-regional.pmtiles": 433978
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "throttle4G": false,
+      "firstPaintMs": 656,
+      "firstContentfulPaintMs": 656,
+      "interactiveMs": 1536,
+      "realMapFullMs": 3409,
+      "requests": 17,
+      "totalBytes": 786247,
+      "totalMB": 0.75,
+      "assetSizes": {
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/index-DfquO-0D.js": 18144,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/sim_core_bg-CI9aTtsz.wasm": 88562,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/esquema.json": 3238,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/incidencias.json": 2830,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/real-map-DFfMFJm3.js": 10026,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/red-madrid.json": 13995,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/vias-madrid-low.geojson": 6927,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/maplibre-gl-DAowx4NT.js": 277724,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/madrid.pmtiles": 16384,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/madrid-regional.pmtiles": 187329
+      }
+    },
+    {
+      "viewport": {
+        "width": 1910,
+        "height": 901
+      },
+      "throttle4G": true,
+      "firstPaintMs": 528,
+      "firstContentfulPaintMs": 528,
+      "interactiveMs": 1458,
+      "realMapFullMs": 12436,
+      "requests": 22,
+      "totalBytes": 1165259,
+      "totalMB": 1.11,
+      "assetSizes": {
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/index-DfquO-0D.js": 18144,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/sim_core_bg-CI9aTtsz.wasm": 88562,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/incidencias.json": 2830,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/esquema.json": 3238,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/vias-madrid-low.geojson": 6927,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/red-madrid.json": 13995,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/real-map-DFfMFJm3.js": 10026,
+        "https://mayoraldaniel301.github.io/cercanias-sim/assets/maplibre-gl-DAowx4NT.js": 277724,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/madrid-regional.pmtiles": 433978,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/madrid.pmtiles": 16384,
+        "https://mayoraldaniel301.github.io/cercanias-sim/data/vias-madrid.geojson": 132363
+      }
+    }
+  ],
+  "fpsScenarios": [
+    {
+      "scenario": "real-network-8x",
+      "frames": 68,
+      "avgFps": 16.6,
+      "p5Fps": 8.6,
+      "avgMs": 60.29
+    },
+    {
+      "scenario": "real-midzoom-sol-atocha",
+      "frames": 84,
+      "avgFps": 20.9,
+      "p5Fps": 8.6,
+      "avgMs": 47.82
+    },
+    {
+      "scenario": "real-highzoom-convoy",
+      "frames": 94,
+      "avgFps": 23.4,
+      "p5Fps": 10,
+      "avgMs": 42.73
+    }
+  ]
+}

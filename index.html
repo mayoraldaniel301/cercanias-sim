@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cercanías Sim — Madrid</title>
+  </head>
+  <body>
+    <main id="app" class="container">
+      <header class="header">
+        <img
+          src="./img/renfe/cercanias-logo.svg"
+          alt="Logotipo de Cercanías"
+          width="56"
+          height="56"
+          loading="lazy"
+        />
+        <div>
+          <h1>Cercanías Sim — Madrid</h1>
+          <p class="subtitle">Simulador de gestión de la red (Fase 0: Motor WASM + Datos GTFS)</p>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="stats-title">
+        <h2 id="stats-title">Estado de la red cargada</h2>
+        <p id="status">Cargando motor WASM y datos reales de GTFS...</p>
+        <button id="step-btn" type="button" class="btn" disabled>Avanzar 1 minuto (WASM)</button>
+      </section>
+
+      <footer class="footer">
+        <p>
+          Proyecto personal y no oficial, sin vinculación con Renfe, Adif ni Metro de Madrid.
+          Las marcas pertenecen a sus propietarios.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

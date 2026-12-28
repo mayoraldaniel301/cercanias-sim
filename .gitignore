@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+src/wasm/
+.tmp-gtfs/
+playwright-report/
+test-results/
+*.log

@@ -1,0 +1,22 @@
+{
+  "name": "cercanias-sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "build:wasm": "wasm-pack build crates/sim-core --target web --out-dir ../../src/wasm",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "import:gtfs": "node scripts/importar-gtfs.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.51.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2",
+    "vitest": "^3.0.9"
+  }
+}

@@ -84,6 +84,20 @@ describe('Real trains & camera', () => {
 });
 
 import { dailySeedFromDate, generate50Achievements } from './game/achievements';
+import { UI_STRINGS } from './i18n/strings';
+import { createTrainCustomLayer } from './render/trainLayer';
+
+describe('i18n & WebGL trainLayer', () => {
+  it('has matching keys in ES and EN', () => {
+    expect(Object.keys(UI_STRINGS.es)).toEqual(Object.keys(UI_STRINGS.en));
+  });
+
+  it('creates a MapLibre custom WebGL layer reading from Float32Array', () => {
+    const layer = createTrainCustomLayer({ getTrainsBuffer: () => new Float32Array(8) });
+    expect(layer.id).toBe('cercanias-trains-webgl');
+    expect(layer.type).toBe('custom');
+  });
+});
 
 describe('Fase 6 Achievements & Daily Challenge', () => {
   it('generates 50 achievements and deterministic daily seed', () => {

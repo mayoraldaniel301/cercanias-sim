@@ -63,6 +63,15 @@ export function formatMinutes(totalMinutes: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
+function badgeTextColor(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#ffffff';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 130 ? '#0f172a' : '#ffffff';
+}
+
 export function getTimeBandLabel(minutes: number): string {
   if (minutes < 420) return 'Madrugada';
   if (minutes < 570) return 'Punta mañana';
@@ -171,6 +180,7 @@ async function bootstrap() {
   const realTrainsBuf = new Float32Array(trainMeta.length * REAL_TRAIN_STRIDE);
   const realTrainLonLat = new Float32Array(trainMeta.length * 2);
   let selectedRealTrainIdx = -1;
+  let followTrainIdx = -1;
   const lineOffsets = schema.lines.map((l) => lineCorridorOffset(l.id));
   const interpScratch = { lon: 0, lat: 0, heading: 0 };
   const preallocatedTrains: SchematicTrain[] = trainMeta.map((m) => ({
@@ -204,27 +214,104 @@ async function bootstrap() {
 
   const renderStationPanel = (s: SchematicStation) => {
     switchTab('inspector');
+    let details: {
+      id: string;
+      name: string;
+      is_hub: boolean;
+      waiting_passengers: number;
+      lines: Array<{ id: string; color: string }>;
+      next_trains: Array<{ train_id: string; line_short: string; destination: string; eta_min: number; dwelling: boolean }>;
+    } = {
+      id: s.id,
+      name: s.name,
+      is_hub: s.hub,
+      waiting_passengers: s.waiting ?? 0,
+      lines: [],
+      next_trains: [],
+    };
+    try {
+      details = JSON.parse(sim.station_details_json(s.id || s.name));
+    } catch {}
+
+    const badgesHtml = details.lines.length
+      ? `<div class="line-badges-row">${details.lines
+          .map((l) => `<span class="line-badge-pill" style="background:${l.color};color:${badgeTextColor(l.color)}">${l.id}</span>`)
+          .join('')}</div>`
+      : '';
+
+    const nextHtml = details.next_trains.length
+      ? `<div class="next-trains-list">${details.next_trains
+          .map((tr) => {
+            const etaTxt = tr.dwelling || tr.eta_min === 0 ? 'En andén' : `${tr.eta_min} min`;
+            const col = schema.lines.find((l) => l.id === tr.line_short)?.color || '#e30613';
+            return `<div class="next-train-item"><span class="line-badge-pill" style="background:${col};color:${badgeTextColor(col)}">${tr.line_short}</span><span>→ ${tr.destination}</span><strong>${etaTxt}</strong></div>`;
+          })
+          .join('')}</div>`
+      : '<p class="muted">Sin circulaciones próximas inmediatas.</p>';
+
     inspectorEl.innerHTML = `
-      <h2>Estación: ${s.name}</h2>
+      <h2>Estación: ${details.name}</h2>
+      ${badgesHtml}
       <div class="kv-list">
-        <div class="kv-row"><span>Pasajeros en andén</span><strong>${s.waiting ?? 0}</strong></div>
-        <div class="kv-row"><span>Intercambiador</span><strong>${s.hub ? 'Sí' : 'No'}</strong></div>
+        <div class="kv-row"><span>Pasajeros en andén (est.)</span><strong>${details.waiting_passengers}</strong></div>
+        <div class="kv-row"><span>Intercambiador</span><strong>${details.is_hub || s.hub ? 'Sí' : 'No'}</strong></div>
       </div>
+      <h3>Próximos 3 trenes</h3>
+      ${nextHtml}
     `;
   };
 
-  const renderTrainPanel = (t: SchematicTrain) => {
+  const renderTrainPanel = (t: SchematicTrain, idx = -1) => {
     switchTab('inspector');
+    const resolvedIdx = idx >= 0 ? idx : preallocatedTrains.findIndex((x) => x.id === t.id);
+    if (resolvedIdx >= 0) selectedRealTrainIdx = resolvedIdx;
     const imgSrc = SERIES_IMAGE[t.series] || './img/renfe/serie-446.jpg';
+    let td: {
+      speed_kmh?: number;
+      dwell_remaining_sec?: number;
+      passengers?: number;
+      capacity?: number;
+      delay_sec?: number;
+      next_station?: string;
+      destination?: string;
+    } = {};
+    try {
+      td = JSON.parse(sim.train_details_json(t.id));
+    } catch {}
+    const speedTxt =
+      (td.dwell_remaining_sec ?? 0) > 0
+        ? `0 km/h (en andén, ${td.dwell_remaining_sec} s)`
+        : `${td.speed_kmh ?? 0} km/h`;
+    const isFollowing = followTrainIdx >= 0 && followTrainIdx === resolvedIdx;
+
     inspectorEl.innerHTML = `
       <h2>Tren ${t.id} (${t.lineShort})</h2>
       <img class="train-photo" src="${imgSrc}" alt="Tren serie ${t.series}" width="320" height="180" loading="lazy" />
       <div class="kv-list">
         <div class="kv-row"><span>Serie</span><strong>${t.series}</strong></div>
-        <div class="kv-row"><span>Ocupación</span><strong>${t.passengers} / ${t.capacity}</strong></div>
-        <div class="kv-row"><span>Retraso</span><strong>${t.delaySec} s</strong></div>
+        <div class="kv-row"><span>Velocidad</span><strong>${speedTxt}</strong></div>
+        <div class="kv-row"><span>Destino</span><strong>${td.destination || '-'}</strong></div>
+        <div class="kv-row"><span>Próxima parada</span><strong>${td.next_station || '-'}</strong></div>
+        <div class="kv-row"><span>Ocupación</span><strong>${td.passengers ?? t.passengers} / ${td.capacity ?? t.capacity}</strong></div>
+        <div class="kv-row"><span>Retraso</span><strong>${td.delay_sec ?? t.delaySec} s</strong></div>
       </div>
+      <button type="button" id="follow-train-btn" class="btn-ctrl follow-btn ${isFollowing ? 'active' : ''}">
+        ${isFollowing ? 'Dejar de seguir' : 'Seguir tren'}
+      </button>
     `;
+
+    document.getElementById('follow-train-btn')?.addEventListener('click', () => {
+      if (resolvedIdx < 0) return;
+      followTrainIdx = followTrainIdx === resolvedIdx ? -1 : resolvedIdx;
+      renderTrainPanel(t, resolvedIdx);
+      if (followTrainIdx >= 0 && realMapHandle && realTrainsBuf[resolvedIdx * REAL_TRAIN_STRIDE + 5] > 0) {
+        realMapHandle.map.flyTo({
+          center: [realTrainLonLat[resolvedIdx * 2], realTrainLonLat[resolvedIdx * 2 + 1]],
+          zoom: Math.max(realMapHandle.map.getZoom(), 14),
+          duration: 500,
+        });
+      }
+    });
   };
 
   const map = new NetworkMap(canvas, renderStationPanel, renderTrainPanel);
@@ -368,8 +455,11 @@ async function bootstrap() {
       const poly = realPolylinesByLine[lIdx];
       interpolateBinaryWithHeading(poly, (routePhase + i * 0.13) % 1, interpScratch);
       const off = lineOffsets[lIdx] || 0;
-      const lon = interpScratch.lon + off;
-      const lat = interpScratch.lat + off * 0.5;
+      // Desplazamiento lateral perpendicular al rumbo de la vía
+      const nx = Math.sin(interpScratch.heading);
+      const ny = Math.cos(interpScratch.heading);
+      const lon = interpScratch.lon + nx * off;
+      const lat = interpScratch.lat + ny * off * 0.76;
       realTrainLonLat[i * 2] = lon;
       realTrainLonLat[i * 2 + 1] = lat;
 
@@ -486,16 +576,22 @@ async function bootstrap() {
             getSelectedTrainIdx: () => selectedRealTrainIdx,
           },
           hitTestTrain: hitTestRealTrain,
-          onSelectStation: (name) => {
+          onSelectStation: (stationIdOrName) => {
             selectedRealTrainIdx = -1;
-            renderStationPanel({ id: name, name, x: 0, y: 0, hub: true, waiting: 0 });
+            followTrainIdx = -1;
+            renderStationPanel({ id: stationIdOrName, name: stationIdOrName, x: 0, y: 0, hub: true, waiting: 0 });
             realMapHandle?.map.triggerRepaint();
           },
           onSelectTrain: (idx) => {
             selectedRealTrainIdx = idx;
             if (idx >= 0 && idx < preallocatedTrains.length) {
-              renderTrainPanel(preallocatedTrains[idx]);
+              renderTrainPanel(preallocatedTrains[idx], idx);
               realMapHandle?.map.triggerRepaint();
+            }
+          },
+          onUserPan: () => {
+            if (followTrainIdx >= 0) {
+              followTrainIdx = -1;
             }
           },
         });
@@ -836,6 +932,11 @@ async function bootstrap() {
         if (activeCount > 0 && now - lastRealRepaint >= 32) {
           lastRealRepaint = now;
           syncRealTrainsBuffer(mins, sharedTrains, count);
+          if (followTrainIdx >= 0 && realTrainsBuf[followTrainIdx * REAL_TRAIN_STRIDE + 5] > 0) {
+            realMapHandle.map.jumpTo({
+              center: [realTrainLonLat[followTrainIdx * 2], realTrainLonLat[followTrainIdx * 2 + 1]],
+            });
+          }
           realMapHandle.map.triggerRepaint();
         }
       }

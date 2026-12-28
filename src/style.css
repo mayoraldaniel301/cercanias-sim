@@ -387,6 +387,72 @@ body {
   transform: scaleX(0);
 }
 
+.real-hub-label {
+  pointer-events: none;
+  font: 700 12px/1.2 system-ui, -apple-system, Segoe UI, sans-serif;
+  color: #f8fafc;
+  text-shadow:
+    -1.5px -1.5px 0 #020617,
+     1.5px -1.5px 0 #020617,
+    -1.5px  1.5px 0 #020617,
+     1.5px  1.5px 0 #020617,
+     0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+[data-theme='light'] .real-hub-label {
+  color: #0f172a;
+  text-shadow:
+    -1.5px -1.5px 0 #ffffff,
+     1.5px -1.5px 0 #ffffff,
+    -1.5px  1.5px 0 #ffffff,
+     1.5px  1.5px 0 #ffffff,
+     0 1px 3px rgba(255, 255, 255, 0.95);
+}
+
+.line-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+.line-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+}
+
+.next-trains-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.next-train-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.12);
+  font-size: 12px;
+}
+
+.follow-btn {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 44px;
+}
+
 .legal-note {
   margin: 0;
   font-size: 0.75rem;

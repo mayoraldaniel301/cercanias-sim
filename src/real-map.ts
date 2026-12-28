@@ -124,9 +124,27 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
 }
 
 export function toggleRealLayer(map: unknown, layerId: string, visible: boolean) {
-  const m = map as { setLayoutProperty?: (id: string, prop: string, val: string) => void };
+  const m = map as {
+    setLayoutProperty?: (id: string, prop: string, val: string) => void;
+    setLayerZoomRange?: (id: string, minzoom: number, maxzoom: number) => void;
+    setPaintProperty?: (id: string, prop: string, val: unknown) => void;
+  };
   try {
     m.setLayoutProperty?.(layerId, 'visibility', visible ? 'visible' : 'none');
+    if (layerId === 'ign-pnoa-layer') {
+      // En modo Satélite, el halo oscuro en las vías es permanente en todos los zooms
+      m.setLayerZoomRange?.('cercanias-lines-casing', visible ? 0 : 11.5, 24);
+      if (visible) {
+        m.setPaintProperty?.('cercanias-lines-casing', 'line-color', '#020617');
+        m.setPaintProperty?.('cercanias-lines-casing', 'line-width', 7);
+        m.setPaintProperty?.('cercanias-lines-casing', 'line-opacity', 0.95);
+      } else {
+        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+        m.setPaintProperty?.('cercanias-lines-casing', 'line-color', isDark ? '#020617' : '#ffffff');
+        m.setPaintProperty?.('cercanias-lines-casing', 'line-width', 6);
+        m.setPaintProperty?.('cercanias-lines-casing', 'line-opacity', 0.85);
+      }
+    }
   } catch {
     // ignore if layer not yet loaded
   }
@@ -140,8 +158,9 @@ export interface RealMapMountOptions {
   lineAtlas: LineAtlasSpec[];
   trainProvider: SharedTrainLayerProvider;
   hitTestTrain: (px: number, py: number, map: MapLibreMap) => { idx: number; lon: number; lat: number } | null;
-  onSelectStation: (name: string) => void;
+  onSelectStation: (stationIdOrName: string) => void;
   onSelectTrain?: (idx: number) => void;
+  onUserPan?: () => void;
 }
 
 export interface RealMapHandle {
@@ -167,11 +186,11 @@ function addNetworkAndTrainLayers(
       id: 'cercanias-lines-casing',
       type: 'line',
       source: 'cercanias-lines',
-      minzoom: 11.5,
+      minzoom: satOn ? 0 : 11.5,
       paint: {
-        'line-color': theme === 'dark' ? '#020617' : '#ffffff',
-        'line-width': 6,
-        'line-opacity': 0.85,
+        'line-color': satOn || theme === 'dark' ? '#020617' : '#ffffff',
+        'line-width': satOn ? 7 : 6,
+        'line-opacity': satOn ? 0.95 : 0.85,
       },
     });
   }
@@ -191,7 +210,7 @@ function addNetworkAndTrainLayers(
   if (!map.getSource('cercanias-stations')) {
     const stationFeatures: GeoJSON.Feature[] = data.stations.map((s) => ({
       type: 'Feature',
-      properties: { name: s.name, isHub: s.isHub },
+      properties: { id: s.id, name: s.name, isHub: s.isHub },
       geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
     }));
     map.addSource('cercanias-stations', {
@@ -292,6 +311,29 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   (window as unknown as { __map?: unknown; __trainLayer?: unknown }).__map = map;
   (window as unknown as { __map?: unknown; __trainLayer?: unknown }).__trainLayer = trainLayer;
 
+  // Etiquetas permanentes con halo para las 5 estaciones principales
+  const MAIN_HUBS: Array<{ id: string; label: string }> = [
+    { id: '18000', label: 'Atocha' },
+    { id: '17000', label: 'Chamartín' },
+    { id: '18101', label: 'Sol' },
+    { id: '18002', label: 'Nuevos Ministerios' },
+    { id: '18003', label: 'Méndez Álvaro' },
+  ];
+  for (const hub of MAIN_HUBS) {
+    const st = opts.data.stations.find((s) => s.id === hub.id);
+    if (!st) continue;
+    const el = document.createElement('div');
+    el.className = 'real-hub-label';
+    el.textContent = hub.label;
+    new maplibregl.Marker({ element: el, anchor: 'left', offset: [9, 0] })
+      .setLngLat([st.lon, st.lat])
+      .addTo(map);
+  }
+
+  map.on('dragstart', () => {
+    opts.onUserPan?.();
+  });
+
   map.on('load', () => {
     addNetworkAndTrainLayers(map, opts.data, opts.viasGeoJson, opts.theme, trainLayer, false, false);
     map.triggerRepaint();
@@ -300,15 +342,15 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   map.on('click', (e) => {
     const hit = opts.hitTestTrain(e.point.x, e.point.y, map);
     if (hit) {
-      map.flyTo({ center: [hit.lon, hit.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
+      map.flyTo({ center: [hit.lon, hit.lat], zoom: Math.max(map.getZoom(), 14), duration: 600 });
       opts.onSelectTrain?.(hit.idx);
       return;
     }
     const feats = map.queryRenderedFeatures(e.point, {
       layers: map.getLayer('cercanias-stations-layer') ? ['cercanias-stations-layer'] : [],
     });
-    const name = feats[0]?.properties?.name;
-    if (name) opts.onSelectStation(String(name));
+    const stId = feats[0]?.properties?.id || feats[0]?.properties?.name;
+    if (stId) opts.onSelectStation(String(stId));
   });
 
   const applyTheme = (theme: 'light' | 'dark', satOn: boolean, reliefOn: boolean) => {

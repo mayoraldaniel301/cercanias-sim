@@ -58,55 +58,92 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 165;
 }
 
-const ATLAS_CELL_W = 88;
+const ATLAS_CELL_W = 96;
 const ATLAS_CELL_H = 52;
-const PILL_W_PX = 34;
-const PILL_H_PX = 20;
+const ATLAS_COLS = 2;
+const CIRCLE_RADIUS_PX = 14;
+const CAPSULE_W_PX = 46;
+const CAPSULE_H_PX = 24;
 
 function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
   const count = Math.max(1, lines.length);
   const canvas = document.createElement('canvas');
-  canvas.width = ATLAS_CELL_W;
+  canvas.width = ATLAS_CELL_W * ATLAS_COLS;
   canvas.height = ATLAS_CELL_H * count;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
   lines.forEach((line, idx) => {
     const y0 = idx * ATLAS_CELL_H;
-    const cx = ATLAS_CELL_W / 2;
-    const cy = y0 + ATLAS_CELL_H / 2;
-    const w = 72;
-    const h = 38;
-    const x = cx - w / 2;
-    const y = cy - h / 2;
-    const r = 12;
+    const color = line.color || '#e30613';
+    const textColor = isLightColor(color) ? '#0f172a' : '#ffffff';
 
-    // Sombra suave exterior
+    // Columna 0: Círculo destacado (radio base >= 14 px) con borde blanco e ID de línea
+    const cx0 = ATLAS_CELL_W * 0.5;
+    const cy0 = y0 + ATLAS_CELL_H * 0.5;
+    const cr = 20;
+
     ctx.save();
     ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
     ctx.beginPath();
-    ctx.roundRect(x, y + 3, w, h, r);
+    ctx.arc(cx0, cy0 + 2, cr + 2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Borde blanco nítido
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(x - 3, y - 3, w + 6, h + 6, r + 3);
+    ctx.arc(cx0, cy0, cr + 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cuerpo con color de la línea
-    ctx.fillStyle = line.color || '#e30613';
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
+    ctx.arc(cx0, cy0, cr, 0, Math.PI * 2);
     ctx.fill();
 
-    // Texto de línea con alto contraste
-    const lightBg = isLightColor(line.color || '#e30613');
-    ctx.fillStyle = lightBg ? '#0f172a' : '#ffffff';
-    ctx.font = '800 22px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillStyle = textColor;
+    ctx.font = line.id.length >= 3 ? '800 15px system-ui, sans-serif' : '800 18px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(line.id, cx, cy + 1);
+    ctx.fillText(line.id, cx0, cy0 + 1);
+    ctx.restore();
+
+    // Columna 1 (zoom >= 14): Cápsula alargada orientada en +X (sentido de marcha)
+    const cx1 = ATLAS_CELL_W * 1.5;
+    const cy1 = cy0;
+    const cw = 80;
+    const ch = 40;
+    const x1 = cx1 - cw * 0.5;
+    const y1 = cy1 - ch * 0.5;
+    const rad = 20;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+    ctx.beginPath();
+    ctx.roundRect(x1, y1 + 2, cw, ch, rad);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(x1 - 3, y1 - 3, cw + 6, ch + 6, rad + 3);
+    ctx.fill();
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x1, y1, cw, ch, rad);
+    ctx.fill();
+
+    // Punta de dirección en +X (proa del tren)
+    ctx.fillStyle = textColor;
+    ctx.beginPath();
+    ctx.moveTo(x1 + cw - 7, cy1);
+    ctx.lineTo(x1 + cw - 15, cy1 - 6);
+    ctx.lineTo(x1 + cw - 15, cy1 + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.font = line.id.length >= 3 ? '800 16px system-ui, sans-serif' : '800 19px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(line.id, cx1 - 5, cy1 + 1);
     ctx.restore();
   });
 
@@ -193,6 +230,8 @@ export function createTrainCustomLayer(
   let aOcc = -1;
   let aSelected = -1;
   let vertexData = new Float32Array(0);
+  const mat32 = new Float32Array(16);
+  let mapRef: { getZoom?: () => number } | null = null;
   let lastRenderedCount = 0;
   let lastGlError = 0;
   const lineCount = Math.max(1, lines.length);
@@ -210,7 +249,8 @@ export function createTrainCustomLayer(
       return lastGlError;
     },
 
-    onAdd(_map, gl) {
+    onAdd(map, gl) {
+      mapRef = map as unknown as { getZoom?: () => number };
       const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
       const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
       if (!vs || !fs) return;
@@ -273,8 +313,12 @@ export function createTrainCustomLayer(
       }
 
       const selectedIdx = provider.getSelectedTrainIdx ? provider.getSelectedTrainIdx() : -1;
-      const hw = PILL_W_PX * 0.5;
-      const hh = PILL_H_PX * 0.5;
+      const zoom = mapRef?.getZoom ? mapRef.getZoom() : 10;
+      const isCapsule = zoom >= 14;
+      const hw = isCapsule ? CAPSULE_W_PX * 0.5 : CIRCLE_RADIUS_PX;
+      const hh = isCapsule ? CAPSULE_H_PX * 0.5 : CIRCLE_RADIUS_PX;
+      const uMin = isCapsule ? 0.5 : 0.0;
+      const uMax = isCapsule ? 1.0 : 0.5;
       const vStep = 1 / lineCount;
 
       let active = 0;
@@ -286,48 +330,59 @@ export function createTrainCustomLayer(
 
         const mercX = buf[base];
         const mercY = buf[base + 1];
+        const heading = isCapsule ? buf[base + 2] : 0;
+        const cosH = isCapsule ? Math.cos(heading) : 1;
+        const sinH = isCapsule ? Math.sin(heading) : 0;
         const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(buf[base + 3])));
         const occ = buf[base + 4];
         const sel = i === selectedIdx ? 1.0 : 0.0;
         const vTop = lineIdx * vStep;
         const vBot = (lineIdx + 1) * vStep;
 
-        // 2 triángulos (6 vértices) en espacio de pantalla constante alrededor de (mercX, mercY)
-        const scale = sel > 0.5 ? 1.25 : 1.0;
+        const scale = sel > 0.5 ? 1.22 : 1.0;
         const l = -hw * scale;
         const r = hw * scale;
         const t = -hh * scale;
         const b = hh * scale;
 
+        const tlx = l * cosH - t * sinH;
+        const tly = l * sinH + t * cosH;
+        const trx = r * cosH - t * sinH;
+        const try_ = r * sinH + t * cosH;
+        const blx = l * cosH - b * sinH;
+        const bly = l * sinH + b * cosH;
+        const brx = r * cosH - b * sinH;
+        const bry = r * sinH + b * cosH;
+
         // v0 (top-left)
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
-        vertexData[cursor++] = l; vertexData[cursor++] = t;
-        vertexData[cursor++] = 0; vertexData[cursor++] = vTop;
+        vertexData[cursor++] = tlx; vertexData[cursor++] = tly;
+        vertexData[cursor++] = uMin; vertexData[cursor++] = vTop;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
         // v1 (top-right)
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
-        vertexData[cursor++] = r; vertexData[cursor++] = t;
-        vertexData[cursor++] = 1; vertexData[cursor++] = vTop;
+        vertexData[cursor++] = trx; vertexData[cursor++] = try_;
+        vertexData[cursor++] = uMax; vertexData[cursor++] = vTop;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
         // v2 (bottom-left)
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
-        vertexData[cursor++] = l; vertexData[cursor++] = b;
-        vertexData[cursor++] = 0; vertexData[cursor++] = vBot;
+        vertexData[cursor++] = blx; vertexData[cursor++] = bly;
+        vertexData[cursor++] = uMin; vertexData[cursor++] = vBot;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
         // v3 (bottom-left)
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
-        vertexData[cursor++] = l; vertexData[cursor++] = b;
-        vertexData[cursor++] = 0; vertexData[cursor++] = vBot;
+        vertexData[cursor++] = blx; vertexData[cursor++] = bly;
+        vertexData[cursor++] = uMin; vertexData[cursor++] = vBot;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
         // v4 (top-right)
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
-        vertexData[cursor++] = r; vertexData[cursor++] = t;
-        vertexData[cursor++] = 1; vertexData[cursor++] = vTop;
+        vertexData[cursor++] = trx; vertexData[cursor++] = try_;
+        vertexData[cursor++] = uMax; vertexData[cursor++] = vTop;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
         // v5 (bottom-right)
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
-        vertexData[cursor++] = r; vertexData[cursor++] = b;
-        vertexData[cursor++] = 1; vertexData[cursor++] = vBot;
+        vertexData[cursor++] = brx; vertexData[cursor++] = bry;
+        vertexData[cursor++] = uMax; vertexData[cursor++] = vBot;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
 
         active++;
@@ -336,13 +391,14 @@ export function createTrainCustomLayer(
       lastRenderedCount = active;
       if (active === 0) return;
 
-      const mat = options.defaultProjectionData?.mainMatrix ?? options.modelViewProjectionMatrix;
+      const rawMat = options.defaultProjectionData?.mainMatrix ?? options.modelViewProjectionMatrix;
+      for (let i = 0; i < 16; i++) mat32[i] = rawMat[i];
       const canvasEl = gl.canvas as HTMLCanvasElement;
       const vw = canvasEl?.clientWidth || gl.drawingBufferWidth / (window.devicePixelRatio || 1);
       const vh = canvasEl?.clientHeight || gl.drawingBufferHeight / (window.devicePixelRatio || 1);
 
       gl.useProgram(program);
-      gl.uniformMatrix4fv(uMatrix, false, mat);
+      gl.uniformMatrix4fv(uMatrix, false, mat32);
       gl.uniform2f(uViewport, Math.max(1, vw), Math.max(1, vh));
 
       gl.activeTexture(gl.TEXTURE0);

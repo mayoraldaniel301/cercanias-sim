@@ -2,6 +2,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
 
+pub mod movement;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TimeBand {
     EarlyMorning, // 05:30 - 07:00
@@ -237,67 +239,76 @@ impl Simulation {
                 (station.waiting_passengers + arriving).min(station.platform_capacity);
         }
 
-        for train in &mut self.trains {
-            if !train.active {
-                if current_min >= train.departure_minute && train.route_station_ids.len() >= 2 {
-                    train.active = true;
-                    train.dwell_remaining_sec = 20;
-                } else {
-                    continue;
-                }
-            }
-
-            if train.dwell_remaining_sec > 0 {
-                train.dwell_remaining_sec = train.dwell_remaining_sec.saturating_sub(delta_sec);
-                if train.dwell_remaining_sec == 0 {
-                    // Subida y bajada de pasajeros en la estación actual
-                    if let Some(st_id) = train.route_station_ids.get(train.current_station_idx) {
-                        if let Some(&st_idx) = self.station_index.get(st_id) {
-                            let alighting = (train.passengers as f32 * 0.25).round() as u32;
-                            train.passengers = train.passengers.saturating_sub(alighting);
-                            let free_cap = train.capacity.saturating_sub(train.passengers);
-                            let boarding = self.stations[st_idx].waiting_passengers.min(free_cap);
-                            self.stations[st_idx].waiting_passengers -= boarding;
-                            train.passengers += boarding;
-                            self.total_boarded += boarding as u64;
-                        }
-                    }
-                }
-                continue;
-            }
-
-            // Avance entre estaciones (~90s por tramo)
-            let step_prog = (delta_sec as f32) / 90.0;
-            train.progress_to_next += step_prog;
-
-            if train.progress_to_next >= 1.0 {
-                train.progress_to_next = 0.0;
-                if train.current_station_idx + 1 < train.route_station_ids.len() {
-                    train.current_station_idx += 1;
-                    train.dwell_remaining_sec = 25;
-                } else {
-                    // Fin de recorrido: dar la vuelta para mantener servicio continuo
-                    train.route_station_ids.reverse();
-                    train.current_station_idx = 0;
-                    train.dwell_remaining_sec = 60;
-                }
-            }
-
-            // Interpolar lat/lon para el mapa
-            let cur_id = &train.route_station_ids[train.current_station_idx];
-            let next_idx = (train.current_station_idx + 1).min(train.route_station_ids.len() - 1);
-            let next_id = &train.route_station_ids[next_idx];
-            if let (Some(&i1), Some(&i2)) =
-                (self.station_index.get(cur_id), self.station_index.get(next_id))
-            {
-                let s1 = &self.stations[i1];
-                let s2 = &self.stations[i2];
-                let t = train.progress_to_next as f64;
-                train.lat = s1.lat + (s2.lat - s1.lat) * t;
-                train.lon = s1.lon + (s2.lon - s1.lon) * t;
-            }
-        }
+        movement::step_trains(
+            &mut self.trains,
+            &mut self.stations,
+            &self.station_index,
+            current_min,
+            delta_sec,
+            &mut self.total_boarded,
+        );
         self.sync_trains_buffer();
+    }
+
+    pub fn station_details_json(&self, station_id_or_name: &str) -> String {
+        let found = self
+            .station_index
+            .get(station_id_or_name)
+            .copied()
+            .or_else(|| self.stations.iter().position(|s| s.name == station_id_or_name));
+        if let Some(idx) = found {
+            movement::build_station_details_json(
+                &self.stations[idx],
+                &self.lines,
+                &self.trains,
+                &self.stations,
+                &self.station_index,
+            )
+        } else {
+            serde_json::json!({
+                "id": station_id_or_name,
+                "name": station_id_or_name,
+                "is_hub": false,
+                "waiting_passengers": 0,
+                "lines": [],
+                "next_trains": [],
+            })
+            .to_string()
+        }
+    }
+
+    pub fn train_details_json(&self, train_id: &str) -> String {
+        if let Some(t) = self.trains.iter().find(|t| t.id == train_id) {
+            let next_idx = (t.current_station_idx + 1).min(t.route_station_ids.len().saturating_sub(1));
+            let next_name = t
+                .route_station_ids
+                .get(next_idx)
+                .and_then(|id| self.station_index.get(id))
+                .map(|&i| self.stations[i].name.clone())
+                .unwrap_or_else(|| "-".into());
+            let dest_name = t
+                .route_station_ids
+                .last()
+                .and_then(|id| self.station_index.get(id))
+                .map(|&i| self.stations[i].name.clone())
+                .unwrap_or_else(|| "-".into());
+            serde_json::json!({
+                "id": t.id,
+                "line_short": t.line_short,
+                "series": t.series,
+                "speed_kmh": t.speed_kmh.round() as u32,
+                "dwell_remaining_sec": t.dwell_remaining_sec,
+                "passengers": t.passengers,
+                "capacity": t.capacity,
+                "delay_sec": t.delay_sec,
+                "next_station": next_name,
+                "destination": dest_name,
+                "active": t.active,
+            })
+            .to_string()
+        } else {
+            "{}".into()
+        }
     }
 
     pub fn sim_time_minutes(&self) -> u32 {

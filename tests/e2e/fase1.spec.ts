@@ -321,4 +321,84 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     );
     expect(renderedTrains).toBeGreaterThan(0);
   });
+
+  test('muestra etiquetas permanentes de hubs, contraste satélite, panel de estación y Seguir tren', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await page.getByRole('button', { name: '8x' }).click();
+    await page.waitForFunction(() => {
+      const m = (document.getElementById('map-hud')?.textContent || '').match(/(\d+)\s+trenes activos/);
+      return Boolean(m && Number(m[1]) >= 26);
+    }, { timeout: 20000 });
+
+    await page.locator('#view-real').click();
+    await page.waitForFunction(() => {
+      const w = window as unknown as {
+        __map?: { getLayer: (id: string) => unknown };
+        __trainLayer?: { getRenderedCount: () => number };
+      };
+      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 13);
+    }, { timeout: 15000 });
+
+    // 1. Verificar 5 etiquetas permanentes de estaciones principales
+    const labels = await page.locator('.real-hub-label').allTextContents();
+    expect(labels).toEqual(expect.arrayContaining(['Atocha', 'Chamartín', 'Sol', 'Nuevos Ministerios', 'Méndez Álvaro']));
+
+    // 2. Activar Satélite y verificar halo oscuro en vías a cualquier zoom
+    await page.locator('#toggle-sat').click();
+    const satVis = await page.evaluate(() => {
+      const m = (window as unknown as { __map: { getLayoutProperty: (id: string, p: string) => string } }).__map;
+      return m.getLayoutProperty('ign-pnoa-layer', 'visibility');
+    });
+    expect(satVis).toBe('visible');
+
+    // 3. Hacer clic sobre una estación sin tren encima (p. ej. Sol o Méndez Álvaro) para abrir panel con líneas y próximos 3 trenes
+    await page.locator('[data-speed="0"]').click();
+    const stPt = await page.evaluate(() => {
+      const w = window as unknown as {
+        __map: {
+          project: (ll: [number, number]) => { x: number; y: number };
+          getContainer: () => HTMLElement;
+          queryRenderedFeatures: (o: { layers: string[] }) => Array<{ geometry: { coordinates: [number, number] } }>;
+        };
+        __getRealTrains: () => Array<{ lon: number; lat: number; active: boolean }>;
+      };
+      const m = w.__map;
+      const rect = m.getContainer().getBoundingClientRect();
+      const trains = w.__getRealTrains().filter((x) => x.active).map((t) => m.project([t.lon, t.lat]));
+      const stations = m.queryRenderedFeatures({ layers: ['cercanias-stations-layer'] });
+      const clear = stations.find((f) => {
+        const p = m.project(f.geometry.coordinates);
+        return (
+          p.x > 60 && p.x < rect.width - 60 && p.y > 60 && p.y < rect.height - 60 &&
+          trains.every((tp) => Math.hypot(tp.x - p.x, tp.y - p.y) > 26)
+        );
+      }) || stations[0];
+      const p = m.project(clear.geometry.coordinates);
+      return { x: rect.left + p.x, y: rect.top + p.y };
+    });
+    await page.mouse.click(stPt.x, stPt.y);
+    await expect(page.locator('#inspector-content')).toContainText('Próximos 3 trenes');
+    await expect(page.locator('#inspector-content .line-badge-pill').first()).toBeVisible();
+
+    // 4. Hacer clic sobre un tren en movimiento para abrir panel con botón "Seguir tren" y hacer zoom >= 14 (cápsula)
+    const trainPt = await page.evaluate(() => {
+      const w = window as unknown as {
+        __map: { project: (ll: [number, number]) => { x: number; y: number }; getContainer: () => HTMLElement };
+        __getRealTrains: () => Array<{ lon: number; lat: number; active: boolean }>;
+      };
+      const rect = w.__map.getContainer().getBoundingClientRect();
+      const t = w.__getRealTrains().find((x) => x.active)!;
+      const p = w.__map.project([t.lon, t.lat]);
+      return { x: rect.left + p.x, y: rect.top + p.y };
+    });
+    await page.mouse.click(trainPt.x, trainPt.y);
+    await expect(page.locator('#follow-train-btn')).toBeVisible({ timeout: 5000 });
+    await page.locator('#follow-train-btn').click();
+    await expect(page.locator('#follow-train-btn')).toContainText('Dejar de seguir');
+    await page.waitForTimeout(500);
+    const zoomAfter = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number }; __trainLayer: { getLastError: () => number } }).__map.getZoom());
+    expect(zoomAfter).toBeGreaterThanOrEqual(14);
+  });
 });

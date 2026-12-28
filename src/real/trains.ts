@@ -50,6 +50,7 @@ export interface PrecomputedPolyline {
   totalDist: number;
   cumDistMeters: number[];
   totalDistMeters: number;
+  segTunnels?: boolean[];
 }
 
 const METERS_PER_DEG_LAT = 110540;
@@ -57,7 +58,7 @@ function metersPerDegLonAt(lat: number): number {
   return 111320 * Math.cos((lat * Math.PI) / 180);
 }
 
-export function precomputePolyline(coords: Array<[number, number]>): PrecomputedPolyline {
+export function precomputePolyline(coords: Array<[number, number]>, segTunnels?: boolean[]): PrecomputedPolyline {
   const cumDist = [0];
   const cumDistMeters = [0];
   let total = 0;
@@ -73,7 +74,7 @@ export function precomputePolyline(coords: Array<[number, number]>): Precomputed
     totalMeters += Math.hypot(dxM, dyM);
     cumDistMeters.push(totalMeters);
   }
-  return { coords, cumDist, totalDist: total, cumDistMeters, totalDistMeters: totalMeters };
+  return { coords, cumDist, totalDist: total, cumDistMeters, totalDistMeters: totalMeters, segTunnels };
 }
 
 /**
@@ -85,19 +86,21 @@ export function samplePolylineAtDistanceMeters(
   distMeters: number,
   dir: number,
   lateralMeters: number,
-  out: { lon: number; lat: number; heading: number }
+  out: { lon: number; lat: number; heading: number; inTunnel?: boolean }
 ): void {
   const { coords, cumDistMeters, totalDistMeters } = poly;
   if (coords.length === 0) {
     out.lon = -3.7038;
     out.lat = 40.4168;
     out.heading = 0;
+    out.inTunnel = false;
     return;
   }
   if (coords.length === 1 || totalDistMeters <= 0) {
     out.lon = coords[0][0];
     out.lat = coords[0][1];
     out.heading = 0;
+    out.inTunnel = false;
     return;
   }
   const target = distMeters <= 0 ? 0 : distMeters >= totalDistMeters ? totalDistMeters : distMeters;
@@ -108,6 +111,7 @@ export function samplePolylineAtDistanceMeters(
     if (cumDistMeters[mid] <= target) lo = mid;
     else hi = mid;
   }
+  out.inTunnel = Boolean(poly.segTunnels?.[lo]);
   const segLen = cumDistMeters[lo + 1] - cumDistMeters[lo] || 1;
   const frac = (target - cumDistMeters[lo]) / segLen;
   const lon = coords[lo][0] + (coords[lo + 1][0] - coords[lo][0]) * frac;

@@ -1,5 +1,6 @@
 import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl';
 import { SERIES_ORDER, SERIES_SPECS, type SeriesSpec } from './trains-reexport';
+import { TRAIN_PALETTE } from './train-palette';
 
 export interface LineAtlasSpec {
   id: string;
@@ -67,9 +68,10 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 165;
 }
 
-const ATLAS_CELL_W = 128;
-const ATLAS_CELL_H = 64;
-const ATLAS_COLS = 4;
+export const ATLAS_CELL_W = 128;
+export const ATLAS_CELL_H = 64;
+// Col 0: cápsula (< 13.5), Cols 1-3: alzado simplificado (13.5-15), Cols 4-6: alzado detallado (>= 15)
+export const ATLAS_COLS = 7;
 const SIL_W_PX = 38;
 const SIL_H_PX = 18;
 const CAR_W_PX = 18;
@@ -80,118 +82,158 @@ function drawDetailedCoach(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  color: string,
+  lineColor: string,
   kind: 'lead' | 'mid' | 'tail',
-  spec: SeriesSpec
-) {
-  const cw = 104;
-  const ch = spec.doubleDeck ? 46 : 42;
+  spec: SeriesSpec,
+  detailed: boolean
+): void {
+  const cw = 120;
+  const ch = spec.doubleDeck ? 46 : 38;
   const x = cx - cw * 0.5;
   const y = cy - ch * 0.5;
-  const r = kind === 'mid' ? 6 : 11;
+  const r = 6;
+  const p = TRAIN_PALETTE;
 
   ctx.save();
-  // Sombra proyectada debajo del coche
-  ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+  // Sombra suave bajo el coche sobre la vía
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
   ctx.beginPath();
-  ctx.roundRect(x - 1, y + 4, cw + 2, ch, r);
+  ctx.roundRect(x - 1, y + 3, cw + 2, ch, r);
   ctx.fill();
 
-  // Contorno fino para separar el coche del suelo
-  ctx.fillStyle = '#0f172a';
+  // Contorno oscuro para definir la silueta sobre satélite PNOA
+  ctx.fillStyle = p.outlineDark;
   ctx.beginPath();
-  ctx.roundRect(x - 2, y - 2, cw + 4, ch + 4, r + 1);
+  ctx.roundRect(x - 1.5, y - 1.5, cw + 3, ch + 3, r + 1);
   ctx.fill();
 
-  // Carrocería clara propia con degradado vertical de volumen
-  const bodyGrad = ctx.createLinearGradient(x, y, x, y + ch);
-  bodyGrad.addColorStop(0, '#f8fafc');
-  bodyGrad.addColorStop(0.5, '#e2e8f0');
-  bodyGrad.addColorStop(1, '#94a3b8');
+  // Faldón inferior oscuro
+  ctx.fillStyle = p.skirtDark;
+  ctx.beginPath();
+  ctx.roundRect(x + 2, y + ch - 7, cw - 4, 7, 3);
+  ctx.fill();
+
+  // Bogies oscuros bajo los extremos
+  ctx.fillStyle = p.bogieDark;
+  ctx.fillRect(x + 12, y + ch - 5, 18, 5);
+  ctx.fillRect(x + cw - 30, y + ch - 5, 18, 5);
+  if (detailed) {
+    ctx.fillStyle = p.pantographGray;
+    ctx.beginPath();
+    ctx.arc(x + 16, y + ch - 2, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + 26, y + ch - 2, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + cw - 26, y + ch - 2, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + cw - 16, y + ch - 2, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Carrocería blanca propia con ligero sombreado superior/inferior
+  const bodyGrad = ctx.createLinearGradient(x, y, x, y + ch - 5);
+  bodyGrad.addColorStop(0, p.roofGray);
+  bodyGrad.addColorStop(0.18, p.bodyWhite);
+  bodyGrad.addColorStop(0.85, p.bodyWhite);
+  bodyGrad.addColorStop(1, p.bodyShadow);
   ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  ctx.roundRect(x, y, cw, ch, r);
+  ctx.roundRect(x, y, cw, ch - 5, r);
   ctx.fill();
 
-  // Bogies visibles en ambos extremos
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(x + 12, y - 2, 18, 3);
-  ctx.fillRect(x + cw - 30, y - 2, 18, 3);
-  ctx.fillRect(x + 12, y + ch - 1, 18, 3);
-  ctx.fillRect(x + cw - 30, y + ch - 1, 18, 3);
+  // Franja fina superior con el color de la línea para identificar C-1..C-10
+  ctx.fillStyle = lineColor;
+  ctx.fillRect(x + 6, y + 1.5, cw - 12, 2.5);
 
-  // Franja lateral del color de la línea (sin logos ni marcas de terceros)
-  ctx.fillStyle = color;
-  ctx.fillRect(x + 3, y + 5, cw - 6, 5.5);
-  ctx.fillRect(x + 3, y + ch - 10.5, cw - 6, 5.5);
+  // Franjas bajas características: morada (lila) ancha + roja fina paralela
+  const stripeY = y + ch - 13;
+  ctx.fillStyle = p.stripePurple;
+  ctx.fillRect(x + 2, stripeY, cw - 4, 4.2);
+  ctx.fillStyle = p.stripeRed;
+  ctx.fillRect(x + 2, stripeY - 2.6, cw - 4, 1.8);
 
-  // Techo metálico con brillo longitudinal (dos pisos muestra doble fila de ventanillas altas)
-  const roofGrad = ctx.createLinearGradient(x, y + 11, x, y + ch - 11);
-  roofGrad.addColorStop(0, '#cbd5e1');
-  roofGrad.addColorStop(0.45, '#ffffff');
-  roofGrad.addColorStop(1, '#94a3b8');
-  ctx.fillStyle = roofGrad;
-  ctx.fillRect(x + 8, y + 12, cw - 16, ch - 24);
+  // Banda continua de ventanillas oscuras
+  const winTop = spec.doubleDeck ? y + 13.5 : y + 7.5;
+  const winH = spec.doubleDeck ? 7.5 : 10.5;
+  const winX = kind === 'tail' ? x + 16 : x + 4;
+  const winW = kind === 'lead' || kind === 'tail' ? cw - 20 : cw - 8;
+  ctx.fillStyle = p.windowDark;
+  ctx.beginPath();
+  ctx.roundRect(winX, winTop, winW, winH, 2.5);
+  ctx.fill();
 
-  // Ventanas laterales según serie
-  ctx.fillStyle = '#0f172a';
-  const winStart = kind === 'tail' ? x + 20 : x + 10;
-  const winEnd = kind === 'lead' ? x + cw - 22 : x + cw - 10;
-  const winCount = Math.max(4, spec.windowsPerSide);
-  const stepW = (winEnd - winStart) / winCount;
-  for (let w = 0; w < winCount; w++) {
-    const wx = winStart + w * stepW;
-    ctx.fillRect(wx, y + 2.5, Math.max(4, stepW - 3), 3.5);
-    ctx.fillRect(wx, y + ch - 6, Math.max(4, stepW - 3), 3.5);
-    if (spec.doubleDeck) {
-      ctx.fillRect(wx, y + 11.5, Math.max(4, stepW - 3), 2.5);
-      ctx.fillRect(wx, y + ch - 14, Math.max(4, stepW - 3), 2.5);
+  // Segunda fila de ventanillas en series de dos pisos (450/451)
+  if (spec.doubleDeck) {
+    ctx.fillStyle = p.windowDark;
+    ctx.beginPath();
+    ctx.roundRect(winX, y + 5, winW, 6, 2);
+    ctx.fill();
+  }
+
+  // Cortes verticales blancos de puertas en vista detallada
+  if (detailed) {
+    const doors = Math.max(2, spec.doorsPerSide);
+    for (let d = 0; d < doors; d++) {
+      const dx = winX + ((winW - 8) * (d + 0.5)) / doors;
+      ctx.fillStyle = p.doorCutWhite;
+      ctx.fillRect(dx, winTop - 1, 5.5, winH + 5);
+      ctx.fillStyle = p.doorEdgeGray;
+      ctx.fillRect(dx + 2.4, winTop, 0.9, winH + 3);
+    }
+    // Pantógrafo gris en el techo del coche intermedio (o cabeza en series de 3 puertas como 446/447)
+    if (kind === 'mid' || spec.doorsPerSide >= 3) {
+      ctx.strokeStyle = p.pantographGray;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, y + 0.5);
+      ctx.lineTo(cx - 3, y - 4);
+      ctx.lineTo(cx + 5, y - 4);
+      ctx.lineTo(cx + 10, y + 0.5);
+      ctx.stroke();
     }
   }
 
-  // Puertas según serie (3 por costado en 446/447, 2 en 450/Civia)
-  ctx.fillStyle = '#475569';
-  const doors = Math.max(2, spec.doorsPerSide);
-  for (let d = 0; d < doors; d++) {
-    const dx = x + 18 + ((cw - 36) * (d + 0.5)) / doors - 4;
-    ctx.fillRect(dx, y + 1.5, 8, 7.5);
-    ctx.fillRect(dx, y + ch - 9, 8, 7.5);
-  }
-
+  // Frontal de cabina rojo inclinado con parabrisas oscuro redondeado y luces según sentido
   if (kind === 'lead') {
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = p.cabinRed;
     ctx.beginPath();
-    ctx.roundRect(x + cw - 18, y + 6, 12, ch - 12, 4);
+    ctx.moveTo(x + cw - 20, y);
+    ctx.lineTo(x + cw - 6, y);
+    ctx.quadraticCurveTo(x + cw + 1, y + 2, x + cw, y + ch - 6);
+    ctx.lineTo(x + cw - 24, y + ch - 6);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#fef08a';
+
+    ctx.fillStyle = p.windowDark;
     ctx.beginPath();
-    ctx.arc(x + cw - 4, y + 10, 3.2, 0, Math.PI * 2);
-    ctx.arc(x + cw - 4, y + ch - 10, 3.2, 0, Math.PI * 2);
+    ctx.roundRect(x + cw - 15, y + 4, 11, 13, 3.5);
     ctx.fill();
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2.2;
+
+    ctx.fillStyle = p.headlightWhite;
     ctx.beginPath();
-    ctx.moveTo(x + 22, cy - 6);
-    ctx.lineTo(x + 32, cy);
-    ctx.lineTo(x + 22, cy + 6);
-    ctx.moveTo(x + 32, cy - 8);
-    ctx.lineTo(x + 32, cy + 8);
-    ctx.stroke();
+    ctx.arc(x + cw - 3, y + ch - 11, 2.6, 0, Math.PI * 2);
+    ctx.fill();
   } else if (kind === 'tail') {
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = p.cabinRedDark;
     ctx.beginPath();
-    ctx.roundRect(x + 6, y + 6, 12, ch - 12, 4);
+    ctx.moveTo(x + 20, y);
+    ctx.lineTo(x + 6, y);
+    ctx.quadraticCurveTo(x - 1, y + 2, x, y + ch - 6);
+    ctx.lineTo(x + 24, y + ch - 6);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#ef4444';
+
+    ctx.fillStyle = p.windowDark;
     ctx.beginPath();
-    ctx.arc(x + 4, y + 10, 3.2, 0, Math.PI * 2);
-    ctx.arc(x + 4, y + ch - 10, 3.2, 0, Math.PI * 2);
+    ctx.roundRect(x + 4, y + 4, 11, 13, 3.5);
+    ctx.fill();
+
+    ctx.fillStyle = p.taillightRed;
+    ctx.beginPath();
+    ctx.arc(x + 3, y + ch - 11, 2.6, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 }
 
-function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
+export function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
   const count = Math.max(1, lines.length);
   const seriesCount = SERIES_ORDER.length;
   const totalRows = count * seriesCount;
@@ -256,9 +298,12 @@ function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
       ctx.fillText(line.id, cx0 - 9, cy + 1);
       ctx.restore();
 
-      drawDetailedCoach(ctx, ATLAS_CELL_W * 1.5, cy, color, 'lead', spec);
-      drawDetailedCoach(ctx, ATLAS_CELL_W * 2.5, cy, color, 'mid', spec);
-      drawDetailedCoach(ctx, ATLAS_CELL_W * 3.5, cy, color, 'tail', spec);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 1.5, cy, color, 'lead', spec, false);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 2.5, cy, color, 'mid', spec, false);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 3.5, cy, color, 'tail', spec, false);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 4.5, cy, color, 'lead', spec, true);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 5.5, cy, color, 'mid', spec, true);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 6.5, cy, color, 'tail', spec, true);
     });
   });
 
@@ -309,7 +354,11 @@ void main() {
   if (v_selected > 0.5) {
     col = mix(col, vec3(0.98, 0.80, 0.08), 0.25);
   }
-  gl_FragColor = vec4(col * tex.a, tex.a);
+  if (v_occ < 0.0) {
+    gl_FragColor = vec4(col * tex.a * 0.45, tex.a * 0.45);
+  } else {
+    gl_FragColor = vec4(col * tex.a, tex.a);
+  }
 }
 `;
 
@@ -540,7 +589,8 @@ export function createTrainCustomLayer(
         const carCount = provider.getCarCount();
         // Proporciones reales por coche según serie (19.6 m – 26.6 m)
         const mPerPx = (40075016.68 * 0.7613) / worldSize;
-        const carWidPx = Math.max(6.5, Math.min(14, 4.2 / mPerPx));
+        const carWidPx = Math.max(7.5, Math.min(20, 5.2 / mPerPx));
+        const colBase = zoom >= 15.0 ? 3 : 0;
         for (let i = 0; i < carCount; i++) {
           const b = i * REAL_CAR_STRIDE;
           const mercX = carsBuf[b];
@@ -552,11 +602,11 @@ export function createTrainCustomLayer(
           const cosH = Math.cos(heading);
           const sinH = Math.sin(heading);
           const rowIdx = Math.max(0, Math.min(totalRows - 1, Math.round(carsBuf[b + 3])));
-          const colIdx = Math.max(1, Math.min(3, Math.round(carsBuf[b + 4])));
+          const colIdx = colBase + Math.max(1, Math.min(3, Math.round(carsBuf[b + 4])));
           const occ = carsBuf[b + 5];
           const sel = carsBuf[b + 6];
           const carLenM = carsBuf[b + 7] || 20.0;
-          const carLenPx = Math.max(14, Math.min(54, carLenM / mPerPx));
+          const carLenPx = Math.max(14, Math.min(58, (carLenM + 1.2) / mPerPx));
           const scale = sel > 0.5 ? 1.15 : 1.0;
           const vTop = rowIdx * vStep;
           const vBot = (rowIdx + 1) * vStep;

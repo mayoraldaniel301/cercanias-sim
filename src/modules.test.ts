@@ -334,4 +334,37 @@ describe('Visual speed & real lateral track offset', () => {
     const readme = fs.readFileSync('README.md', 'utf8');
     expect(readme).toContain('Proyecto no oficial; no está vinculado a Renfe ni a Adif');
   });
+
+  it('validates TRAIN_PALETTE, 7-column zoom LOD atlas, tunnel propagation, and docs/CREDITOS.md', async () => {
+    const { TRAIN_PALETTE } = await import('./render/train-palette');
+    const { ATLAS_COLS } = await import('./render/trainLayer');
+    expect(ATLAS_COLS).toBe(7);
+    expect(TRAIN_PALETTE.bodyWhite).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(TRAIN_PALETTE.cabinRed).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(TRAIN_PALETTE.stripePurple).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(TRAIN_PALETTE.tunnelAlpha).toBeCloseTo(0.45, 2);
+
+    const poly = precomputePolyline(
+      [
+        [-3.70, 40.40],
+        [-3.70, 40.41],
+        [-3.70, 40.42],
+      ],
+      [false, true]
+    );
+    const out: { lon: number; lat: number; heading: number; inTunnel?: boolean } = {
+      lon: 0,
+      lat: 0,
+      heading: 0,
+    };
+    samplePolylineAtDistanceMeters(poly, 200, 1, 0, out);
+    expect(out.inTunnel).toBe(false);
+    samplePolylineAtDistanceMeters(poly, 1400, 1, 0, out);
+    expect(out.inTunnel).toBe(true);
+
+    const creditos = fs.readFileSync('docs/CREDITOS.md', 'utf8');
+    expect(creditos).toContain('Suro.3D');
+    expect(creditos).toContain('isDownloadable');
+    expect(creditos).toContain('NO USADO');
+  });
 });

@@ -47,8 +47,7 @@ export class NetworkMap {
   private dragStart = { x: 0, y: 0 };
   private movedDist = 0;
 
-  private schemaWidth = 1200;
-  private schemaHeight = 800;
+  private contentBounds = { minX: 80, maxX: 1120, minY: 80, maxY: 760 };
   private lineOffsetById = new Map<string, number>();
   private stations: SchematicStation[] = [];
   private stationById = new Map<string, SchematicStation>();
@@ -81,15 +80,34 @@ export class NetworkMap {
     this.resize();
   }
 
-  setSchematic(width: number, height: number, stations: SchematicStation[], lines: SchematicLine[]) {
-    this.schemaWidth = width;
-    this.schemaHeight = height;
+  setSchematic(_width: number, _height: number, stations: SchematicStation[], lines: SchematicLine[]) {
     this.stations = stations;
     this.lines = lines.map((l) => ({ ...l, visible: l.visible ?? true }));
     this.lineOffsetById.clear();
     this.lines.forEach((l, idx) => {
-      this.lineOffsetById.set(l.id, (idx - 6) * 3.8);
+      this.lineOffsetById.set(l.id, (idx - (this.lines.length - 1) * 0.5) * 4.2);
     });
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const s of stations) {
+      if (s.x < minX) minX = s.x;
+      if (s.x > maxX) maxX = s.x;
+      if (s.y < minY) minY = s.y;
+      if (s.y > maxY) maxY = s.y;
+    }
+    for (const l of this.lines) {
+      for (const pt of l.path || []) {
+        if (pt.x < minX) minX = pt.x;
+        if (pt.x > maxX) maxX = pt.x;
+        if (pt.y < minY) minY = pt.y;
+        if (pt.y > maxY) maxY = pt.y;
+      }
+    }
+    if (Number.isFinite(minX) && maxX > minX && maxY > minY) {
+      this.contentBounds = { minX, maxX, minY, maxY };
+    }
     this.stationById.clear();
     for (const s of stations) this.stationById.set(s.id, s);
     this.staticDirty = true;
@@ -154,11 +172,17 @@ export class NetworkMap {
   private toScreen(sx: number, sy: number): { x: number; y: number } {
     const w = this.viewWidth;
     const h = this.viewHeight;
-    const fitScale = Math.min(w / this.schemaWidth, h / this.schemaHeight) * 0.92;
-    const cx = w / 2;
-    const cy = h / 2;
-    const bx = cx + (sx - this.schemaWidth / 2) * fitScale;
-    const by = cy + (sy - this.schemaHeight / 2) * fitScale;
+    const padX = 56;
+    const padY = 48;
+    const contentW = Math.max(1, this.contentBounds.maxX - this.contentBounds.minX);
+    const contentH = Math.max(1, this.contentBounds.maxY - this.contentBounds.minY);
+    const fitScale = Math.min((w - padX * 2) / contentW, (h - padY * 2) / contentH);
+    const contentCx = (this.contentBounds.minX + this.contentBounds.maxX) * 0.5;
+    const contentCy = (this.contentBounds.minY + this.contentBounds.maxY) * 0.5;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const bx = cx + (sx - contentCx) * fitScale;
+    const by = cy + (sy - contentCy) * fitScale;
     return {
       x: (bx - cx) * this.camera.scale + cx + this.camera.offsetX,
       y: (by - cy) * this.camera.scale + cy + this.camera.offsetY,
@@ -281,7 +305,7 @@ export class NetworkMap {
 
     this.lines.forEach((line, idx) => {
       if (!line.visible) return;
-      const offset = (idx - 6) * 3.8;
+      const offset = (idx - (this.lines.length - 1) * 0.5) * 4.2;
       ctx.strokeStyle = line.color;
       ctx.lineWidth = lineWidth;
 
@@ -306,17 +330,17 @@ export class NetworkMap {
         }
         ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
         ctx.stroke();
-      }
 
-      const first = this.stationById.get(line.stations[0]);
-      const last = this.stationById.get(line.stations[line.stations.length - 1]);
-      if (first) {
-        const p = this.toScreen(first.x + offset, first.y);
-        this.drawBadge(ctx, p.x - 18, p.y, line);
-      }
-      if (last && last !== first) {
-        const p = this.toScreen(last.x + offset, last.y);
-        this.drawBadge(ctx, p.x + 18, p.y, line);
+        // Insignias terminales desplazadas hacia fuera siguiendo el vector del tramo
+        const p0 = pts[0];
+        const p1 = pts[1];
+        const d0 = Math.hypot(p0.x - p1.x, p0.y - p1.y) || 1;
+        this.drawBadge(ctx, p0.x + ((p0.x - p1.x) / d0) * 20, p0.y + ((p0.y - p1.y) / d0) * 20, line);
+
+        const pn = pts[pts.length - 1];
+        const pm = pts[pts.length - 2];
+        const dn = Math.hypot(pn.x - pm.x, pn.y - pm.y) || 1;
+        this.drawBadge(ctx, pn.x + ((pn.x - pm.x) / dn) * 20, pn.y + ((pn.y - pm.y) / dn) * 20, line);
       }
     });
 
@@ -325,6 +349,17 @@ export class NetworkMap {
     ctx.font = '600 11px system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
+
+    const CANDIDATES: Array<[number, number]> = [
+      [11, 0],
+      [-11, -14],
+      [11, -14],
+      [11, 14],
+      [-11, 14],
+      [0, -18],
+      [0, 18],
+      [-14, 0],
+    ];
 
     for (const s of ordered) {
       if (!s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
@@ -343,10 +378,20 @@ export class NetworkMap {
 
       if (s.hub || this.camera.scale >= 1.25 || selected) {
         const w = ctx.measureText(s.name).width;
-        const lx = Math.max(8, Math.min(this.viewWidth - w - 8, p.x + 10));
-        const ly = Math.max(14, Math.min(this.viewHeight - 10, p.y));
-        const clash = placed.some((b) => Math.abs(b.x - lx) < Math.max(w, b.w) + 8 && Math.abs(b.y - ly) < 15);
-        if (!clash || selected) {
+        let chosen: { x: number; y: number } | null = null;
+        for (const [ox, oy] of CANDIDATES) {
+          const candX = ox < 0 ? p.x + ox - w : p.x + ox;
+          const lx = Math.max(8, Math.min(this.viewWidth - w - 8, candX));
+          const ly = Math.max(14, Math.min(this.viewHeight - 10, p.y + oy));
+          const clash = placed.some((b) => !(lx + w + 6 < b.x || lx - 6 > b.x + b.w || Math.abs(b.y - ly) >= 15));
+          if (!clash) {
+            chosen = { x: lx, y: ly };
+            break;
+          }
+        }
+        if (chosen || selected) {
+          const lx = chosen ? chosen.x : Math.max(8, Math.min(this.viewWidth - w - 8, p.x + 11));
+          const ly = chosen ? chosen.y : Math.max(14, Math.min(this.viewHeight - 10, p.y));
           placed.push({ x: lx, y: ly, w });
           ctx.lineWidth = 3;
           ctx.strokeStyle = isDark ? '#0b1120' : '#f8fafc';

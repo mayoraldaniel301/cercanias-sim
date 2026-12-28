@@ -355,6 +355,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
 
     // 3. Hacer clic sobre una estación sin tren encima (p. ej. Sol o Méndez Álvaro) para abrir panel con líneas y próximos 3 trenes
     await page.locator('[data-speed="0"]').click();
+    await page.waitForTimeout(300);
     const stPt = await page.evaluate(() => {
       const w = window as unknown as {
         __map: {
@@ -374,31 +375,58 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
           p.x > 60 && p.x < rect.width - 60 && p.y > 60 && p.y < rect.height - 60 &&
           trains.every((tp) => Math.hypot(tp.x - p.x, tp.y - p.y) > 26)
         );
-      }) || stations[0];
-      const p = m.project(clear.geometry.coordinates);
+      });
+      const fallbackCoords: [number, number] = [-3.677844, 40.3957768];
+      const p = m.project(clear ? clear.geometry.coordinates : fallbackCoords);
       return { x: rect.left + p.x, y: rect.top + p.y };
     });
     await page.mouse.click(stPt.x, stPt.y);
     await expect(page.locator('#inspector-content')).toContainText('Próximos 3 trenes');
     await expect(page.locator('#inspector-content .line-badge-pill').first()).toBeVisible();
 
-    // 4. Hacer clic sobre un tren en movimiento para abrir panel con botón "Seguir tren" y hacer zoom >= 14 (cápsula)
+    // 4. Volver al encuadre general y hacer clic sobre un tren en el viewport
+    await page.locator('#zoom-reset').click();
+    await page.waitForTimeout(700);
+    await page.locator('[data-speed="0"]').click();
     const trainPt = await page.evaluate(() => {
       const w = window as unknown as {
         __map: { project: (ll: [number, number]) => { x: number; y: number }; getContainer: () => HTMLElement };
         __getRealTrains: () => Array<{ lon: number; lat: number; active: boolean }>;
       };
       const rect = w.__map.getContainer().getBoundingClientRect();
-      const t = w.__getRealTrains().find((x) => x.active)!;
+      const t =
+        w.__getRealTrains().find((x) => {
+          if (!x.active) return false;
+          const p = w.__map.project([x.lon, x.lat]);
+          return p.x > 60 && p.x < rect.width - 60 && p.y > 60 && p.y < rect.height - 60;
+        }) || w.__getRealTrains().find((x) => x.active)!;
       const p = w.__map.project([t.lon, t.lat]);
       return { x: rect.left + p.x, y: rect.top + p.y };
     });
     await page.mouse.click(trainPt.x, trainPt.y);
+    await page.getByRole('button', { name: '8x' }).click();
     await expect(page.locator('#follow-train-btn')).toBeVisible({ timeout: 5000 });
     await page.locator('#follow-train-btn').click();
     await expect(page.locator('#follow-train-btn')).toContainText('Dejar de seguir');
     await page.waitForTimeout(500);
     const zoomAfter = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number }; __trainLayer: { getLastError: () => number } }).__map.getZoom());
     expect(zoomAfter).toBeGreaterThanOrEqual(14);
+
+    // 5. Dejar de seguir, volver al encuadre general y pulsar etiqueta clicable .real-hub-label de Sol
+    await page.locator('#follow-train-btn').click();
+    await page.locator('#zoom-reset').click();
+    await page.waitForTimeout(700);
+    await page.locator('.real-hub-label', { hasText: 'Sol' }).click();
+    await expect(page.locator('#inspector-content')).toContainText('Estación: Sol');
+
+    // 6. Escenario Colapso en Atocha y Reiniciar carrera
+    await page.locator('#scenarios-btn').click();
+    await page.locator('[data-sc-choice="colapso_atocha:start_atocha"]').click();
+    await expect(page.locator('#scenario-banner')).toContainText('Colapso en Atocha');
+    await page.locator('#career-btn').click();
+    await page.locator('#career-next-year').click();
+    await expect(page.locator('#career-body')).toContainText('Año 2');
+    await page.locator('#career-reset-btn').click();
+    await expect(page.locator('#career-body')).toContainText('Año 1');
   });
 });

@@ -331,10 +331,7 @@ async function bootstrap() {
     });
 
     document.getElementById('train-dispatch-btn')?.addEventListener('click', () => {
-      speed = speed === 0 ? 1 : 0;
-      document.querySelectorAll('[data-speed]').forEach((b) => {
-        b.classList.toggle('active', Number((b as HTMLElement).dataset.speed) === speed);
-      });
+      setSimSpeed(speed === 0 ? 1 : 0);
       renderTrainPanel(t, resolvedIdx);
     });
   };
@@ -372,13 +369,18 @@ async function bootstrap() {
   }
 
   let speed = 1;
+  const setSimSpeed = (nextSpeed: number) => {
+    speed = nextSpeed;
+    document.querySelectorAll('[data-speed]').forEach((b) => {
+      b.classList.toggle('active', Number((b as HTMLElement).dataset.speed) === speed);
+    });
+  };
   document.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      speed = Number(btn.dataset.speed || 0);
-      document.querySelectorAll('[data-speed]').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      setSimSpeed(Number(btn.dataset.speed || 0));
     });
   });
+  setSimSpeed(1);
 
   // Persistencia de preferencias (tema, idioma)
   const PREFS_KEY = 'cercanias_sim_prefs_v1';
@@ -637,6 +639,22 @@ async function bootstrap() {
             trainTooltipEl.style.top = `${Math.max(8, Math.round(py - 28))}px`;
             trainTooltipEl.classList.remove('hidden');
           },
+          onHoverStation: (st, px, py) => {
+            if (!trainTooltipEl) return;
+            if (!st) {
+              trainTooltipEl.classList.add('hidden');
+              return;
+            }
+            let linesText = '';
+            try {
+              const sd = JSON.parse(sim.station_details_json(st.id || st.name));
+              linesText = (sd.lines || []).map((l: { id: string }) => l.id).join(', ');
+            } catch {}
+            trainTooltipEl.textContent = linesText ? `${st.name} (${linesText})` : st.name;
+            trainTooltipEl.style.left = `${Math.round(px + 14)}px`;
+            trainTooltipEl.style.top = `${Math.max(8, Math.round(py - 28))}px`;
+            trainTooltipEl.classList.remove('hidden');
+          },
           onUserPan: () => {
             if (followTrainIdx >= 0) {
               followTrainIdx = -1;
@@ -793,6 +811,7 @@ async function bootstrap() {
     scenariosBody.querySelectorAll<HTMLButtonElement>('[data-sc-choice]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.dataset.scChoice || '';
+        const bannerEl = document.getElementById('scenario-banner');
         if (val.startsWith('temporal_invierno')) {
           weatherOn = true;
           document.getElementById('toggle-weather')?.classList.add('active');
@@ -800,6 +819,25 @@ async function bootstrap() {
           weatherRenderer.setWeather('rain');
           if (weatherCanvas) {
             weatherRenderer.render(weatherCanvas, reducedMotionQuery?.matches ?? false);
+          }
+          if (bannerEl) {
+            bannerEl.textContent = lang === 'en' ? 'Scenario: Winter Storm' : 'Escenario: Temporal de Invierno';
+            bannerEl.classList.remove('hidden');
+          }
+        } else if (val.startsWith('colapso_atocha')) {
+          sim.trigger_atocha_collapse();
+          const snapKpi = JSON.parse(sim.snapshot_json());
+          if (kpiPunctEl) kpiPunctEl.textContent = `${Number(snapKpi.punctuality_pct).toFixed(0)}%`;
+          if (kpiSatEl) kpiSatEl.textContent = `${Number(snapKpi.satisfaction_pct).toFixed(0)}%`;
+          activeIncident = incData.incidents.find((i) => i.severity === 'alta') || incData.incidents[0] || null;
+          renderIncident();
+          switchTab('incidents');
+          if (bannerEl) {
+            bannerEl.textContent =
+              lang === 'en'
+                ? 'Goal: Atocha Hub Collapse — keep punctuality ≥ 80%'
+                : 'Objetivo: Colapso en Atocha — mantén puntualidad ≥ 80%';
+            bannerEl.classList.remove('hidden');
           }
         }
         scenariosModal.close();
@@ -883,6 +921,11 @@ async function bootstrap() {
     const maintCostM = career.fleet * 0.05;
     career.budgetM += ticketRevM - maintCostM;
     career.lastEval = career.budgetM >= 0 ? `Superávit (+${(ticketRevM - maintCostM).toFixed(1)} M€)` : 'Alerta presupuestaria';
+    saveCareer();
+    renderCareer();
+  });
+  document.getElementById('career-reset-btn')?.addEventListener('click', () => {
+    career = { version: 2, year: 1, budgetM: 12.0, fleet: 85, staff: 1200, worksLevel: 1, lastEval: 'Inicio de mandato' };
     saveCareer();
     renderCareer();
   });

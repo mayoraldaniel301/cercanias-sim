@@ -30,11 +30,11 @@ let protocolAdded = false;
 export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
   const isDark = theme === 'dark';
   const bgColor = isDark ? '#0b1120' : '#f1f5f9';
-  const waterColor = isDark ? '#082f49' : '#7dd3fc';
+  const waterColor = isDark ? '#1e3a5f' : '#93c5fd';
   // Opacidad 1.0 para evitar costura de doble alfa entre regional y centro
   const parkColor = isDark ? '#0f281f' : '#c6f0d1';
   const minorRoad = isDark ? '#1e293b' : '#cbd5e1';
-  const majorRoad = isDark ? '#475569' : '#94a3b8';
+  const majorRoad = isDark ? '#334155' : '#94a3b8';
 
   return {
     version: 8,
@@ -161,6 +161,7 @@ export interface RealMapMountOptions {
   onSelectStation: (stationIdOrName: string) => void;
   onSelectTrain?: (idx: number) => void;
   onHoverTrain?: (idx: number, px: number, py: number) => void;
+  onHoverStation?: (station: { id: string; name: string } | null, px: number, py: number) => void;
   onUserPan?: () => void;
 }
 
@@ -323,10 +324,17 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   for (const hub of MAIN_HUBS) {
     const st = opts.data.stations.find((s) => s.id === hub.id);
     if (!st) continue;
-    const el = document.createElement('div');
-    el.className = 'real-hub-label';
-    el.textContent = hub.label;
-    new maplibregl.Marker({ element: el, anchor: 'left', offset: [9, 0] })
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'real-hub-label';
+    btn.textContent = hub.label;
+    btn.setAttribute('aria-label', `Estación ${st.name}`);
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      map.flyTo({ center: [st.lon, st.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
+      opts.onSelectStation(st.id);
+    });
+    new maplibregl.Marker({ element: btn, anchor: 'left', offset: [9, 0] })
       .setLngLat([st.lon, st.lat])
       .addTo(map);
   }
@@ -336,10 +344,30 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   });
 
   map.on('mousemove', (e) => {
-    if (!opts.onHoverTrain) return;
     const hit = opts.hitTestTrain(e.point.x, e.point.y, map);
-    map.getCanvas().style.cursor = hit ? 'pointer' : '';
-    opts.onHoverTrain(hit ? hit.idx : -1, e.point.x, e.point.y);
+    if (hit) {
+      map.getCanvas().style.cursor = 'pointer';
+      opts.onHoverStation?.(null, 0, 0);
+      opts.onHoverTrain?.(hit.idx, e.point.x, e.point.y);
+      return;
+    }
+    opts.onHoverTrain?.(-1, 0, 0);
+
+    const stFeats = map.queryRenderedFeatures(e.point, {
+      layers: map.getLayer('cercanias-stations-layer') ? ['cercanias-stations-layer'] : [],
+    });
+    const stFeat = stFeats[0];
+    if (stFeat?.properties?.name) {
+      map.getCanvas().style.cursor = 'pointer';
+      opts.onHoverStation?.(
+        { id: String(stFeat.properties.id || stFeat.properties.name), name: String(stFeat.properties.name) },
+        e.point.x,
+        e.point.y
+      );
+    } else {
+      map.getCanvas().style.cursor = '';
+      opts.onHoverStation?.(null, 0, 0);
+    }
   });
 
   map.on('load', () => {
@@ -357,8 +385,15 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
     const feats = map.queryRenderedFeatures(e.point, {
       layers: map.getLayer('cercanias-stations-layer') ? ['cercanias-stations-layer'] : [],
     });
-    const stId = feats[0]?.properties?.id || feats[0]?.properties?.name;
-    if (stId) opts.onSelectStation(String(stId));
+    const stFeat = feats[0];
+    const stId = stFeat?.properties?.id || stFeat?.properties?.name;
+    if (stId) {
+      if (stFeat.geometry?.type === 'Point') {
+        const coords = stFeat.geometry.coordinates as [number, number];
+        map.flyTo({ center: coords, zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
+      }
+      opts.onSelectStation(String(stId));
+    }
   });
 
   const applyTheme = (theme: 'light' | 'dark', satOn: boolean, reliefOn: boolean) => {

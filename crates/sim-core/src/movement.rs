@@ -120,6 +120,16 @@ pub fn step_trains(
                 train.active = true;
                 train.dwell_remaining_sec = compute_dwell_seconds(true, false);
                 train.speed_kmh = 0.0;
+                // Embarque inicial en cabecera
+                if let Some(st_id) = train.route_station_ids.first() {
+                    if let Some(&st_idx) = station_index.get(st_id) {
+                        let free_cap = train.capacity.saturating_sub(train.passengers);
+                        let boarding = stations[st_idx].waiting_passengers.min(free_cap);
+                        stations[st_idx].waiting_passengers -= boarding;
+                        train.passengers += boarding;
+                        *total_boarded += boarding as u64;
+                    }
+                }
             } else {
                 train.speed_kmh = 0.0;
                 continue;

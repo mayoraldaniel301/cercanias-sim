@@ -190,12 +190,30 @@ impl Simulation {
     }
 
     pub fn add_station_json(&mut self, json: &str) -> Result<(), JsValue> {
-        let station: Station =
+        let mut station: Station =
             serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        if station.waiting_passengers == 0 {
+            station.waiting_passengers = if station.is_hub { 180 } else { 45 };
+        }
         let idx = self.stations.len();
         self.station_index.insert(station.id.clone(), idx);
         self.stations.push(station);
         Ok(())
+    }
+
+    pub fn trigger_atocha_collapse(&mut self) {
+        self.punctuality_pct = (self.punctuality_pct - 12.0).clamp(0.0, 100.0);
+        self.satisfaction_pct = (self.satisfaction_pct - 8.0).clamp(0.0, 100.0);
+        if let Some(&atocha_idx) = self.station_index.get("18000") {
+            self.stations[atocha_idx].waiting_passengers =
+                (self.stations[atocha_idx].waiting_passengers + 600).min(self.stations[atocha_idx].platform_capacity);
+        }
+        for t in &mut self.trains {
+            if t.route_station_ids.iter().any(|id| id == "18000") {
+                t.delay_sec += 240;
+            }
+        }
+        self.sync_trains_buffer();
     }
 
     pub fn add_line_json(&mut self, json: &str) -> Result<(), JsValue> {

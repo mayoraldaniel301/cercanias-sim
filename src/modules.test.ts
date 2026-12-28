@@ -121,6 +121,28 @@ describe('Schematic octilinearity & connectivity', () => {
     expect(sharesWithAny('C4a', ['C4'])).toBe(true);
     expect(sharesWithAny('C4b', ['C4'])).toBe(true);
   });
+
+  it('keeps at least 90 of 95 stations within 80 m of real OSM rail polylines', () => {
+    const red = JSON.parse(fs.readFileSync('public/data/red-madrid.json', 'utf8'));
+    const vias = JSON.parse(fs.readFileSync('public/data/vias-madrid.geojson', 'utf8'));
+    const allPts: Array<[number, number]> = [];
+    for (const f of vias.features || []) {
+      for (const c of f.geometry?.coordinates || []) {
+        allPts.push(c);
+      }
+    }
+    let closeCount = 0;
+    for (const st of red.stations) {
+      const mx = 111320 * Math.cos((st.lat * Math.PI) / 180);
+      let minD = Infinity;
+      for (const [lon, lat] of allPts) {
+        const d = Math.hypot((lon - st.lon) * mx, (lat - st.lat) * 110540);
+        if (d < minD) minD = d;
+      }
+      if (minD <= 80) closeCount++;
+    }
+    expect(closeCount).toBeGreaterThanOrEqual(90);
+  });
 });
 
 describe('i18n & WebGL trainLayer', () => {

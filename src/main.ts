@@ -6,6 +6,9 @@ import {
   type SchematicStation,
   type SchematicTrain,
 } from './map';
+import { SoundEngine } from './audio/sound';
+import { getDayNightPalette, getDayPhase } from './real/daynight';
+import { WeatherRenderer } from './real/weather';
 
 interface IncidentDef {
   id: string;
@@ -55,12 +58,7 @@ export function getTimeBandLabel(minutes: number): string {
   return 'Noche';
 }
 
-export function getDayPhase(minutes: number): 'dawn' | 'day' | 'dusk' | 'night' {
-  if (minutes < 450) return 'dawn';
-  if (minutes < 1080) return 'day';
-  if (minutes < 1200) return 'dusk';
-  return 'night';
-}
+export { getDayPhase };
 
 export function migrateCareerSave(raw: Record<string, unknown>) {
   if (raw.version === 2) return raw;
@@ -301,10 +299,15 @@ async function bootstrap() {
     }
   });
 
+  const soundEngine = new SoundEngine();
+  const weatherRenderer = new WeatherRenderer();
+  const weatherCanvas = document.getElementById('weather-overlay') as HTMLCanvasElement | null;
+
   document.getElementById('toggle-weather')?.addEventListener('click', (e) => {
     weatherOn = !weatherOn;
     (e.currentTarget as HTMLButtonElement).classList.toggle('active', weatherOn);
     document.documentElement.setAttribute('data-weather', weatherOn ? 'rain' : 'clear');
+    weatherRenderer.setWeather(weatherOn ? 'rain' : 'clear');
     map.render();
   });
 
@@ -312,6 +315,8 @@ async function bootstrap() {
   let soundOn = false;
   document.getElementById('sound-toggle')?.addEventListener('click', (e) => {
     soundOn = !soundOn;
+    soundEngine.setEnabled(soundOn);
+    if (soundOn) soundEngine.play('click');
     (e.currentTarget as HTMLButtonElement).textContent = soundOn ? 'Audio: On' : 'Audio: Off';
   });
 
@@ -454,7 +459,14 @@ async function bootstrap() {
       const mins = snap.sim_minutes as number;
       clockEl.textContent = formatMinutes(mins);
       bandEl.textContent = getTimeBandLabel(mins);
-      document.documentElement.setAttribute('data-dayphase', getDayPhase(mins));
+      const phase = getDayPhase(mins);
+      document.documentElement.setAttribute('data-dayphase', phase);
+      const palette = getDayNightPalette(phase);
+      if (realMapEl) realMapEl.style.opacity = String(palette.ambientOpacity);
+      if (weatherCanvas) {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        weatherRenderer.render(weatherCanvas, reduced);
+      }
 
       if (timelineFill) {
         const pct = Math.max(0, Math.min(100, ((mins - 330) / (1440 - 330)) * 100));

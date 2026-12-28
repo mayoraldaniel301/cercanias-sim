@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SoundEngine } from './audio/sound';
 import { getDayNightPalette, getDayPhase } from './real/daynight';
 import { WeatherRenderer } from './real/weather';
+import { lineCorridorOffset, SERIES_SPECS } from './real/trains';
+import { fitNetworkBounds, flyToPoint } from './real/camera';
 
 describe('SoundEngine', () => {
   it('starts muted by default and clamps volume', () => {
@@ -35,5 +37,26 @@ describe('WeatherRenderer', () => {
     expect(w.getWeather()).toBe('snow');
     w.setWeather('clear');
     expect(w.getWeather()).toBe('clear');
+  });
+});
+
+describe('Real trains & camera', () => {
+  it('defines all 7 Renfe Cercanias series specs and corridor offsets', () => {
+    expect(Object.keys(SERIES_SPECS).length).toBe(7);
+    expect(SERIES_SPECS['450'].cars).toBe(6);
+    expect(lineCorridorOffset('C-1')).not.toBe(lineCorridorOffset('C-4'));
+  });
+
+  it('calls fitBounds and flyTo on camera helpers', () => {
+    let fitted = false;
+    let flown = false;
+    const mockMap = {
+      fitBounds: () => { fitted = true; },
+      flyTo: () => { flown = true; },
+    };
+    fitNetworkBounds(mockMap);
+    flyToPoint(mockMap, -3.69, 40.40);
+    expect(fitted).toBe(true);
+    expect(flown).toBe(true);
   });
 });

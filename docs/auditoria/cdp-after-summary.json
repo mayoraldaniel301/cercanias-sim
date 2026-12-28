@@ -1,0 +1,166 @@
+[
+  {
+    "id": "real-8x",
+    "view": "real",
+    "speed": "8x",
+    "hudBefore": "95 estaciones · 26 trenes activos",
+    "diag": {
+      "rafCount": 2818,
+      "measuredMs": 102663,
+      "fps": 27.4,
+      "avgFrameMs": 36.44,
+      "p95FrameMs": 66.7,
+      "maxFrameMs": 183.3,
+      "domMutations": 492,
+      "attrMutations": 172,
+      "setDataCalls": 0,
+      "triggerRepaintCalls": 1898,
+      "mapInfo": {
+        "center": {
+          "lng": -3.7994415413967317,
+          "lat": 40.45319840801548
+        },
+        "zoom": 10.2,
+        "webglLayer": true,
+        "webglTrainCount": 26,
+        "webglLastError": 0,
+        "hasTrainSource": false,
+        "renderedTrainCount": 26,
+        "renderedTrainSample": [
+          {
+            "id": "C1-1",
+            "lineShort": "C1",
+            "color": "#75B6E0",
+            "lon": -3.6288399696350098,
+            "lat": 40.48027420043945,
+            "active": true
+          },
+          {
+            "id": "C1-2",
+            "lineShort": "C1",
+            "color": "#75B6E0",
+            "lon": -3.6424801349639893,
+            "lat": 40.48142623901367,
+            "active": true
+          },
+          {
+            "id": "C10-3",
+            "lineShort": "C10",
+            "color": "#8DB92E",
+            "lon": -3.8793399333953857,
+            "lat": 40.51814270019531,
+            "active": true
+          },
+          {
+            "id": "C10-4",
+            "lineShort": "C10",
+            "color": "#8DB92E",
+            "lon": -3.923224925994873,
+            "lat": 40.56374740600586,
+            "active": true
+          },
+          {
+            "id": "C2-5",
+            "lineShort": "C2",
+            "color": "#008B4D",
+            "lon": -3.692560911178589,
+            "lat": 40.421016693115234,
+            "active": true
+          },
+          {
+            "id": "C2-6",
+            "lineShort": "C2",
+            "color": "#008B4D",
+            "lon": -3.205595016479492,
+            "lat": 40.62074279785156,
+            "active": true
+          }
+        ],
+        "layers": [
+          "background",
+          "water-reg",
+          "roads-major-reg",
+          "landuse-park",
+          "water",
+          "roads-minor",
+          "roads-major",
+          "buildings-3d",
+          "ign-pnoa-layer",
+          "hillshade-layer",
+          "cercanias-lines-casing",
+          "cercanias-lines-layer",
+          "cercanias-stations-layer"
+        ]
+      }
+    },
+    "traceAnalysis": {
+      "scriptMs": 11922.6,
+      "scriptAltMs": 11860.4,
+      "styleMs": 28,
+      "layoutMs": 82.5,
+      "paintMs": 373.3,
+      "commitMs": 644,
+      "gcMs": 62.6,
+      "gpuMs": 529.5,
+      "drawFrames": 291,
+      "counts": {
+        "FunctionCall": 1479,
+        "GPUTask": 1466,
+        "CommandBuffer::Flush": 1169,
+        "FireAnimationFrame": 1035,
+        "PrePaint": 526,
+        "Layerize": 379,
+        "Paint": 94,
+        "RasterTask": 76,
+        "UpdateLayoutTree": 58,
+        "Layout": 47,
+        "MinorGC": 8,
+        "MajorGC": 3
+      },
+      "topFuncs": [
+        {
+          "name": "FireAnimationFrame:FireAnimationFrame",
+          "totalMs": 11922.6
+        },
+        {
+          "name": "FunctionCall:https://mayoraldaniel301.github.io/cercanias-sim/assets/maplibre-gl-DAowx4NT.js",
+          "totalMs": 11370
+        },
+        {
+          "name": "FunctionCall:se",
+          "totalMs": 324.3
+        },
+        {
+          "name": "FunctionCall:handleWindowEvent",
+          "totalMs": 62.5
+        },
+        {
+          "name": "FunctionCall:tick",
+          "totalMs": 38.5
+        },
+        {
+          "name": "FunctionCall:listener",
+          "totalMs": 28.2
+        },
+        {
+          "name": "FunctionCall:handleEvent",
+          "totalMs": 25.8
+        },
+        {
+          "name": "FunctionCall:mouseListener",
+          "totalMs": 8.5
+        }
+      ]
+    },
+    "tracePath": "docs\\auditoria\\cdp-after-trace-real-8x.json",
+    "traceMB": "10.02",
+    "shotPath": "docs\\auditoria\\cdp-after-real-8x.png",
+    "consoleErrors": [],
+    "consoleWarnings": [
+      "[.WebGL-0x7404003e2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x7404003e2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x7404003e2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "[.WebGL-0x7404003e2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    ]
+  }
+]

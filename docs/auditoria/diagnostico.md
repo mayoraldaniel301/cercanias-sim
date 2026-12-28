@@ -30,7 +30,11 @@
 - **Causa raíz:** los márgenes excesivos impedían ocupar `>= 85 %` tras `Reset`, el haz central Atocha–Chamartín tenía poca separación lateral (`3.5` px) y las etiquetas centrales se pisaban (`Madrid-RecoletosSol`). Además faltaba diferenciar visualmente los niveles de detalle `25 % / 60 % / 95 %`.
 - **Solución:** `padX = 18, padY = 18` en `toScreen()`, separación de `5.0` en el haz central, abreviatura limpia en etiquetas centrales (`Recoletos`) con padding de colisión `10×16 px`, y validación geométrica de `0` tramos no octilineares en `esquema.json`.
 
-## 5. Mapa real, periferia, agua y prioridad de hover (`src/real-map.ts`)
+## 5. Mapa real, periferia, agua, HTTP Range PMTiles y prioridad de hover (`src/real-map.ts`)
+- **Medición de red en URL publicada (`?nocache=6&debug=1`):**
+  - `data/madrid.pmtiles`: `40` peticiones HTTP `206 Partial Content` (`Range`), **`2.724.360` bytes (`2,60 MB`)** transferidos (no se descarga el archivo completo).
+  - `data/madrid-regional.pmtiles`: `46` peticiones HTTP `206 Partial Content` (`Range`), **`4.285.111` bytes (`4,09 MB`)** transferidos.
+  - `assets/sim_core_bg-*.wasm`: `88.857` bytes; `data/vias-madrid-low.geojson`: `6.927` bytes.
 - **Causa raíz:**
   1. `water-reg` y `roads-major-reg` tenían `maxzoom: 12`, dejando vacía la periferia fuera del recuadro central al hacer `zoom >= 12`.
   2. El origen `protomaps` incluía polígonos `pmap:kind = "ocean"` que generaban triángulos azules sobre Madrid.

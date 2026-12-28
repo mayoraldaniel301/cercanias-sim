@@ -435,4 +435,27 @@ describe('Visual speed & real lateral track offset', () => {
     expect(out.inTunnel).toBe(true);
     expect(out.tunnelFactor).toBeCloseTo(0.35, 2);
   });
+
+  it('projects stations onto polyline in real meters and builds 100m curve speed buckets', async () => {
+    const { projectStationOntoPolylineMeters, buildCurveBuckets100m } = await import('./real/trains');
+    const poly = precomputePolyline([
+      [-3.7000, 40.4000],
+      [-3.7000, 40.4050],
+      [-3.6950, 40.4050],
+    ]);
+    // Estación proyectada a mitad del primer tramo (~276 m del inicio)
+    const d1 = projectStationOntoPolylineMeters(poly, -3.7000, 40.4025);
+    expect(d1).toBeGreaterThan(250);
+    expect(d1).toBeLessThan(300);
+    // Estación al final del segundo tramo (~970 m)
+    const d2 = projectStationOntoPolylineMeters(poly, -3.6950, 40.4050);
+    expect(d2).toBeCloseTo(poly.totalDistMeters, 0);
+
+    const buckets = buildCurveBuckets100m(poly);
+    expect(buckets.length).toBe(Math.max(1, Math.ceil(poly.totalDistMeters / 100)));
+    // En la esquina de 90° debe existir al menos un bucket con límite de curva < 120 km/h
+    const minCap = Math.min(...Array.from(buckets));
+    expect(minCap).toBeLessThan(120);
+    expect(minCap).toBeGreaterThanOrEqual(25);
+  });
 });

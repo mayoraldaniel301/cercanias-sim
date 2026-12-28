@@ -5,6 +5,11 @@ import { WeatherRenderer } from './real/weather';
 import { lineCorridorOffset, precomputePolyline, interpolateBinary, interpolateBinaryWithHeading, smoothSpeedCurve, SERIES_SPECS } from './real/trains';
 import { fitNetworkBounds, flyToPoint } from './real/camera';
 import { filterMadridVehicles, disabledLiveFeedAdapter } from './real/live-feed';
+import {
+  clampSpeedForViewport,
+  computeRealLateralOffsetDeg,
+  computeVisualSpeedPxPerSec,
+} from './real/visual-speed';
 
 describe('SoundEngine', () => {
   it('starts muted by default and clamps volume', () => {
@@ -232,5 +237,21 @@ describe('Red real ahora (GTFS-RT design)', () => {
     expect(filtered[0].id).toBe('VP_C1-MAD');
     const res = await disabledLiveFeedAdapter.fetchMadridVehicles(madridTrips, madridStops);
     expect(res.status).toBe('disabled');
+  });
+});
+
+describe('Visual speed & real lateral track offset', () => {
+  it('caps effective speed at high zoom so trains stay <= 150 px/s and sets ~2.5m rail offset at zoom >= 14', () => {
+    const cap16 = clampSpeedForViewport(8, 16, true);
+    expect(cap16.capped).toBe(true);
+    expect(computeVisualSpeedPxPerSec(100, cap16.effectiveSpeed, 16)).toBeLessThanOrEqual(150.1);
+
+    const def14 = computeVisualSpeedPxPerSec(100, 0.5, 14);
+    expect(def14).toBeGreaterThan(5);
+    expect(def14).toBeLessThan(30);
+
+    // A zoom 16, offset por sentido ~0.000028° (~2.4 m reales), no 32 m
+    const off16 = Math.abs(computeRealLateralOffsetDeg(0, 1, 16));
+    expect(off16).toBeLessThan(0.00004);
   });
 });

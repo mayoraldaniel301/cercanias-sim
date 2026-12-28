@@ -10,6 +10,11 @@ import { SoundEngine } from './audio/sound';
 import { getDayNightPalette, getDayPhase } from './real/daynight';
 import { WeatherRenderer } from './real/weather';
 import {
+  BASE_SIM_SEC_PER_REAL_SEC,
+  clampSpeedForViewport,
+  computeRealLateralOffsetDeg,
+} from './real/visual-speed';
+import {
   interpolateBinaryWithHeading,
   lineCorridorOffset,
   precomputePolyline,
@@ -380,7 +385,7 @@ async function bootstrap() {
       .join('')}</div>`;
   }
 
-  let speed = 1;
+  let speed = 0.5;
   let lastTime = performance.now();
   const setSimSpeed = (nextSpeed: number) => {
     if (speed === 0 && nextSpeed > 0) {
@@ -396,7 +401,7 @@ async function bootstrap() {
       setSimSpeed(Number(btn.dataset.speed || 0));
     });
   });
-  setSimSpeed(1);
+  setSimSpeed(0.5);
 
   // Persistencia de preferencias (tema, idioma)
   const PREFS_KEY = 'cercanias_sim_prefs_v1';
@@ -530,7 +535,8 @@ async function bootstrap() {
       const routeFrac = sharedTrains[o + 8];
       const dir = sharedTrains[o + 9] || 1;
       interpolateBinaryWithHeading(poly, routeFrac, interpScratch, dir);
-      const off = (lineOffsets[lIdx] || 0) + (dir * 0.00038);
+      const currentZoom = realMapHandle ? realMapHandle.map.getZoom() : 10.2;
+      const off = computeRealLateralOffsetDeg(lineOffsets[lIdx] || 0, dir, currentZoom);
       // Desplazamiento lateral perpendicular al rumbo de la vía
       const nx = Math.sin(interpScratch.heading);
       const ny = Math.cos(interpScratch.heading);
@@ -1104,6 +1110,9 @@ async function bootstrap() {
   const debugFpsSamples: number[] = [];
   let lastDebugPrint = 0;
 
+  const speedLimitBadge = document.getElementById('speed-limit-badge');
+  let lastSpeedCapText = '';
+
   let lastDomUpdate = 0;
   let lastRealRepaint = 0;
   let lastMins = -1;
@@ -1136,8 +1145,19 @@ async function bootstrap() {
     }
 
     if (speed > 0 && !document.hidden) {
-      // Escala realista (1x = 6 s sim/s real: fluido sin parecer un coche de carreras; 8x = 48 s sim/s real)
-      sim.step_f32(dt * 6.0 * speed);
+      const realVisible = Boolean(realMapHandle && realMapEl && !realMapEl.classList.contains('hidden'));
+      const curZoom = realVisible && realMapHandle ? realMapHandle.map.getZoom() : 10.2;
+      const { effectiveSpeed, capped } = clampSpeedForViewport(speed, curZoom, realVisible);
+      const capText = capped
+        ? (lang === 'en' ? `Zoom cap: ${effectiveSpeed.toFixed(2)}x (≤150 px/s)` : `Límite zoom: ${effectiveSpeed.toFixed(2)}x (≤150 px/s)`)
+        : '';
+      if (speedLimitBadge && capText !== lastSpeedCapText) {
+        lastSpeedCapText = capText;
+        speedLimitBadge.textContent = capText;
+        speedLimitBadge.classList.toggle('hidden', !capped);
+      }
+      // Escala realista (1x = 3 s sim/s real) con interpolación continua por fotograma
+      sim.step_f32(dt * BASE_SIM_SEC_PER_REAL_SEC * effectiveSpeed);
 
       const sharedTrains = sharedTrainsView.get(
         wasmMemory,

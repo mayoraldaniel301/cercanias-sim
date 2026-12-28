@@ -190,7 +190,12 @@ async function bootstrap() {
   map.setSchematic(schema.width, schema.height, schema.stations, schema.lines);
 
   if (legendEl) {
-    legendEl.innerHTML = schema.lines
+    const grouped = new Map<string, SchematicLine>();
+    for (const l of schema.lines) {
+      const base = l.id.replace(/[a-z]+$/i, '');
+      if (!grouped.has(base)) grouped.set(base, { ...l, id: base });
+    }
+    legendEl.innerHTML = Array.from(grouped.values())
       .map(
         (l) =>
           `<button type="button" class="legend-chip" data-line-toggle="${l.id}"><span class="legend-dot" style="background:${l.color}"></span>${l.id}</button>`
@@ -199,7 +204,10 @@ async function bootstrap() {
     legendEl.querySelectorAll<HTMLButtonElement>('[data-line-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
         btn.classList.toggle('off');
-        map.toggleLine(btn.dataset.lineToggle || '');
+        const base = btn.dataset.lineToggle || '';
+        for (const l of schema.lines) {
+          if (l.id.startsWith(base)) map.toggleLine(l.id);
+        }
       });
     });
   }
@@ -233,6 +241,8 @@ async function bootstrap() {
   const viewSchBtn = document.getElementById('view-schematic');
   const viewRealBtn = document.getElementById('view-real');
   let realMapLoaded = false;
+  let realMapInstance: unknown = null;
+  let updateRealTrainsFn: ((m: unknown, t: Array<{ id: string; lineShort: string; color: string; lon: number; lat: number; active: boolean }>) => void) | null = null;
 
   viewSchBtn?.addEventListener('click', () => {
     realMapEl?.classList.add('hidden');
@@ -248,13 +258,14 @@ async function bootstrap() {
     viewSchBtn?.classList.remove('active');
     if (!realMapLoaded && realMapEl) {
       realMapLoaded = true;
-      const [netRes, { mountRealMap }] = await Promise.all([
+      const [netRes, { mountRealMap, updateRealTrains }] = await Promise.all([
         fetch('./data/red-madrid.json'),
         import('./real-map'),
       ]);
+      updateRealTrainsFn = updateRealTrains;
       const netData = await netRes.json();
       const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      await mountRealMap(realMapEl, netData, curTheme, (name) => {
+      realMapInstance = await mountRealMap(realMapEl, netData, curTheme, (name) => {
         renderStationPanel({ id: name, name, x: 0, y: 0, hub: true, waiting: 0 });
       });
     }
@@ -445,6 +456,19 @@ async function bootstrap() {
       }
 
       map.updateTrains(trainsView, waitingMap);
+      if (realMapInstance && updateRealTrainsFn && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) {
+        updateRealTrainsFn(
+          realMapInstance,
+          trainsView.map((t) => ({
+            id: t.id,
+            lineShort: t.lineShort,
+            color: t.color,
+            lon: -3.7038 + ((t.x - 600) / 1200) * 0.4,
+            lat: 40.4168 - ((t.y - 400) / 800) * 0.3,
+            active: t.active,
+          }))
+        );
+      }
     }
 
     requestAnimationFrame(loop);

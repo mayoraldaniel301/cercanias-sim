@@ -323,6 +323,9 @@ export class NetworkMap {
         const clash = placed.some((b) => Math.abs(b.x - lx) < Math.max(w, b.w) + 8 && Math.abs(b.y - ly) < 15);
         if (!clash || selected) {
           placed.push({ x: lx, y: ly, w });
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = isDark ? '#0b1120' : '#f8fafc';
+          ctx.strokeText(s.name, lx, ly);
           ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
           ctx.fillText(s.name, lx, ly);
         }

@@ -93,8 +93,8 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.waitForTimeout(3000);
     console.log('REAL MAP ERRORS:', errors);
     await page.waitForFunction(() => {
-      const m = (window as unknown as { __map?: { loaded: () => boolean } }).__map;
-      return Boolean(m && m.loaded());
+      const m = (window as unknown as { __map?: { isStyleLoaded: () => boolean } }).__map;
+      return Boolean(m && m.isStyleLoaded());
     }, { timeout: 15000 });
 
     const diag = await page.evaluate(() => {

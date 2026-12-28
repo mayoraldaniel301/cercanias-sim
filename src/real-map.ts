@@ -18,6 +18,23 @@ export function interpolateOnPolyline(coords: Array<[number, number]>, t: number
   return [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
 }
 
+export function updateRealTrains(
+  map: unknown,
+  trains: Array<{ id: string; lineShort: string; color: string; lon: number; lat: number; active: boolean }>
+) {
+  const m = map as { getSource?: (id: string) => { setData?: (d: unknown) => void } | undefined };
+  const src = m.getSource?.('cercanias-trains');
+  if (!src?.setData) return;
+  const features = trains
+    .filter((t) => t.active)
+    .map((t) => ({
+      type: 'Feature',
+      properties: { id: t.id, lineShort: t.lineShort, color: t.color },
+      geometry: { type: 'Point', coordinates: [t.lon, t.lat] },
+    }));
+  src.setData({ type: 'FeatureCollection', features });
+}
+
 let protocolAdded = false;
 
 export function buildPmtilesStyle(theme: 'light' | 'dark') {
@@ -195,6 +212,46 @@ export async function mountRealMap(
       const name = e.features?.[0]?.properties?.name;
       if (name) onSelectStation(String(name));
     });
+
+    // Capa opcional Satélite PNOA (IGN, CC BY 4.0) y Relieve Terrarium (AWS Open Data)
+    try {
+      map.addSource('ign-pnoa', {
+        type: 'raster',
+        tiles: [
+          'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
+        ],
+        tileSize: 256,
+        attribution: 'PNOA © Instituto Geográfico Nacional de España, CC BY 4.0',
+      });
+      map.addLayer(
+        {
+          id: 'ign-pnoa-layer',
+          type: 'raster',
+          source: 'ign-pnoa',
+          layout: { visibility: 'none' },
+        },
+        'cercanias-lines-casing'
+      );
+
+      map.addSource('terrarium-dem', {
+        type: 'raster-dem',
+        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+        tileSize: 256,
+        encoding: 'terrarium',
+      });
+      map.addLayer(
+        {
+          id: 'hillshade-layer',
+          type: 'hillshade',
+          source: 'terrarium-dem',
+          layout: { visibility: 'none' },
+          paint: { 'hillshade-exaggeration': 0.35 },
+        },
+        'cercanias-lines-casing'
+      );
+    } catch {
+      // Si falla la red, el mapa sigue funcionando offline con PMTiles
+    }
   });
 
   return map;

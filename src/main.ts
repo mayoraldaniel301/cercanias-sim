@@ -17,6 +17,7 @@ import {
   lineCorridorOffset,
   precomputePolyline,
   samplePolylineAtDistanceMeters,
+  SERIES_ORDER,
   SERIES_SPECS,
   type PrecomputedPolyline,
   type TrainSeries,
@@ -53,16 +54,28 @@ interface SchemaData {
   lines: SchematicLine[];
 }
 
-const SERIES_LIST = ['446', '447', '450', '465'];
-const SERIES_IMAGE: Record<string, string> = {
-  '446': './img/renfe/serie-446.jpg',
-  '447': './img/renfe/serie-447.jpg',
-  '450': './img/renfe/serie-450.jpg',
-  '451': './img/renfe/serie-451.svg',
-  '464': './img/renfe/serie-464.svg',
-  '465': './img/renfe/serie-465.svg',
-  '470': './img/renfe/serie-470.svg',
-};
+const SERIES_LIST = ['446', '447', '450', '451', '453', '463', '464', '465'];
+
+function buildSeriesProfileSvg(series: string, color: string, doubleDeck: boolean, doors: number): string {
+  const winRows = doubleDeck
+    ? `<rect x="44" y="24" width="212" height="10" rx="2" fill="#0f172a"/><rect x="44" y="40" width="212" height="10" rx="2" fill="#0f172a"/>`
+    : `<rect x="44" y="30" width="212" height="14" rx="2" fill="#0f172a"/>`;
+  const doorMarks = Array.from({ length: doors }, (_, idx) => {
+    const dx = 62 + (idx * 180) / doors;
+    return `<rect x="${dx}" y="26" width="12" height="36" rx="1.5" fill="#475569"/>`;
+  }).join('');
+  return `<svg class="train-photo" viewBox="0 0 300 92" width="300" height="92" role="img" aria-label="Ilustración propia serie ${series}" style="background:#0b1120;border-radius:10px;border:1px solid #1e293b">
+    <line x1="8" y1="74" x2="292" y2="74" stroke="#475569" stroke-width="3"/>
+    <path d="M120 18 L138 8 L156 18" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="20" y="18" width="260" height="48" rx="12" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+    <rect x="22" y="52" width="256" height="8" fill="${color}"/>
+    ${winRows}
+    ${doorMarks}
+    <circle cx="48" cy="70" r="5" fill="#1e293b"/><circle cx="72" cy="70" r="5" fill="#1e293b"/>
+    <circle cx="228" cy="70" r="5" fill="#1e293b"/><circle cx="252" cy="70" r="5" fill="#1e293b"/>
+    <circle cx="274" cy="54" r="3" fill="#fef08a"/><circle cx="26" cy="54" r="3" fill="#ef4444"/>
+  </svg>`;
+}
 
 export function formatMinutes(totalMinutes: number): string {
   const h = Math.floor(totalMinutes / 60) % 24;
@@ -118,12 +131,17 @@ async function bootstrap() {
 
   const wasmExports = await initWasm();
   const wasmMemory = wasmExports.memory;
-  const [schemaRes, incRes] = await Promise.all([
+  const [schemaRes, incRes, rollingRes] = await Promise.all([
     fetch('./data/esquema.json'),
     fetch('./data/incidencias.json'),
+    fetch('./data/material-rodante.json').catch(() => null),
   ]);
   const schema: SchemaData = await schemaRes.json();
   const incData: { incidents: IncidentDef[] } = await incRes.json();
+  const rollingCatalog = rollingRes && rollingRes.ok
+    ? ((await rollingRes.json()) as { series?: Array<{ id: string; name: string; cars: number; carLengthM: number; totalLengthM: number; capacity: number; maxSpeedKmh: number; accelMps2: number; doorsPerSide: number; doubleDeck: boolean }> }).series ?? []
+    : [];
+  const rollingById = new Map(rollingCatalog.map((s) => [s.id, s]));
 
   const sim = new Simulation(2026n, 330);
   for (const s of schema.stations) {
@@ -163,7 +181,9 @@ async function bootstrap() {
     );
     for (let k = 0; k < 2; k++) {
       const series = SERIES_LIST[trainIdx % SERIES_LIST.length];
-      const cap = series === '450' ? 1200 : 900;
+      const cat = rollingById.get(series);
+      const spec = SERIES_SPECS[series as TrainSeries];
+      const cap = cat?.capacity ?? spec?.capacity ?? 750;
       const tid = `${line.id}-${trainIdx + 1}`;
       trainIdx++;
       trainMeta.push({ id: tid, lineShort: line.id, lineIdx: lIdx, series, capacity: cap });
@@ -286,7 +306,6 @@ async function bootstrap() {
     selectedTrainObj = t;
     const resolvedIdx = idx >= 0 ? idx : preallocatedTrains.findIndex((x) => x.id === t.id);
     if (resolvedIdx >= 0) selectedRealTrainIdx = resolvedIdx;
-    const imgSrc = SERIES_IMAGE[t.series] || './img/renfe/serie-446.jpg';
     let td: {
       speed_kmh?: number;
       dwell_remaining_sec?: number;
@@ -310,16 +329,25 @@ async function bootstrap() {
     const occColor = occPct > 85 ? '#ef4444' : occPct > 60 ? '#f59e0b' : '#22c55e';
     const delaySec = td.delay_sec ?? t.delaySec;
     const delayTxt = delaySec >= 60 ? `+${Math.round(delaySec / 60)} min` : delaySec > 0 ? `+${delaySec} s` : 'En hora';
-    const seriesName = t.series === '465' || t.series === '464' ? `${t.series} Civia` : t.series;
+    const spec = SERIES_SPECS[t.series as TrainSeries];
+    const cat = rollingById.get(t.series);
+    const seriesName = cat?.name || spec?.name || t.series;
+    const carsN = cat?.cars ?? spec?.cars ?? 3;
+    const totalLenM = cat?.totalLengthM ?? spec?.lengthM ?? 76;
+    const accelVal = cat?.accelMps2 ?? spec?.accelMps2 ?? 1.0;
+    const doubleDeck = cat?.doubleDeck ?? spec?.doubleDeck ?? false;
+    const doors = cat?.doorsPerSide ?? spec?.doorsPerSide ?? 2;
+    const svgSprite = buildSeriesProfileSvg(t.series, t.color || '#e30613', doubleDeck, doors);
 
     inspectorEl.innerHTML = `
       <h2>Tren ${t.id} (${t.lineShort})</h2>
-      <img class="train-photo" src="${imgSrc}" alt="Tren serie ${t.series}" width="320" height="180" loading="lazy" />
+      ${svgSprite}
       <div class="occ-bar" role="progressbar" aria-label="Ocupación" aria-valuenow="${occPct}" aria-valuemin="0" aria-valuemax="100">
         <div id="train-occ-bar" class="occ-bar-fill" style="width:${occPct}%;background:${occColor}"></div>
       </div>
       <div class="kv-list">
         <div class="kv-row"><span>Serie</span><strong>${seriesName}</strong></div>
+        <div class="kv-row"><span>Composición</span><strong>${carsN} coches · ${totalLenM} m · ${accelVal.toFixed(2)} m/s²</strong></div>
         <div class="kv-row"><span>Velocidad</span><strong id="train-speed-val">${speedTxt}</strong></div>
         <div class="kv-row"><span>Destino</span><strong id="train-dest-val">${td.destination || '-'}</strong></div>
         <div class="kv-row"><span>Próxima parada</span><strong id="train-next-val">${td.next_station || '-'}</strong></div>
@@ -571,12 +599,16 @@ async function bootstrap() {
       realTrainsBuf[base + 4] = sharedTrains[o + 5];
       realTrainsBuf[base + 5] = status;
 
-      // Muestreo articulado individual por coche sobre la polilínea real
+      // Muestreo articulado individual por coche según longitud real de su serie
       const sKey = trainMeta[i]?.series as TrainSeries | undefined;
-      const cars = sKey && SERIES_SPECS[sKey] ? SERIES_SPECS[sKey].cars : 4;
+      const spec = sKey ? SERIES_SPECS[sKey] : undefined;
+      const seriesIdx = sKey ? Math.max(0, SERIES_ORDER.indexOf(sKey)) : 0;
+      const rowIdx = lIdx * SERIES_ORDER.length + seriesIdx;
+      const cars = spec ? spec.cars : 4;
+      const carLenM = spec ? spec.carLengthM : 21.0;
       const occ = sharedTrains[o + 5];
       const sel = i === selectedRealTrainIdx ? 1.0 : 0.0;
-      const carStepM = 21.5;
+      const carStepM = carLenM + 1.2;
       for (let c = 0; c < cars; c++) {
         const carDistM = headDistM - dir * (c * carStepM);
         samplePolylineAtDistanceMeters(poly, carDistM, dir, lateralMeters, carScratch);
@@ -586,10 +618,11 @@ async function bootstrap() {
         realCarsBuf[cb] = (carScratch.lon + 180) / 360;
         realCarsBuf[cb + 1] = 0.5 - Math.log((1 + cSin) / (1 - cSin)) * invTwoPi;
         realCarsBuf[cb + 2] = carScratch.heading;
-        realCarsBuf[cb + 3] = lIdx;
+        realCarsBuf[cb + 3] = rowIdx;
         realCarsBuf[cb + 4] = c === 0 ? 1 : c === cars - 1 ? 3 : 2;
         realCarsBuf[cb + 5] = occ;
         realCarsBuf[cb + 6] = sel;
+        realCarsBuf[cb + 7] = carLenM;
         realCarCount++;
       }
     }
@@ -1079,6 +1112,28 @@ async function bootstrap() {
     if (career.budgetM >= 4.5) {
       career.budgetM -= 4.5;
       career.fleet += 1;
+      saveCareer();
+      renderCareer();
+    }
+  });
+  document.getElementById('career-retire-old')?.addEventListener('click', () => {
+    if (career.budgetM >= 3.5) {
+      career.budgetM -= 3.5;
+      let replaced = 0;
+      for (let i = 0; i < trainMeta.length; i++) {
+        if (trainMeta[i].series === '446' || trainMeta[i].series === '450') {
+          const nextSer = replaced % 2 === 0 ? '465' : '453';
+          trainMeta[i].series = nextSer;
+          trainMeta[i].capacity = SERIES_SPECS[nextSer].capacity;
+          preallocatedTrains[i].series = nextSer;
+          preallocatedTrains[i].capacity = SERIES_SPECS[nextSer].capacity;
+          replaced++;
+        }
+      }
+      career.worksLevel += 1;
+      career.lastEval = lang === 'en'
+        ? `Fleet renewed (${replaced} units → 465/453)`
+        : `Flota renovada (${replaced} uds → 465/453)`;
       saveCareer();
       renderCareer();
     }

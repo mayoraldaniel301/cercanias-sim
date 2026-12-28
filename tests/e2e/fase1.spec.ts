@@ -77,6 +77,8 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await expect(page.locator('#career-body')).toContainText('Año 1');
     await page.locator('#career-next-year').click();
     await expect(page.locator('#career-body')).toContainText('Año 2');
+    await page.locator('#career-retire-old').click();
+    await expect(page.locator('#career-body')).toContainText('Flota renovada');
   });
 
   test('abre el mapa real con PMTiles y dibuja trenes WebGL sin errores', async ({ page }) => {

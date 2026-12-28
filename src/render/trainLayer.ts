@@ -1,4 +1,5 @@
 import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl';
+import { SERIES_ORDER, SERIES_SPECS, type SeriesSpec } from './trains-reexport';
 
 export interface LineAtlasSpec {
   id: string;
@@ -12,10 +13,10 @@ export interface LineAtlasSpec {
  */
 export const REAL_TRAIN_STRIDE = 6;
 /**
- * Stride de realCarsBuf: 7 floats por coche individual muestreado sobre la polilínea:
- * [mercX, mercY, headingRad, lineIdx, colIdx (1=cabeza,2=intermedio,3=cola), occPct, selected]
+ * Stride de realCarsBuf: 8 floats por coche individual muestreado sobre la polilínea:
+ * [mercX, mercY, headingRad, rowIdx, colIdx (1=cabeza,2=intermedio,3=cola), occPct, selected, carLenM]
  */
-export const REAL_CAR_STRIDE = 7;
+export const REAL_CAR_STRIDE = 8;
 
 export interface SharedTrainLayerProvider {
   getRealTrainsBuffer: () => Float32Array;
@@ -80,10 +81,11 @@ function drawDetailedCoach(
   cx: number,
   cy: number,
   color: string,
-  kind: 'lead' | 'mid' | 'tail'
+  kind: 'lead' | 'mid' | 'tail',
+  spec: SeriesSpec
 ) {
   const cw = 104;
-  const ch = 42;
+  const ch = spec.doubleDeck ? 46 : 42;
   const x = cx - cw * 0.5;
   const y = cy - ch * 0.5;
   const r = kind === 'mid' ? 6 : 11;
@@ -95,7 +97,7 @@ function drawDetailedCoach(
   ctx.roundRect(x - 1, y + 4, cw + 2, ch, r);
   ctx.fill();
 
-  // Contorno fino para separar el coche del balasto/suelo
+  // Contorno fino para separar el coche del suelo
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
   ctx.roundRect(x - 2, y - 2, cw + 4, ch + 4, r + 1);
@@ -111,41 +113,52 @@ function drawDetailedCoach(
   ctx.roundRect(x, y, cw, ch, r);
   ctx.fill();
 
-  // Bogies visibles en ambos extremos (zoom alto)
+  // Bogies visibles en ambos extremos
   ctx.fillStyle = '#1e293b';
   ctx.fillRect(x + 12, y - 2, 18, 3);
   ctx.fillRect(x + cw - 30, y - 2, 18, 3);
   ctx.fillRect(x + 12, y + ch - 1, 18, 3);
   ctx.fillRect(x + cw - 30, y + ch - 1, 18, 3);
 
-  // Franja lateral del color de la línea
+  // Franja lateral del color de la línea (sin logos ni marcas de terceros)
   ctx.fillStyle = color;
-  ctx.fillRect(x + 3, y + 5, cw - 6, 6);
-  ctx.fillRect(x + 3, y + ch - 11, cw - 6, 6);
+  ctx.fillRect(x + 3, y + 5, cw - 6, 5.5);
+  ctx.fillRect(x + 3, y + ch - 10.5, cw - 6, 5.5);
 
-  // Techo metálico con brillo longitudinal
-  const roofGrad = ctx.createLinearGradient(x, y + 12, x, y + ch - 12);
+  // Techo metálico con brillo longitudinal (dos pisos muestra doble fila de ventanillas altas)
+  const roofGrad = ctx.createLinearGradient(x, y + 11, x, y + ch - 11);
   roofGrad.addColorStop(0, '#cbd5e1');
   roofGrad.addColorStop(0.45, '#ffffff');
   roofGrad.addColorStop(1, '#94a3b8');
   ctx.fillStyle = roofGrad;
-  ctx.fillRect(x + 8, y + 13, cw - 16, ch - 26);
+  ctx.fillRect(x + 8, y + 12, cw - 16, ch - 24);
 
-  // Ventanas laterales oscuras con marco y puertas
+  // Ventanas laterales según serie
   ctx.fillStyle = '#0f172a';
-  const winStart = kind === 'tail' ? x + 22 : x + 10;
-  const winEnd = kind === 'lead' ? x + cw - 24 : x + cw - 10;
-  for (let wx = winStart; wx + 10 <= winEnd; wx += 14) {
-    ctx.fillRect(wx, y + 3, 9, 4);
-    ctx.fillRect(wx, y + ch - 7, 9, 4);
+  const winStart = kind === 'tail' ? x + 20 : x + 10;
+  const winEnd = kind === 'lead' ? x + cw - 22 : x + cw - 10;
+  const winCount = Math.max(4, spec.windowsPerSide);
+  const stepW = (winEnd - winStart) / winCount;
+  for (let w = 0; w < winCount; w++) {
+    const wx = winStart + w * stepW;
+    ctx.fillRect(wx, y + 2.5, Math.max(4, stepW - 3), 3.5);
+    ctx.fillRect(wx, y + ch - 6, Math.max(4, stepW - 3), 3.5);
+    if (spec.doubleDeck) {
+      ctx.fillRect(wx, y + 11.5, Math.max(4, stepW - 3), 2.5);
+      ctx.fillRect(wx, y + ch - 14, Math.max(4, stepW - 3), 2.5);
+    }
   }
-  // Puertas de acceso dobles en el centro
+
+  // Puertas según serie (3 por costado en 446/447, 2 en 450/Civia)
   ctx.fillStyle = '#475569';
-  ctx.fillRect(cx - 5, y + 2, 10, 8);
-  ctx.fillRect(cx - 5, y + ch - 10, 10, 8);
+  const doors = Math.max(2, spec.doorsPerSide);
+  for (let d = 0; d < doors; d++) {
+    const dx = x + 18 + ((cw - 36) * (d + 0.5)) / doors - 4;
+    ctx.fillRect(dx, y + 1.5, 8, 7.5);
+    ctx.fillRect(dx, y + ch - 9, 8, 7.5);
+  }
 
   if (kind === 'lead') {
-    // Parabrisas panorámico en proa (+X) y faros delanteros encendidos
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.roundRect(x + cw - 18, y + 6, 12, ch - 12, 4);
@@ -155,7 +168,6 @@ function drawDetailedCoach(
     ctx.arc(x + cw - 4, y + 10, 3.2, 0, Math.PI * 2);
     ctx.arc(x + cw - 4, y + ch - 10, 3.2, 0, Math.PI * 2);
     ctx.fill();
-    // Pantógrafo articulado sobre el techo
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -166,7 +178,6 @@ function drawDetailedCoach(
     ctx.lineTo(x + 32, cy + 8);
     ctx.stroke();
   } else if (kind === 'tail') {
-    // Cabina trasera (-X) con faros traseros rojos
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.roundRect(x + 6, y + 6, 12, ch - 12, 4);
@@ -182,66 +193,73 @@ function drawDetailedCoach(
 
 function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
   const count = Math.max(1, lines.length);
+  const seriesCount = SERIES_ORDER.length;
+  const totalRows = count * seriesCount;
   const canvas = document.createElement('canvas');
   canvas.width = ATLAS_CELL_W * ATLAS_COLS;
-  canvas.height = ATLAS_CELL_H * count;
+  canvas.height = ATLAS_CELL_H * totalRows;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  lines.forEach((line, idx) => {
-    const y0 = idx * ATLAS_CELL_H;
+  lines.forEach((line, lIdx) => {
     const color = line.color || '#e30613';
     const textColor = isLightColor(color) ? '#0f172a' : '#ffffff';
-    const cy = y0 + ATLAS_CELL_H * 0.5;
 
-    // Columna 0: Cápsula estilizada (zoom general < 13.5) con volumen, cabina blanca e insignia
-    const cx0 = ATLAS_CELL_W * 0.5;
-    const sw = 106;
-    const sh = 44;
-    const sx = cx0 - sw * 0.5;
-    const sy = cy - sh * 0.5;
-    ctx.save();
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
-    ctx.beginPath();
-    ctx.roundRect(sx, sy + 3, sw, sh, 15);
-    ctx.fill();
+    SERIES_ORDER.forEach((sId, sIdx) => {
+      const row = lIdx * seriesCount + sIdx;
+      const y0 = row * ATLAS_CELL_H;
+      const cy = y0 + ATLAS_CELL_H * 0.5;
+      const spec = SERIES_SPECS[sId];
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(sx - 2.5, sy - 2.5, sw + 5, sh + 5, 17);
-    ctx.fill();
+      // Columna 0: Vista superior cápsula para zoom bajo
+      const cx0 = ATLAS_CELL_W * 0.5;
+      const sw = 106;
+      const sh = spec.doubleDeck ? 46 : 42;
+      const sx = cx0 - sw * 0.5;
+      const sy = cy - sh * 0.5;
+      ctx.save();
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+      ctx.beginPath();
+      ctx.roundRect(sx, sy + 3, sw, sh, 15);
+      ctx.fill();
 
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(sx, sy, sw, sh, 14);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(sx + 10, sy + 3, sw - 32, 8);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(sx - 2.5, sy - 2.5, sw + 5, sh + 5, 17);
+      ctx.fill();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(sx + sw - 22, sy + 4, 18, sh - 8, 8);
-    ctx.fill();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(sx, sy, sw, sh, 14);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.20)';
+      ctx.fillRect(sx + 10, sy + 3, sw - 32, 8);
 
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.arc(sx + sw - 9, cy, 3.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.arc(sx + 5, cy, 3, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(sx + sw - 22, sy + 4, 18, sh - 8, 8);
+      ctx.fill();
 
-    ctx.fillStyle = textColor;
-    ctx.font = line.id.length >= 3 ? '800 18px system-ui, sans-serif' : '800 22px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(line.id, cx0 - 9, cy + 1);
-    ctx.restore();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(sx + sw - 9, cy, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(sx + 5, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
 
-    drawDetailedCoach(ctx, ATLAS_CELL_W * 1.5, cy, color, 'lead');
-    drawDetailedCoach(ctx, ATLAS_CELL_W * 2.5, cy, color, 'mid');
-    drawDetailedCoach(ctx, ATLAS_CELL_W * 3.5, cy, color, 'tail');
+      ctx.fillStyle = textColor;
+      ctx.font = line.id.length >= 3 ? '800 18px system-ui, sans-serif' : '800 22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(line.id, cx0 - 9, cy + 1);
+      ctx.restore();
+
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 1.5, cy, color, 'lead', spec);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 2.5, cy, color, 'mid', spec);
+      drawDetailedCoach(ctx, ATLAS_CELL_W * 3.5, cy, color, 'tail', spec);
+    });
   });
 
   return canvas;
@@ -346,6 +364,8 @@ export function createTrainCustomLayer(
   let lastRenderedCount = 0;
   let lastGlError = 0;
   const lineCount = Math.max(1, lines.length);
+  const seriesCount = SERIES_ORDER.length;
+  const totalRows = lineCount * seriesCount;
 
   return {
     id: 'cercanias-trains-webgl',
@@ -443,7 +463,7 @@ export function createTrainCustomLayer(
         maxMercY = sy;
       }
 
-      const vStep = 1 / lineCount;
+      const vStep = 1 / totalRows;
       let visibleTrains = 0;
       let totalQuads = 0;
       let cursor = 0;
@@ -518,9 +538,8 @@ export function createTrainCustomLayer(
       if (isConvoy && provider.getRealCarsBuffer && provider.getCarCount) {
         const carsBuf = provider.getRealCarsBuffer();
         const carCount = provider.getCarCount();
-        // Proporciones reales: coche 20 m largo × ~4.2 m ancho según metros/px del zoom actual
+        // Proporciones reales por coche según serie (19.6 m – 26.6 m)
         const mPerPx = (40075016.68 * 0.7613) / worldSize;
-        const carLenPx = Math.max(15, Math.min(44, 20.0 / mPerPx));
         const carWidPx = Math.max(6.5, Math.min(14, 4.2 / mPerPx));
         for (let i = 0; i < carCount; i++) {
           const b = i * REAL_CAR_STRIDE;
@@ -532,13 +551,15 @@ export function createTrainCustomLayer(
           const heading = carsBuf[b + 2];
           const cosH = Math.cos(heading);
           const sinH = Math.sin(heading);
-          const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(carsBuf[b + 3])));
+          const rowIdx = Math.max(0, Math.min(totalRows - 1, Math.round(carsBuf[b + 3])));
           const colIdx = Math.max(1, Math.min(3, Math.round(carsBuf[b + 4])));
           const occ = carsBuf[b + 5];
           const sel = carsBuf[b + 6];
+          const carLenM = carsBuf[b + 7] || 20.0;
+          const carLenPx = Math.max(14, Math.min(54, carLenM / mPerPx));
           const scale = sel > 0.5 ? 1.15 : 1.0;
-          const vTop = lineIdx * vStep;
-          const vBot = (lineIdx + 1) * vStep;
+          const vTop = rowIdx * vStep;
+          const vBot = (rowIdx + 1) * vStep;
           pushQuad(
             mercX,
             mercY,
@@ -606,8 +627,8 @@ export function createTrainCustomLayer(
           const occ = buf[base + 4];
           const sel = i === selectedIdx ? 1.0 : 0.0;
           const scale = sel > 0.5 ? 1.2 : 1.0;
-          const vTop = lineIdx * vStep;
-          const vBot = (lineIdx + 1) * vStep;
+          const vTop = (lineIdx * seriesCount) * vStep;
+          const vBot = (lineIdx * seriesCount + 1) * vStep;
 
           if (!isConvoy) {
             pushQuad(

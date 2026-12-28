@@ -47,8 +47,8 @@ describe('WeatherRenderer', () => {
 });
 
 describe('Real trains & camera', () => {
-  it('defines all 7 Renfe Cercanias series specs and corridor offsets for hyphenated and unhyphenated names', () => {
-    expect(Object.keys(SERIES_SPECS).length).toBe(7);
+  it('defines all 8 Renfe Cercanias series specs and corridor offsets for hyphenated and unhyphenated names', () => {
+    expect(Object.keys(SERIES_SPECS).length).toBe(8);
     expect(SERIES_SPECS['450'].cars).toBe(6);
     expect(lineCorridorOffset('C-1')).not.toBe(lineCorridorOffset('C-4'));
     expect(lineCorridorOffset('C1')).toBe(lineCorridorOffset('C-1'));
@@ -313,5 +313,25 @@ describe('Visual speed & real lateral track offset', () => {
         }
       }
     }
+  });
+
+  it('validates material-rodante.json catalog (446..465) and matching simulator capacities', () => {
+    const cat = JSON.parse(fs.readFileSync('public/data/material-rodante.json', 'utf8'));
+    const ids = (cat.series || []).map((s: { id: string }) => s.id);
+    expect(ids).toEqual(['446', '447', '450', '451', '453', '463', '464', '465']);
+    for (const s of cat.series) {
+      expect(s.name.length).toBeGreaterThan(3);
+      expect(s.cars).toBeGreaterThanOrEqual(3);
+      expect(s.carLengthM).toBeGreaterThan(15);
+      expect(s.capacity).toBeGreaterThan(500);
+      expect(s.maxSpeedKmh).toBeGreaterThanOrEqual(100);
+      expect(s.accelMps2).toBeGreaterThan(0.5);
+      expect(s.source.length).toBeGreaterThan(10);
+      expect(SERIES_SPECS[s.id as keyof typeof SERIES_SPECS].capacity).toBe(s.capacity);
+    }
+    const html = fs.readFileSync('index.html', 'utf8');
+    expect(html).toContain('Proyecto no oficial; no está vinculado a Renfe ni a Adif');
+    const readme = fs.readFileSync('README.md', 'utf8');
+    expect(readme).toContain('Proyecto no oficial; no está vinculado a Renfe ni a Adif');
   });
 });

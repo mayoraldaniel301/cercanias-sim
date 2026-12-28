@@ -1,13 +1,24 @@
 use crate::{LineDef, Station, Train};
 use std::collections::HashMap;
 
-/// Velocidad máxima por serie de Cercanías (datos estimados de operación).
+/// Velocidad máxima por serie de Cercanías (datos técnicos de material-rodante.json).
 pub fn series_max_speed_kmh(series: &str) -> f32 {
     match series {
         "446" => 100.0,
-        "447" | "464" | "465" => 120.0,
-        "450" | "451" | "470" => 140.0,
+        "447" | "463" | "464" | "465" => 120.0,
+        "450" | "451" | "453" | "470" => 140.0,
         _ => 100.0,
+    }
+}
+
+/// Aceleración de arranque por serie (m/s²).
+pub fn series_accel_mps2(series: &str) -> f32 {
+    match series {
+        "450" => 0.80,
+        "451" => 0.85,
+        "446" | "447" => 1.00,
+        "453" | "463" | "464" | "465" => 1.10,
+        _ => 1.00,
     }
 }
 
@@ -276,9 +287,9 @@ pub fn step_trains_dt(
             }
         }
 
-        // Avance físico real con límite de aceleración (~1.2 m/s² -> 4.32 km/h por segundo) para evitar saltos
+        // Avance físico real con límite de aceleración propio de la serie
         let desired_speed = compute_speed_kmh(train.progress_to_next, target_max, 0);
-        let max_dv = (4.32 * delta_sec).max(2.5);
+        let max_dv = (series_accel_mps2(&train.series) * 3.6 * delta_sec).max(2.5);
         let diff = desired_speed - train.speed_kmh;
         train.speed_kmh = if diff.abs() > max_dv {
             (train.speed_kmh + diff.signum() * max_dv).clamp(0.0, target_max)
@@ -436,7 +447,11 @@ mod tests {
         assert_eq!(series_max_speed_kmh("446"), 100.0);
         assert_eq!(series_max_speed_kmh("447"), 120.0);
         assert_eq!(series_max_speed_kmh("450"), 140.0);
+        assert_eq!(series_max_speed_kmh("453"), 140.0);
+        assert_eq!(series_max_speed_kmh("463"), 120.0);
         assert_eq!(series_max_speed_kmh("465"), 120.0);
+        assert_eq!(series_accel_mps2("450"), 0.80);
+        assert_eq!(series_accel_mps2("465"), 1.10);
     }
 
     #[test]

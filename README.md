@@ -2,7 +2,7 @@
 
 Simulador web de gestión de la red de Cercanías Madrid, con motor determinista en **Rust/WASM** e interfaz en **TypeScript + Vite**.
 
-> **Aviso:** Proyecto personal y no oficial, sin vinculación con Renfe, Adif ni Metro de Madrid. Las marcas pertenecen a sus propietarios.
+> **Aviso:** Proyecto no oficial; no está vinculado a Renfe ni a Adif. Las marcas pertenecen a sus propietarios.
 
 ## Datos reales vs. estimados
 - **Datos reales (GTFS):** líneas, estaciones, recorridos y horarios importados desde Renfe Datos Abiertos mediante `scripts/importar-gtfs.mjs` (ver [docs/DATOS.md](docs/DATOS.md)). No se sube el GTFS original al repositorio.

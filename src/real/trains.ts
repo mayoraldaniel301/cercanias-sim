@@ -1,21 +1,30 @@
-export type TrainSeries = '446' | '447' | '450' | '451' | '464' | '465' | '470';
+export type TrainSeries = '446' | '447' | '450' | '451' | '453' | '463' | '464' | '465';
 
 export interface SeriesSpec {
   series: TrainSeries;
+  name: string;
   cars: number;
+  carLengthM: number;
   lengthM: number;
   capacity: number;
   maxSpeedKmh: number;
+  accelMps2: number;
+  doorsPerSide: number;
+  windowsPerSide: number;
+  doubleDeck: boolean;
 }
 
+export const SERIES_ORDER: TrainSeries[] = ['446', '447', '450', '451', '453', '463', '464', '465'];
+
 export const SERIES_SPECS: Record<TrainSeries, SeriesSpec> = {
-  '446': { series: '446', cars: 3, lengthM: 76, capacity: 750, maxSpeedKmh: 100 },
-  '447': { series: '447', cars: 3, lengthM: 76, capacity: 750, maxSpeedKmh: 120 },
-  '450': { series: '450', cars: 6, lengthM: 159, capacity: 1200, maxSpeedKmh: 140 },
-  '451': { series: '451', cars: 3, lengthM: 80, capacity: 600, maxSpeedKmh: 140 },
-  '464': { series: '464', cars: 4, lengthM: 81, capacity: 800, maxSpeedKmh: 120 },
-  '465': { series: '465', cars: 5, lengthM: 98, capacity: 990, maxSpeedKmh: 120 },
-  '470': { series: '470', cars: 3, lengthM: 78, capacity: 650, maxSpeedKmh: 140 },
+  '446': { series: '446', name: 'Serie 446', cars: 3, carLengthM: 25.3, lengthM: 75.9, capacity: 708, maxSpeedKmh: 100, accelMps2: 1.0, doorsPerSide: 3, windowsPerSide: 8, doubleDeck: false },
+  '447': { series: '447', name: 'Serie 447', cars: 3, carLengthM: 25.3, lengthM: 75.9, capacity: 713, maxSpeedKmh: 120, accelMps2: 1.0, doorsPerSide: 3, windowsPerSide: 8, doubleDeck: false },
+  '450': { series: '450', name: 'Serie 450 (Dos pisos)', cars: 6, carLengthM: 26.5, lengthM: 159.4, capacity: 1844, maxSpeedKmh: 140, accelMps2: 0.8, doorsPerSide: 2, windowsPerSide: 12, doubleDeck: true },
+  '451': { series: '451', name: 'Serie 451 (Dos pisos)', cars: 3, carLengthM: 26.6, lengthM: 79.9, capacity: 916, maxSpeedKmh: 140, accelMps2: 0.85, doorsPerSide: 2, windowsPerSide: 12, doubleDeck: true },
+  '453': { series: '453', name: 'Serie 453 (Gran capacidad)', cars: 4, carLengthM: 25.0, lengthM: 100.0, capacity: 900, maxSpeedKmh: 140, accelMps2: 1.1, doorsPerSide: 2, windowsPerSide: 11, doubleDeck: true },
+  '463': { series: '463', name: 'Civia 463', cars: 3, carLengthM: 21.7, lengthM: 65.1, capacity: 610, maxSpeedKmh: 120, accelMps2: 1.1, doorsPerSide: 2, windowsPerSide: 7, doubleDeck: false },
+  '464': { series: '464', name: 'Civia 464', cars: 4, carLengthM: 20.3, lengthM: 81.3, capacity: 806, maxSpeedKmh: 120, accelMps2: 1.1, doorsPerSide: 2, windowsPerSide: 7, doubleDeck: false },
+  '465': { series: '465', name: 'Civia 465', cars: 5, carLengthM: 19.6, lengthM: 98.1, capacity: 997, maxSpeedKmh: 120, accelMps2: 1.1, doorsPerSide: 2, windowsPerSide: 7, doubleDeck: false },
 };
 
 export function lineCorridorOffset(lineShort: string): number {

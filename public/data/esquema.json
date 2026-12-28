@@ -1,0 +1,62 @@
+{
+  "width": 1200,
+  "height": 800,
+  "stations": [
+    { "id": "chamartin", "name": "Chamartín", "x": 600, "y": 240, "hub": true },
+    { "id": "nuevos_ministerios", "name": "Nuevos Ministerios", "x": 600, "y": 330, "hub": true },
+    { "id": "sol", "name": "Sol", "x": 580, "y": 430, "hub": true },
+    { "id": "recoletos", "name": "Recoletos", "x": 620, "y": 430, "hub": true },
+    { "id": "atocha", "name": "Atocha", "x": 600, "y": 530, "hub": true },
+    { "id": "principe_pio", "name": "Príncipe Pío", "x": 420, "y": 430, "hub": true },
+    { "id": "mendez_alvaro", "name": "Méndez Álvaro", "x": 680, "y": 590, "hub": true },
+    { "id": "delicias", "name": "Delicias", "x": 520, "y": 570, "hub": false },
+    { "id": "piramides", "name": "Pirámides", "x": 460, "y": 510, "hub": false },
+
+    { "id": "aeropuerto_t4", "name": "Aeropuerto T4", "x": 860, "y": 140, "hub": true },
+    { "id": "valdebebas", "name": "Valdebebas", "x": 780, "y": 140, "hub": false },
+    { "id": "fuente_mora", "name": "Fuente de la Mora", "x": 700, "y": 180, "hub": true },
+
+    { "id": "colmenar", "name": "Colmenar Viejo", "x": 520, "y": 70, "hub": false },
+    { "id": "tres_cantos", "name": "Tres Cantos", "x": 520, "y": 130, "hub": false },
+    { "id": "cantoblanco", "name": "Cantoblanco", "x": 560, "y": 180, "hub": true },
+    { "id": "alcobendas", "name": "Alcobendas-S.S. Reyes", "x": 670, "y": 90, "hub": false },
+
+    { "id": "pitis", "name": "Pitis", "x": 440, "y": 240, "hub": true },
+    { "id": "pozuelo", "name": "Pozuelo", "x": 320, "y": 330, "hub": false },
+    { "id": "las_rozas", "name": "Las Rozas", "x": 260, "y": 240, "hub": true },
+    { "id": "villalba", "name": "Villalba", "x": 180, "y": 160, "hub": true },
+    { "id": "el_escorial", "name": "El Escorial", "x": 90, "y": 160, "hub": false },
+    { "id": "cercedilla", "name": "Cercedilla", "x": 180, "y": 70, "hub": true },
+    { "id": "cotos", "name": "Cotos", "x": 260, "y": 70, "hub": false },
+
+    { "id": "coslada", "name": "Coslada", "x": 790, "y": 430, "hub": true },
+    { "id": "torrejon", "name": "Torrejón de Ardoz", "x": 880, "y": 430, "hub": false },
+    { "id": "alcala", "name": "Alcalá de Henares", "x": 980, "y": 430, "hub": true },
+    { "id": "guadalajara", "name": "Guadalajara", "x": 1100, "y": 430, "hub": false },
+
+    { "id": "villaverde_alto", "name": "Villaverde Alto", "x": 540, "y": 650, "hub": true },
+    { "id": "villaverde_bajo", "name": "Villaverde Bajo", "x": 640, "y": 650, "hub": true },
+    { "id": "getafe_centro", "name": "Getafe Centro", "x": 540, "y": 720, "hub": false },
+    { "id": "parla", "name": "Parla", "x": 540, "y": 770, "hub": false },
+    { "id": "pinto", "name": "Pinto", "x": 680, "y": 710, "hub": false },
+    { "id": "aranjuez", "name": "Aranjuez", "x": 760, "y": 770, "hub": false },
+
+    { "id": "aluche", "name": "Aluche", "x": 340, "y": 510, "hub": true },
+    { "id": "leganes", "name": "Leganés", "x": 340, "y": 630, "hub": false },
+    { "id": "fuenlabrada", "name": "Fuenlabrada", "x": 340, "y": 700, "hub": false },
+    { "id": "humanes", "name": "Humanes", "x": 340, "y": 760, "hub": false },
+    { "id": "mostoles", "name": "Móstoles-El Soto", "x": 160, "y": 590, "hub": false },
+    { "id": "alcorcon", "name": "Alcorcón", "x": 250, "y": 550, "hub": false }
+  ],
+  "lines": [
+    { "id": "C-1", "color": "#75B6E0", "shape": "circle", "stations": ["principe_pio", "piramides", "delicias", "mendez_alvaro", "atocha", "recoletos", "nuevos_ministerios", "chamartin", "fuente_mora", "valdebebas", "aeropuerto_t4"] },
+    { "id": "C-2", "color": "#008B4D", "shape": "square", "stations": ["chamartin", "nuevos_ministerios", "recoletos", "atocha", "coslada", "torrejon", "alcala", "guadalajara"] },
+    { "id": "C-3", "color": "#8E24AA", "shape": "diamond", "stations": ["chamartin", "nuevos_ministerios", "sol", "atocha", "villaverde_bajo", "pinto", "aranjuez"] },
+    { "id": "C-4", "color": "#005596", "shape": "triangle", "stations": ["colmenar", "tres_cantos", "cantoblanco", "chamartin", "nuevos_ministerios", "sol", "atocha", "villaverde_alto", "getafe_centro", "parla"] },
+    { "id": "C-5", "color": "#F9B000", "shape": "hexagon", "stations": ["mostoles", "alcorcon", "aluche", "atocha", "mendez_alvaro", "villaverde_alto", "leganes", "fuenlabrada", "humanes"] },
+    { "id": "C-7", "color": "#D52B1E", "shape": "circle", "stations": ["las_rozas", "pozuelo", "principe_pio", "piramides", "delicias", "atocha", "recoletos", "nuevos_ministerios", "chamartin", "coslada", "torrejon", "alcala"] },
+    { "id": "C-8", "color": "#8D8B8A", "shape": "square", "stations": ["el_escorial", "villalba", "las_rozas", "pitis", "chamartin", "nuevos_ministerios", "recoletos", "atocha"] },
+    { "id": "C-9", "color": "#E87722", "shape": "diamond", "stations": ["cercedilla", "cotos"] },
+    { "id": "C-10", "color": "#8DB92E", "shape": "triangle", "stations": ["villalba", "las_rozas", "pozuelo", "principe_pio", "atocha", "recoletos", "nuevos_ministerios", "chamartin", "fuente_mora", "aeropuerto_t4"] }
+  ]
+}

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cercanías Sim — Madrid</title>
+    <title>Cercanías Sim — Centro de Operaciones Madrid</title>
   </head>
   <body>
     <div class="app-shell">
@@ -12,14 +12,26 @@
           <img
             src="./img/renfe/cercanias-logo.svg"
             alt="Logotipo de Cercanías"
-            width="40"
-            height="40"
+            width="38"
+            height="38"
             loading="lazy"
           />
           <div>
             <h1>Cercanías Sim</h1>
-            <p class="subtitle">Red de Madrid · <span id="sim-clock" aria-live="polite">05:30</span> (<span id="time-band">Madrugada</span>)</p>
+            <p class="subtitle">Centro de Operaciones · Madrid</p>
           </div>
+        </div>
+
+        <div class="clock-block" aria-live="polite">
+          <span id="sim-clock" class="clock-big">05:30</span>
+          <span id="time-band" class="band-pill">Madrugada</span>
+        </div>
+
+        <div class="kpi-strip" aria-label="Indicadores en directo">
+          <div class="kpi-item"><span class="kpi-label">Puntualidad</span><strong id="kpi-punctuality">98%</strong></div>
+          <div class="kpi-item"><span class="kpi-label">Satisfacción</span><strong id="kpi-satisfaction">90%</strong></div>
+          <div class="kpi-item"><span class="kpi-label">Coste</span><strong id="kpi-cost">0 €</strong></div>
+          <div class="kpi-item"><span class="kpi-label">Viajeros</span><strong id="kpi-passengers">0</strong></div>
         </div>
 
         <div class="controls" role="group" aria-label="Control de velocidad de simulación">
@@ -30,49 +42,63 @@
           <button type="button" class="btn-ctrl" data-speed="8">8x</button>
           <button type="button" id="lang-toggle" class="btn-ctrl" title="Cambiar idioma">ES/EN</button>
           <button type="button" id="theme-toggle" class="btn-ctrl" aria-label="Cambiar tema claro u oscuro">Tema</button>
-          <button type="button" id="career-btn" class="btn-ctrl">Carrera</button>
           <button type="button" id="finish-day-btn" class="btn-ctrl">Fin jornada</button>
         </div>
       </header>
 
       <main class="workspace">
-        <section class="map-stage" aria-label="Mapa esquemático de Cercanías Madrid">
+        <section class="map-stage" aria-label="Plano esquemático de Cercanías Madrid">
           <canvas id="network-map"></canvas>
+          <div class="map-legend" id="map-legend" aria-label="Leyenda de líneas"></div>
           <div class="map-zoom-controls" role="group" aria-label="Controles de zoom del mapa">
             <button type="button" id="zoom-in" class="btn-ctrl" aria-label="Acercar mapa">+</button>
             <button type="button" id="zoom-out" class="btn-ctrl" aria-label="Alejar mapa">−</button>
             <button type="button" id="zoom-reset" class="btn-ctrl" title="Restablecer vista">Reset</button>
           </div>
-          <div class="map-hud" id="map-hud">Cargando red...</div>
+          <div class="map-hud" id="map-hud">Cargando plano esquemático...</div>
         </section>
 
-        <aside id="inspector-panel" class="inspector" aria-label="Panel de inspección">
-          <section id="kpi-bar" class="kpi-bar" aria-label="Indicadores de jornada">
-            <div><span class="muted">Puntualidad</span><strong id="kpi-punctuality">98%</strong></div>
-            <div><span class="muted">Satisfacción</span><strong id="kpi-satisfaction">90%</strong></div>
-            <div><span class="muted">Coste</span><strong id="kpi-cost">0 €</strong></div>
-          </section>
-          <section id="incidents-panel" aria-label="Incidencias activas">
-            <h2>Incidencias</h2>
+        <aside id="inspector-panel" class="inspector" aria-label="Panel lateral de operaciones">
+          <div class="tabs" role="tablist" aria-label="Secciones de control">
+            <button type="button" role="tab" class="tab-btn active" data-tab="incidents" aria-selected="true">Incidencias</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="inspector" aria-selected="false">Estación/Tren</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="lines" aria-selected="false">Líneas</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="career" id="career-btn" aria-selected="false">Carrera</button>
+          </div>
+
+          <div id="tab-incidents" class="tab-pane active">
             <div id="incidents-list" class="muted">Sin incidencias activas.</div>
-          </section>
-          <hr class="sep" />
-          <h2>Inspector</h2>
-          <p class="muted">Haz clic o toca una estación o un tren en el mapa para ver sus datos en directo.</p>
-          <div id="inspector-content"></div>
+          </div>
+
+          <div id="tab-inspector" class="tab-pane">
+            <div id="inspector-content" class="muted">Selecciona una estación o un tren en el plano.</div>
+          </div>
+
+          <div id="tab-lines" class="tab-pane">
+            <div id="lines-status" class="muted">Estado de líneas C-1 a C-10.</div>
+          </div>
+
+          <div id="tab-career" class="tab-pane">
+            <div id="career-body"></div>
+            <div class="summary-actions">
+              <button type="button" id="career-buy-train" class="btn-ctrl">Comprar tren (4.5 M€)</button>
+              <button type="button" id="career-works" class="btn-ctrl">Obras vía (3.0 M€)</button>
+              <button type="button" id="career-next-year" class="btn-ctrl active">Avanzar 1 año</button>
+            </div>
+          </div>
         </aside>
       </main>
 
-      <dialog id="career-modal" class="summary-modal" aria-labelledby="career-title">
-        <h2 id="career-title">Carrera de Gestor (Datos Estimados)</h2>
-        <div id="career-body"></div>
-        <div class="summary-actions">
-          <button type="button" id="career-buy-train" class="btn-ctrl">Comprar tren (4.5 M€)</button>
-          <button type="button" id="career-works" class="btn-ctrl">Obras vía (3.0 M€)</button>
-          <button type="button" id="career-next-year" class="btn-ctrl active">Avanzar 1 año</button>
-          <button type="button" id="close-career-btn" class="btn-ctrl">Cerrar</button>
+      <footer class="bottom-bar">
+        <div class="timeline-wrap">
+          <span class="muted">05:30</span>
+          <div class="timeline-track" aria-hidden="true"><div id="timeline-fill" class="timeline-fill"></div></div>
+          <span class="muted">24:00</span>
         </div>
-      </dialog>
+        <p class="legal-note">
+          Proyecto personal y no oficial, sin vinculación con Renfe, Adif ni Metro de Madrid. Fotos CC BY-SA: Falk2 (446), Enric (447), Antonio Vera (450).
+        </p>
+      </footer>
 
       <dialog id="summary-modal" class="summary-modal" aria-labelledby="summary-title">
         <h2 id="summary-title">Resumen de jornada</h2>
@@ -82,13 +108,6 @@
           <button type="button" id="close-summary-btn" class="btn-ctrl">Cerrar</button>
         </div>
       </dialog>
-
-      <footer class="footer">
-        <p>
-          Proyecto personal y no oficial, sin vinculación con Renfe, Adif ni Metro de Madrid. Las marcas pertenecen a sus propietarios.
-          Fotos CC BY-SA: Falk2 (446), Enric (447), Antonio Vera (450).
-        </p>
-      </footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

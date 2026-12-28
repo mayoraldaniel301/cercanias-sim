@@ -1,25 +1,11 @@
 import './style.css';
 import initWasm, { Simulation } from './wasm/sim_core.js';
-import { NetworkMap, type LineView, type StationView, type TrainView } from './map';
-
-interface NetworkData {
-  stats: { lines: number; stations: number; trips: number };
-  lines: Array<{
-    id: string;
-    shortName: string;
-    color: string;
-    stationIds: string[];
-    sampleDepartures: Array<{ tripId: string; departureTime: string }>;
-  }>;
-  stations: Array<{
-    id: string;
-    name: string;
-    lat: number;
-    lon: number;
-    isHub: boolean;
-    tunnelGroup: string | null;
-  }>;
-}
+import {
+  NetworkMap,
+  type SchematicLine,
+  type SchematicStation,
+  type SchematicTrain,
+} from './map';
 
 interface IncidentDef {
   id: string;
@@ -35,6 +21,13 @@ interface IncidentDef {
     delayDeltaMin: number;
     satisfactionDelta: number;
   }>;
+}
+
+interface SchemaData {
+  width: number;
+  height: number;
+  stations: SchematicStation[];
+  lines: SchematicLine[];
 }
 
 const SERIES_LIST = ['446', '447', '450', '465'];
@@ -77,128 +70,138 @@ export function migrateCareerSave(raw: Record<string, unknown>) {
   };
 }
 
-function parseDepartureMinutes(hhmmss: string): number {
-  const [h, m] = hhmmss.split(':').map(Number);
-  if (Number.isNaN(h) || Number.isNaN(m)) return 330;
-  return h * 60 + m;
-}
-
 async function bootstrap() {
   const canvas = document.getElementById('network-map') as HTMLCanvasElement | null;
   const clockEl = document.getElementById('sim-clock');
   const bandEl = document.getElementById('time-band');
   const hudEl = document.getElementById('map-hud');
   const inspectorEl = document.getElementById('inspector-content');
+  const legendEl = document.getElementById('map-legend');
+  const linesStatusEl = document.getElementById('lines-status');
+  const timelineFill = document.getElementById('timeline-fill');
   if (!canvas || !clockEl || !bandEl || !hudEl || !inspectorEl) return;
 
   await initWasm();
-  const [netRes, incRes] = await Promise.all([
-    fetch('./data/red-madrid.json'),
+  const [schemaRes, incRes] = await Promise.all([
+    fetch('./data/esquema.json'),
     fetch('./data/incidencias.json'),
   ]);
-  const data: NetworkData = await netRes.json();
+  const schema: SchemaData = await schemaRes.json();
   const incData: { incidents: IncidentDef[] } = await incRes.json();
 
   const sim = new Simulation(2026n, 330);
-  for (const s of data.stations) {
+  const stationById = new Map<string, SchematicStation>();
+  for (const s of schema.stations) {
+    stationById.set(s.id, s);
     sim.add_station_json(
       JSON.stringify({
         id: s.id,
         name: s.name,
-        lat: s.lat,
-        lon: s.lon,
-        is_hub: s.isHub,
-        tunnel_group: s.tunnelGroup,
+        lat: s.y,
+        lon: s.x,
+        is_hub: s.hub,
+        tunnel_group: null,
         platform_capacity: 1500,
         waiting_passengers: 0,
-        base_demand_per_min: s.isHub ? 12.0 : 3.0,
+        base_demand_per_min: s.hub ? 12.0 : 3.5,
       })
     );
   }
 
+  // Crear trenes en el plano esquemático
+  const trainColors = new Map<string, string>();
   let trainIdx = 0;
-  for (const line of data.lines) {
-    if (line.stationIds.length < 2) continue;
-    for (const dep of line.sampleDepartures.slice(0, 3)) {
+  for (const line of schema.lines) {
+    trainColors.set(line.id, line.color);
+    for (let k = 0; k < 2; k++) {
       const series = SERIES_LIST[trainIdx % SERIES_LIST.length];
       trainIdx++;
       sim.add_train_json(
         JSON.stringify({
-          id: `${line.shortName}-${trainIdx}`,
+          id: `${line.id}-${trainIdx}`,
           line_id: line.id,
-          line_short: line.shortName,
+          line_short: line.id,
           series,
           capacity: series === '450' ? 1200 : 900,
           passengers: 0,
           speed_kmh: 80,
-          departure_minute: parseDepartureMinutes(dep.departureTime),
+          departure_minute: 330 + k * 6,
           active: false,
-          route_station_ids: line.stationIds,
+          route_station_ids: line.stations,
           current_station_idx: 0,
           progress_to_next: 0,
           dwell_remaining_sec: 0,
           delay_sec: 0,
-          lat: 40.41,
-          lon: -3.7,
+          lat: 400,
+          lon: 600,
         })
       );
     }
   }
 
-  let selectedStationId: string | null = null;
-  let selectedTrainId: string | null = null;
+  const switchTab = (tabName: string) => {
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      const active = (b as HTMLElement).dataset.tab === tabName;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.tab-pane').forEach((p) => {
+      p.classList.toggle('active', p.id === `tab-${tabName}`);
+    });
+  };
 
-  const renderStationPanel = (s: StationView, trains: TrainView[]) => {
-    const activeTrains = trains.filter((t) => t.active).slice(0, 3);
+  document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab || 'incidents'));
+  });
+
+  const renderStationPanel = (s: SchematicStation) => {
+    switchTab('inspector');
     inspectorEl.innerHTML = `
       <h3>Estación: ${s.name}</h3>
       <div class="kv-list">
-        <div class="kv-row"><span>Pasajeros en andén</span><strong>${s.waiting_passengers}</strong></div>
-        <div class="kv-row"><span>Capacidad andén</span><strong>${s.platform_capacity}</strong></div>
-        <div class="kv-row"><span>Intercambiador</span><strong>${s.is_hub ? 'Sí' : 'No'}</strong></div>
+        <div class="kv-row"><span>Pasajeros en andén</span><strong>${s.waiting ?? 0}</strong></div>
+        <div class="kv-row"><span>Intercambiador</span><strong>${s.hub ? 'Sí' : 'No'}</strong></div>
       </div>
-      <h4>Trenes en circulación</h4>
-      <ul class="muted">${activeTrains.map((t) => `<li>${t.line_short} · Serie ${t.series} (${t.passengers}/${t.capacity})</li>`).join('') || '<li>Sin trenes activos aún</li>'}</ul>
     `;
   };
 
-  const renderTrainPanel = (t: TrainView) => {
+  const renderTrainPanel = (t: SchematicTrain) => {
+    switchTab('inspector');
     const imgSrc = SERIES_IMAGE[t.series] || './img/renfe/serie-446.jpg';
     inspectorEl.innerHTML = `
-      <h3>Tren ${t.id} (${t.line_short})</h3>
+      <h3>Tren ${t.id} (${t.lineShort})</h3>
       <img class="train-photo" src="${imgSrc}" alt="Tren serie ${t.series}" width="320" height="180" loading="lazy" />
       <div class="kv-list">
         <div class="kv-row"><span>Serie</span><strong>${t.series}</strong></div>
         <div class="kv-row"><span>Ocupación</span><strong>${t.passengers} / ${t.capacity}</strong></div>
-        <div class="kv-row"><span>Retraso</span><strong>${t.delay_sec} s</strong></div>
+        <div class="kv-row"><span>Retraso</span><strong>${t.delaySec} s</strong></div>
       </div>
     `;
   };
 
-  const map = new NetworkMap(
-    canvas,
-    (s) => {
-      selectedStationId = s.id;
-      selectedTrainId = null;
-      const snap = JSON.parse(sim.snapshot_json());
-      renderStationPanel(s, snap.trains);
-    },
-    (t) => {
-      selectedTrainId = t.id;
-      selectedStationId = null;
-      renderTrainPanel(t);
-    }
-  );
+  const map = new NetworkMap(canvas, renderStationPanel, renderTrainPanel);
+  map.setSchematic(schema.width, schema.height, schema.stations, schema.lines);
 
-  const linesView: LineView[] = data.lines.map((l) => ({
-    id: l.id,
-    shortName: l.shortName,
-    color: l.color,
-    stationIds: l.stationIds,
-  }));
+  if (legendEl) {
+    legendEl.innerHTML = schema.lines
+      .map(
+        (l) =>
+          `<button type="button" class="legend-chip" data-line-toggle="${l.id}"><span class="legend-dot" style="background:${l.color}"></span>${l.id}</button>`
+      )
+      .join('');
+    legendEl.querySelectorAll<HTMLButtonElement>('[data-line-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('off');
+        map.toggleLine(btn.dataset.lineToggle || '');
+      });
+    });
+  }
 
-  const initialSnap = JSON.parse(sim.snapshot_json());
-  map.setStaticNetwork(initialSnap.stations, linesView);
+  if (linesStatusEl) {
+    linesStatusEl.innerHTML = `<div class="kv-list">${schema.lines
+      .map((l) => `<div class="kv-row"><span>${l.id}</span><strong>${l.stations.length} paradas</strong></div>`)
+      .join('')}</div>`;
+  }
 
   let speed = 1;
   document.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((btn) => {
@@ -220,13 +223,14 @@ async function bootstrap() {
 
   let lang: 'es' | 'en' = 'es';
   let activeIncident: IncidentDef | null = null;
-  let nextIncidentMinute = 345;
+  let nextIncidentMinute = 342;
   let incidentCursor = 0;
 
   const incidentsListEl = document.getElementById('incidents-list');
   const kpiPunctEl = document.getElementById('kpi-punctuality');
   const kpiSatEl = document.getElementById('kpi-satisfaction');
   const kpiCostEl = document.getElementById('kpi-cost');
+  const kpiPassEl = document.getElementById('kpi-passengers');
   const summaryModal = document.getElementById('summary-modal') as HTMLDialogElement | null;
   const summaryBody = document.getElementById('summary-body');
 
@@ -263,34 +267,28 @@ async function bootstrap() {
     });
   };
 
-  const openSummary = () => {
+  document.getElementById('lang-toggle')?.addEventListener('click', () => {
+    lang = lang === 'es' ? 'en' : 'es';
+    renderIncident();
+  });
+
+  document.getElementById('finish-day-btn')?.addEventListener('click', () => {
     if (!summaryModal || !summaryBody) return;
     const snap = JSON.parse(sim.snapshot_json());
-    const topLines = data.lines.slice(0, 5).map((l, i) => `<li>${l.shortName}: ${Math.max(70, 98 - i * 4)}% puntualidad</li>`).join('');
     summaryBody.innerHTML = `
       <div class="kv-list">
         <div class="kv-row"><span>Viajeros transportados</span><strong>${snap.total_boarded}</strong></div>
         <div class="kv-row"><span>Puntualidad</span><strong>${Number(snap.punctuality_pct).toFixed(1)}%</strong></div>
         <div class="kv-row"><span>Satisfacción</span><strong>${Number(snap.satisfaction_pct).toFixed(1)}%</strong></div>
         <div class="kv-row"><span>Coste operativo</span><strong>${snap.cost_eur} €</strong></div>
-        <div class="kv-row"><span>Incidencias resueltas</span><strong>${snap.incidents_resolved}</strong></div>
       </div>
-      <h3>Ranking de líneas</h3>
-      <ol class="muted">${topLines}</ol>
     `;
     if (typeof summaryModal.showModal === 'function') summaryModal.showModal();
-  };
-
-  document.getElementById('lang-toggle')?.addEventListener('click', () => {
-    lang = lang === 'es' ? 'en' : 'es';
-    renderIncident();
   });
-  document.getElementById('finish-day-btn')?.addEventListener('click', openSummary);
   document.getElementById('close-summary-btn')?.addEventListener('click', () => summaryModal?.close());
 
-  // Carrera de gestor con guardado versionado en localStorage
+  // Carrera
   const CAREER_KEY = 'cercanias_sim_career_v1';
-  const careerModal = document.getElementById('career-modal') as HTMLDialogElement | null;
   const careerBody = document.getElementById('career-body');
   let career = (() => {
     try {
@@ -314,17 +312,13 @@ async function bootstrap() {
         <div class="kv-row"><span>Presupuesto</span><strong>${career.budgetM.toFixed(1)} M€</strong></div>
         <div class="kv-row"><span>Flota (unidades)</span><strong>${career.fleet}</strong></div>
         <div class="kv-row"><span>Plantilla</span><strong>${career.staff}</strong></div>
-        <div class="kv-row"><span>Nivel de infraestructura</span><strong>Nivel ${career.worksLevel}</strong></div>
-        <div class="kv-row"><span>Última evaluación</span><strong>${career.lastEval}</strong></div>
+        <div class="kv-row"><span>Infraestructura</span><strong>Nivel ${career.worksLevel}</strong></div>
+        <div class="kv-row"><span>Evaluación</span><strong>${career.lastEval}</strong></div>
       </div>
     `;
   };
+  renderCareer();
 
-  document.getElementById('career-btn')?.addEventListener('click', () => {
-    renderCareer();
-    if (careerModal && typeof careerModal.showModal === 'function') careerModal.showModal();
-  });
-  document.getElementById('close-career-btn')?.addEventListener('click', () => careerModal?.close());
   document.getElementById('career-buy-train')?.addEventListener('click', () => {
     if (career.budgetM >= 4.5) {
       career.budgetM -= 4.5;
@@ -343,34 +337,10 @@ async function bootstrap() {
   });
   document.getElementById('career-next-year')?.addEventListener('click', () => {
     career.year += 1;
-    const net = 7.0 + (career.worksLevel - 1) * 1.2;
-    career.budgetM += net;
+    career.budgetM += 7.0 + (career.worksLevel - 1) * 1.2;
     career.lastEval = career.budgetM >= 0 ? 'Aprobado (+bonus)' : 'Alerta presupuestaria';
     saveCareer();
     renderCareer();
-  });
-  document.getElementById('download-png-btn')?.addEventListener('click', () => {
-    const snap = JSON.parse(sim.snapshot_json());
-    const c = document.createElement('canvas');
-    c.width = 640;
-    c.height = 360;
-    const ctx = c.getContext('2d');
-    if (ctx) {
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, 0, 640, 360);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 24px system-ui, sans-serif';
-      ctx.fillText('Cercanías Sim — Resumen de Jornada', 32, 52);
-      ctx.font = '18px system-ui, sans-serif';
-      ctx.fillText(`Viajeros: ${snap.total_boarded}`, 32, 110);
-      ctx.fillText(`Puntualidad: ${Number(snap.punctuality_pct).toFixed(1)}%`, 32, 150);
-      ctx.fillText(`Satisfacción: ${Number(snap.satisfaction_pct).toFixed(1)}%`, 32, 190);
-      ctx.fillText(`Coste: ${snap.cost_eur} €`, 32, 230);
-      const a = document.createElement('a');
-      a.download = 'cercanias-sim-jornada.png';
-      a.href = c.toDataURL('image/png');
-      a.click();
-    }
   });
 
   let lastTime = performance.now();
@@ -385,11 +355,35 @@ async function bootstrap() {
       const mins = snap.sim_minutes as number;
       clockEl.textContent = formatMinutes(mins);
       bandEl.textContent = getTimeBandLabel(mins);
-      const activeCount = (snap.trains as TrainView[]).filter((t) => t.active).length;
-      hudEl.textContent = `${snap.stations.length} estaciones · ${activeCount} trenes activos · ${snap.total_boarded} viajeros`;
+
+      if (timelineFill) {
+        const pct = Math.max(0, Math.min(100, ((mins - 330) / (1440 - 330)) * 100));
+        timelineFill.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      const waitingMap = new Map<string, number>();
+      for (const s of snap.stations) waitingMap.set(s.name, s.waiting_passengers);
+
+      const trainsView: SchematicTrain[] = snap.trains.map((t: Record<string, unknown>) => ({
+        id: String(t.id),
+        lineShort: String(t.line_short),
+        series: String(t.series),
+        passengers: Number(t.passengers),
+        capacity: Number(t.capacity),
+        delaySec: Number(t.delay_sec),
+        x: Number(t.lon),
+        y: Number(t.lat),
+        angle: 0,
+        color: trainColors.get(String(t.line_short)) || '#e30613',
+        active: Boolean(t.active),
+      }));
+
+      const activeCount = trainsView.filter((t) => t.active).length;
+      hudEl.textContent = `${schema.stations.length} estaciones · ${activeCount} trenes activos`;
       if (kpiPunctEl) kpiPunctEl.textContent = `${Number(snap.punctuality_pct).toFixed(0)}%`;
       if (kpiSatEl) kpiSatEl.textContent = `${Number(snap.satisfaction_pct).toFixed(0)}%`;
       if (kpiCostEl) kpiCostEl.textContent = `${snap.cost_eur} €`;
+      if (kpiPassEl) kpiPassEl.textContent = `${snap.total_boarded}`;
 
       if (!activeIncident && mins >= nextIncidentMinute && incData.incidents.length > 0) {
         activeIncident = incData.incidents[incidentCursor % incData.incidents.length];
@@ -398,15 +392,7 @@ async function bootstrap() {
         renderIncident();
       }
 
-      map.updateDynamic(snap.stations, snap.trains);
-
-      if (selectedStationId) {
-        const st = (snap.stations as StationView[]).find((x) => x.id === selectedStationId);
-        if (st) renderStationPanel(st, snap.trains);
-      } else if (selectedTrainId) {
-        const tr = (snap.trains as TrainView[]).find((x) => x.id === selectedTrainId);
-        if (tr) renderTrainPanel(tr);
-      }
+      map.updateTrains(trainsView, waitingMap);
     }
 
     requestAnimationFrame(loop);

@@ -11,10 +11,17 @@ export interface LineAtlasSpec {
  * status: 0 = inactivo, 1 = parado en estación, 2 = en marcha.
  */
 export const REAL_TRAIN_STRIDE = 6;
+/**
+ * Stride de realCarsBuf: 7 floats por coche individual muestreado sobre la polilínea:
+ * [mercX, mercY, headingRad, lineIdx, colIdx (1=cabeza,2=intermedio,3=cola), occPct, selected]
+ */
+export const REAL_CAR_STRIDE = 7;
 
 export interface SharedTrainLayerProvider {
   getRealTrainsBuffer: () => Float32Array;
   getTrainCount: () => number;
+  getRealCarsBuffer?: () => Float32Array;
+  getCarCount?: () => number;
   getSelectedTrainIdx?: () => number;
   getTrainCars?: (idx: number) => number;
 }
@@ -59,14 +66,119 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 165;
 }
 
-const ATLAS_CELL_W = 96;
-const ATLAS_CELL_H = 52;
-const ATLAS_COLS = 3;
+const ATLAS_CELL_W = 128;
+const ATLAS_CELL_H = 64;
+const ATLAS_COLS = 4;
 const SIL_W_PX = 38;
 const SIL_H_PX = 18;
 const CAR_W_PX = 18;
-const CAR_H_PX = 11;
+const CAR_H_PX = 9;
 const CAR_GAP_PX = 1.5;
+
+function drawDetailedCoach(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  color: string,
+  kind: 'lead' | 'mid' | 'tail'
+) {
+  const cw = 104;
+  const ch = 42;
+  const x = cx - cw * 0.5;
+  const y = cy - ch * 0.5;
+  const r = kind === 'mid' ? 6 : 11;
+
+  ctx.save();
+  // Sombra proyectada debajo del coche
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+  ctx.beginPath();
+  ctx.roundRect(x - 1, y + 4, cw + 2, ch, r);
+  ctx.fill();
+
+  // Contorno fino para separar el coche del balasto/suelo
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.roundRect(x - 2, y - 2, cw + 4, ch + 4, r + 1);
+  ctx.fill();
+
+  // Carrocería clara propia con degradado vertical de volumen
+  const bodyGrad = ctx.createLinearGradient(x, y, x, y + ch);
+  bodyGrad.addColorStop(0, '#f8fafc');
+  bodyGrad.addColorStop(0.5, '#e2e8f0');
+  bodyGrad.addColorStop(1, '#94a3b8');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.roundRect(x, y, cw, ch, r);
+  ctx.fill();
+
+  // Bogies visibles en ambos extremos (zoom alto)
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(x + 12, y - 2, 18, 3);
+  ctx.fillRect(x + cw - 30, y - 2, 18, 3);
+  ctx.fillRect(x + 12, y + ch - 1, 18, 3);
+  ctx.fillRect(x + cw - 30, y + ch - 1, 18, 3);
+
+  // Franja lateral del color de la línea
+  ctx.fillStyle = color;
+  ctx.fillRect(x + 3, y + 5, cw - 6, 6);
+  ctx.fillRect(x + 3, y + ch - 11, cw - 6, 6);
+
+  // Techo metálico con brillo longitudinal
+  const roofGrad = ctx.createLinearGradient(x, y + 12, x, y + ch - 12);
+  roofGrad.addColorStop(0, '#cbd5e1');
+  roofGrad.addColorStop(0.45, '#ffffff');
+  roofGrad.addColorStop(1, '#94a3b8');
+  ctx.fillStyle = roofGrad;
+  ctx.fillRect(x + 8, y + 13, cw - 16, ch - 26);
+
+  // Ventanas laterales oscuras con marco y puertas
+  ctx.fillStyle = '#0f172a';
+  const winStart = kind === 'tail' ? x + 22 : x + 10;
+  const winEnd = kind === 'lead' ? x + cw - 24 : x + cw - 10;
+  for (let wx = winStart; wx + 10 <= winEnd; wx += 14) {
+    ctx.fillRect(wx, y + 3, 9, 4);
+    ctx.fillRect(wx, y + ch - 7, 9, 4);
+  }
+  // Puertas de acceso dobles en el centro
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(cx - 5, y + 2, 10, 8);
+  ctx.fillRect(cx - 5, y + ch - 10, 10, 8);
+
+  if (kind === 'lead') {
+    // Parabrisas panorámico en proa (+X) y faros delanteros encendidos
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.roundRect(x + cw - 18, y + 6, 12, ch - 12, 4);
+    ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(x + cw - 4, y + 10, 3.2, 0, Math.PI * 2);
+    ctx.arc(x + cw - 4, y + ch - 10, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    // Pantógrafo articulado sobre el techo
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x + 22, cy - 6);
+    ctx.lineTo(x + 32, cy);
+    ctx.lineTo(x + 22, cy + 6);
+    ctx.moveTo(x + 32, cy - 8);
+    ctx.lineTo(x + 32, cy + 8);
+    ctx.stroke();
+  } else if (kind === 'tail') {
+    // Cabina trasera (-X) con faros traseros rojos
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.roundRect(x + 6, y + 6, 12, ch - 12, 4);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(x + 4, y + 10, 3.2, 0, Math.PI * 2);
+    ctx.arc(x + 4, y + ch - 10, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 
 function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
   const count = Math.max(1, lines.length);
@@ -82,92 +194,54 @@ function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
     const textColor = isLightColor(color) ? '#0f172a' : '#ffffff';
     const cy = y0 + ATLAS_CELL_H * 0.5;
 
-    // Columna 0: Silueta estilizada (zoom general < 13.5) con cabina blanca en proa (+X) y luz/flecha
+    // Columna 0: Cápsula estilizada (zoom general < 13.5) con volumen, cabina blanca e insignia
     const cx0 = ATLAS_CELL_W * 0.5;
-    const sw = 84;
-    const sh = 38;
+    const sw = 106;
+    const sh = 44;
     const sx = cx0 - sw * 0.5;
     const sy = cy - sh * 0.5;
     ctx.save();
     ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
     ctx.beginPath();
-    ctx.roundRect(sx, sy + 2, sw, sh, 13);
+    ctx.roundRect(sx, sy + 3, sw, sh, 15);
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(sx - 2.5, sy - 2.5, sw + 5, sh + 5, 15);
+    ctx.roundRect(sx - 2.5, sy - 2.5, sw + 5, sh + 5, 17);
     ctx.fill();
 
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(sx, sy, sw, sh, 12);
+    ctx.roundRect(sx, sy, sw, sh, 14);
     ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(sx + 10, sy + 3, sw - 32, 8);
 
-    // Cabina frontal marcada en blanco en +X
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(sx + sw - 18, sy + 3, 15, sh - 6, 7);
+    ctx.roundRect(sx + sw - 22, sy + 4, 18, sh - 8, 8);
     ctx.fill();
 
-    // Luz / flecha direccional frontal
     ctx.fillStyle = '#fde047';
     ctx.beginPath();
-    ctx.arc(sx + sw - 7, cy, 3.2, 0, Math.PI * 2);
+    ctx.arc(sx + sw - 9, cy, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(sx + 5, cy, 3, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = textColor;
-    ctx.font = line.id.length >= 3 ? '800 16px system-ui, sans-serif' : '800 19px system-ui, sans-serif';
+    ctx.font = line.id.length >= 3 ? '800 18px system-ui, sans-serif' : '800 22px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(line.id, cx0 - 8, cy + 1);
+    ctx.fillText(line.id, cx0 - 9, cy + 1);
     ctx.restore();
 
-    // Columna 1: Coche tractor / cabina articulada (zoom >= 13.5)
-    const cx1 = ATLAS_CELL_W * 1.5;
-    const cw = 76;
-    const ch = 36;
-    const x1 = cx1 - cw * 0.5;
-    const y1 = cy - ch * 0.5;
-    ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(x1 - 2, y1 - 2, cw + 4, ch + 4, 10);
-    ctx.fill();
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(x1, y1, cw, ch, 8);
-    ctx.fill();
-    // Ventanas laterales y cabina frontal blanca
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-    ctx.fillRect(x1 + 8, y1 + 6, 36, 7);
-    ctx.fillRect(x1 + 8, y1 + ch - 13, 36, 7);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(x1 + cw - 18, y1 + 4, 14, ch - 8, 5);
-    ctx.fill();
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.arc(x1 + cw - 7, cy, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Columna 2: Coche intermedio articulado (zoom >= 13.5)
-    const cx2 = ATLAS_CELL_W * 2.5;
-    const x2 = cx2 - cw * 0.5;
-    ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.roundRect(x2 - 2, y1 - 2, cw + 4, ch + 4, 7);
-    ctx.fill();
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(x2, y1, cw, ch, 5);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-    ctx.fillRect(x2 + 8, y1 + 6, cw - 16, 7);
-    ctx.fillRect(x2 + 8, y1 + ch - 13, cw - 16, 7);
-    ctx.restore();
+    drawDetailedCoach(ctx, ATLAS_CELL_W * 1.5, cy, color, 'lead');
+    drawDetailedCoach(ctx, ATLAS_CELL_W * 2.5, cy, color, 'mid');
+    drawDetailedCoach(ctx, ATLAS_CELL_W * 3.5, cy, color, 'tail');
   });
 
   return canvas;
@@ -440,105 +514,144 @@ export function createTrainCustomLayer(
       const clusterMode = zoom < 11.8;
       const spreadMode = !clusterMode && !isConvoy;
 
-      for (let i = 0; i < totalTrains; i++) {
-        const base = i * REAL_TRAIN_STRIDE;
-        const status = buf[base + 5];
-        if (status <= 0) continue;
-
-        const mercX = buf[base];
-        const mercY = buf[base + 1];
-        if (mercX < minMercX || mercX > maxMercX || mercY < minMercY || mercY > maxMercY) {
-          continue;
-        }
-
-        let perpShiftPx = 0;
-        if (clusterMode || spreadMode) {
-          const threshPx = clusterMode ? 14 : 12;
-          let matchedIdx = -1;
-          for (let a = 0; a < anchorCount; a++) {
-            const dxPx = (mercX - anchorMercX[a]) * worldSize;
-            const dyPx = (mercY - anchorMercY[a]) * worldSize;
-            if (dxPx * dxPx + dyPx * dyPx < threshPx * threshPx) {
-              matchedIdx = a;
-              break;
-            }
+      const colW = 1 / ATLAS_COLS;
+      if (isConvoy && provider.getRealCarsBuffer && provider.getCarCount) {
+        const carsBuf = provider.getRealCarsBuffer();
+        const carCount = provider.getCarCount();
+        // Proporciones reales: coche 20 m largo × ~4.2 m ancho según metros/px del zoom actual
+        const mPerPx = (40075016.68 * 0.7613) / worldSize;
+        const carLenPx = Math.max(15, Math.min(44, 20.0 / mPerPx));
+        const carWidPx = Math.max(6.5, Math.min(14, 4.2 / mPerPx));
+        for (let i = 0; i < carCount; i++) {
+          const b = i * REAL_CAR_STRIDE;
+          const mercX = carsBuf[b];
+          const mercY = carsBuf[b + 1];
+          if (mercX < minMercX || mercX > maxMercX || mercY < minMercY || mercY > maxMercY) {
+            continue;
           }
-          if (matchedIdx >= 0) {
-            const c = anchorCounts[matchedIdx];
-            anchorCounts[matchedIdx] = c + 1;
-            if (clusterMode) {
-              // Agrupa en zoom bajo para evitar masa ilegible en hubs
-              continue;
-            }
-            const sign = c % 2 === 1 ? 1 : -1;
-            const tier = Math.ceil(c / 2);
-            perpShiftPx = sign * tier * 11;
-          } else if (anchorCount < MAX_ANCHORS) {
-            anchorMercX[anchorCount] = mercX;
-            anchorMercY[anchorCount] = mercY;
-            anchorCounts[anchorCount] = 1;
-            anchorCount++;
-          }
-        }
-
-        const heading = buf[base + 2];
-        const cosH = Math.cos(heading);
-        const sinH = Math.sin(heading);
-        const shiftMercX = perpShiftPx !== 0 ? mercX + (-sinH * perpShiftPx) / worldSize : mercX;
-        const shiftMercY = perpShiftPx !== 0 ? mercY + (cosH * perpShiftPx) / worldSize : mercY;
-        const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(buf[base + 3])));
-        const occ = buf[base + 4];
-        const sel = i === selectedIdx ? 1.0 : 0.0;
-        const scale = sel > 0.5 ? 1.2 : 1.0;
-        const vTop = lineIdx * vStep;
-        const vBot = (lineIdx + 1) * vStep;
-
-        if (!isConvoy) {
-          // Zoom general: silueta estilizada orientada por rumbo con cabina blanca
+          const heading = carsBuf[b + 2];
+          const cosH = Math.cos(heading);
+          const sinH = Math.sin(heading);
+          const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(carsBuf[b + 3])));
+          const colIdx = Math.max(1, Math.min(3, Math.round(carsBuf[b + 4])));
+          const occ = carsBuf[b + 5];
+          const sel = carsBuf[b + 6];
+          const scale = sel > 0.5 ? 1.15 : 1.0;
+          const vTop = lineIdx * vStep;
+          const vBot = (lineIdx + 1) * vStep;
           pushQuad(
-            shiftMercX,
-            shiftMercY,
+            mercX,
+            mercY,
             0,
-            SIL_W_PX * 0.5 * scale,
-            SIL_H_PX * 0.5 * scale,
+            carLenPx * 0.5 * scale,
+            carWidPx * 0.5 * scale,
             cosH,
             sinH,
-            0.0,
-            1 / 3,
+            colIdx * colW,
+            (colIdx + 1) * colW,
             vTop,
             vBot,
             occ,
             sel
           );
-        } else {
-          // Zoom cercano (>= 13.5): convoy articulado de 3 a 6 coches
-          const cars = Math.max(3, Math.min(6, provider.getTrainCars ? provider.getTrainCars(i) : 4));
-          const stepPx = (CAR_W_PX + CAR_GAP_PX) * scale;
-          const startOff = ((cars - 1) * 0.5) * stepPx;
-          for (let c = 0; c < cars; c++) {
-            const cxOff = startOff - c * stepPx;
-            const isLead = c === 0;
-            const uMin = isLead ? 1 / 3 : 2 / 3;
-            const uMax = isLead ? 2 / 3 : 1.0;
+          visibleTrains++;
+        }
+      } else {
+        for (let i = 0; i < totalTrains; i++) {
+          const base = i * REAL_TRAIN_STRIDE;
+          const status = buf[base + 5];
+          if (status <= 0) continue;
+
+          const mercX = buf[base];
+          const mercY = buf[base + 1];
+          if (mercX < minMercX || mercX > maxMercX || mercY < minMercY || mercY > maxMercY) {
+            continue;
+          }
+
+          let perpShiftPx = 0;
+          if (clusterMode || spreadMode) {
+            const threshPx = clusterMode ? 14 : 12;
+            let matchedIdx = -1;
+            for (let a = 0; a < anchorCount; a++) {
+              const dxPx = (mercX - anchorMercX[a]) * worldSize;
+              const dyPx = (mercY - anchorMercY[a]) * worldSize;
+              if (dxPx * dxPx + dyPx * dyPx < threshPx * threshPx) {
+                matchedIdx = a;
+                break;
+              }
+            }
+            if (matchedIdx >= 0) {
+              const c = anchorCounts[matchedIdx];
+              anchorCounts[matchedIdx] = c + 1;
+              if (clusterMode) {
+                continue;
+              }
+              const sign = c % 2 === 1 ? 1 : -1;
+              const tier = Math.ceil(c / 2);
+              perpShiftPx = sign * tier * 11;
+            } else if (anchorCount < MAX_ANCHORS) {
+              anchorMercX[anchorCount] = mercX;
+              anchorMercY[anchorCount] = mercY;
+              anchorCounts[anchorCount] = 1;
+              anchorCount++;
+            }
+          }
+
+          const heading = buf[base + 2];
+          const cosH = Math.cos(heading);
+          const sinH = Math.sin(heading);
+          const shiftMercX = perpShiftPx !== 0 ? mercX + (-sinH * perpShiftPx) / worldSize : mercX;
+          const shiftMercY = perpShiftPx !== 0 ? mercY + (cosH * perpShiftPx) / worldSize : mercY;
+          const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(buf[base + 3])));
+          const occ = buf[base + 4];
+          const sel = i === selectedIdx ? 1.0 : 0.0;
+          const scale = sel > 0.5 ? 1.2 : 1.0;
+          const vTop = lineIdx * vStep;
+          const vBot = (lineIdx + 1) * vStep;
+
+          if (!isConvoy) {
             pushQuad(
-              mercX,
-              mercY,
-              cxOff,
-              CAR_W_PX * 0.5 * scale,
-              CAR_H_PX * 0.5 * scale,
+              shiftMercX,
+              shiftMercY,
+              0,
+              SIL_W_PX * 0.5 * scale,
+              SIL_H_PX * 0.5 * scale,
               cosH,
               sinH,
-              uMin,
-              uMax,
+              0.0,
+              colW,
               vTop,
               vBot,
               occ,
               sel
             );
+          } else {
+            const cars = Math.max(3, Math.min(6, provider.getTrainCars ? provider.getTrainCars(i) : 4));
+            const stepPx = (CAR_W_PX + CAR_GAP_PX) * scale;
+            const startOff = ((cars - 1) * 0.5) * stepPx;
+            for (let c = 0; c < cars; c++) {
+              const cxOff = startOff - c * stepPx;
+              const colIdx = c === 0 ? 1 : c === cars - 1 ? 3 : 2;
+              pushQuad(
+                mercX,
+                mercY,
+                cxOff,
+                CAR_W_PX * 0.5 * scale,
+                CAR_H_PX * 0.5 * scale,
+                cosH,
+                sinH,
+                colIdx * colW,
+                (colIdx + 1) * colW,
+                vTop,
+                vBot,
+                occ,
+                sel
+              );
+            }
           }
-        }
 
-        visibleTrains++;
+          visibleTrains++;
+        }
       }
 
       lastRenderedCount = visibleTrains;

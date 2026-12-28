@@ -39,18 +39,86 @@ export interface PrecomputedPolyline {
   coords: Array<[number, number]>;
   cumDist: number[];
   totalDist: number;
+  cumDistMeters: number[];
+  totalDistMeters: number;
+}
+
+const METERS_PER_DEG_LAT = 110540;
+function metersPerDegLonAt(lat: number): number {
+  return 111320 * Math.cos((lat * Math.PI) / 180);
 }
 
 export function precomputePolyline(coords: Array<[number, number]>): PrecomputedPolyline {
   const cumDist = [0];
+  const cumDistMeters = [0];
   let total = 0;
+  let totalMeters = 0;
   for (let i = 1; i < coords.length; i++) {
     const dx = coords[i][0] - coords[i - 1][0];
     const dy = coords[i][1] - coords[i - 1][1];
     total += Math.hypot(dx, dy);
     cumDist.push(total);
+    const avgLat = (coords[i][1] + coords[i - 1][1]) * 0.5;
+    const dxM = dx * metersPerDegLonAt(avgLat);
+    const dyM = dy * METERS_PER_DEG_LAT;
+    totalMeters += Math.hypot(dxM, dyM);
+    cumDistMeters.push(totalMeters);
   }
-  return { coords, cumDist, totalDist: total };
+  return { coords, cumDist, totalDist: total, cumDistMeters, totalDistMeters: totalMeters };
+}
+
+/**
+ * Muestrea un punto y tangente/normal exactas en metros reales a `distMeters` del inicio
+ * de la polilínea, desplazando `lateralMeters` sobre la normal local en metros reales.
+ */
+export function samplePolylineAtDistanceMeters(
+  poly: PrecomputedPolyline,
+  distMeters: number,
+  dir: number,
+  lateralMeters: number,
+  out: { lon: number; lat: number; heading: number }
+): void {
+  const { coords, cumDistMeters, totalDistMeters } = poly;
+  if (coords.length === 0) {
+    out.lon = -3.7038;
+    out.lat = 40.4168;
+    out.heading = 0;
+    return;
+  }
+  if (coords.length === 1 || totalDistMeters <= 0) {
+    out.lon = coords[0][0];
+    out.lat = coords[0][1];
+    out.heading = 0;
+    return;
+  }
+  const target = distMeters <= 0 ? 0 : distMeters >= totalDistMeters ? totalDistMeters : distMeters;
+  let lo = 0;
+  let hi = cumDistMeters.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cumDistMeters[mid] <= target) lo = mid;
+    else hi = mid;
+  }
+  const segLen = cumDistMeters[lo + 1] - cumDistMeters[lo] || 1;
+  const frac = (target - cumDistMeters[lo]) / segLen;
+  const lon = coords[lo][0] + (coords[lo + 1][0] - coords[lo][0]) * frac;
+  const lat = coords[lo][1] + (coords[lo + 1][1] - coords[lo][1]) * frac;
+
+  // Tangente local en metros reales (±4 m sobre la curva real, nunca cientos de metros)
+  const sign = dir < 0 ? -1 : 1;
+  const lonStep = metersPerDegLonAt(lat);
+  const dxM = (coords[lo + 1][0] - coords[lo][0]) * lonStep * sign;
+  const dyM = (coords[lo + 1][1] - coords[lo][1]) * METERS_PER_DEG_LAT * sign;
+  const tLen = Math.hypot(dxM, dyM) || 1;
+  const ux = dxM / tLen;
+  const uy = dyM / tLen;
+  // Normal derecha en metros reales: (-uy, ux)
+  const nxM = -uy;
+  const nyM = ux;
+
+  out.lon = lon + (nxM * lateralMeters) / lonStep;
+  out.lat = lat + (nyM * lateralMeters) / METERS_PER_DEG_LAT;
+  out.heading = Math.atan2(-uy, ux);
 }
 
 export function interpolateBinaryWithHeading(

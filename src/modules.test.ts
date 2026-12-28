@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SoundEngine } from './audio/sound';
 import { getDayNightPalette, getDayPhase } from './real/daynight';
 import { WeatherRenderer } from './real/weather';
-import { lineCorridorOffset, precomputePolyline, interpolateBinary, interpolateBinaryWithHeading, smoothSpeedCurve, SERIES_SPECS } from './real/trains';
+import { lineCorridorOffset, precomputePolyline, interpolateBinary, interpolateBinaryWithHeading, samplePolylineAtDistanceMeters, smoothSpeedCurve, SERIES_SPECS } from './real/trains';
 import { fitNetworkBounds, flyToPoint } from './real/camera';
 import { filterMadridVehicles, disabledLiveFeedAdapter } from './real/live-feed';
 import {
@@ -276,5 +276,42 @@ describe('Visual speed & real lateral track offset', () => {
     const doc = fs.readFileSync('docs/auditoria/tramos-sin-geometria.md', 'utf8');
     expect(doc).toContain('`gtfs_shape`');
     expect(doc).toContain('`estimated`');
+  });
+
+  it('keeps every individual coach within <= 1.5 m of real polyline centerline across tight curves and junctions', () => {
+    const vias = JSON.parse(fs.readFileSync('public/data/vias-madrid.geojson', 'utf8'));
+    const out = { lon: 0, lat: 0, heading: 0 };
+    const distSegM = (lon: number, lat: number, a: [number, number], b: [number, number]) => {
+      const mx = 111320 * Math.cos((lat * Math.PI) / 180);
+      const my = 110540;
+      const vx = (b[0] - a[0]) * mx;
+      const vy = (b[1] - a[1]) * my;
+      const wx = (lon - a[0]) * mx;
+      const wy = (lat - a[1]) * my;
+      const len2 = vx * vx + vy * vy;
+      const t = len2 > 0 ? Math.max(0, Math.min(1, (wx * vx + wy * vy) / len2)) : 0;
+      return Math.hypot(wx - t * vx, wy - t * vy);
+    };
+
+    for (const f of vias.features || []) {
+      const coords = f.geometry.coordinates as Array<[number, number]>;
+      const poly = precomputePolyline(coords);
+      // 40 instantes por línea incluyendo entradas de estación y curvas cerradas (6 coches × 21.5 m)
+      for (let step = 0; step < 40; step++) {
+        const headDist = (step / 39) * poly.totalDistMeters;
+        for (const dir of [1, -1]) {
+          for (let c = 0; c < 6; c++) {
+            const carDist = headDist - dir * (c * 21.5);
+            samplePolylineAtDistanceMeters(poly, carDist, dir, 0, out);
+            let minD = Infinity;
+            for (let i = 1; i < coords.length; i++) {
+              const d = distSegM(out.lon, out.lat, coords[i - 1], coords[i]);
+              if (d < minD) minD = d;
+            }
+            expect(minD).toBeLessThanOrEqual(1.5);
+          }
+        }
+      }
+    }
   });
 });

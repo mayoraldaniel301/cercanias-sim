@@ -228,7 +228,7 @@ function addNetworkAndTrainLayers(
   reliefOn: boolean
 ) {
   if (!map.getSource('cercanias-lines')) {
-    map.addSource('cercanias-lines', { type: 'geojson', data: viasGeoJson, tolerance: 1.5 });
+    map.addSource('cercanias-lines', { type: 'geojson', data: viasGeoJson, tolerance: 0.2 });
   }
   if (!map.getLayer('cercanias-lines-casing')) {
     map.addLayer({

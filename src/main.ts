@@ -12,17 +12,17 @@ import { WeatherRenderer } from './real/weather';
 import {
   BASE_SIM_SEC_PER_REAL_SEC,
   clampSpeedForViewport,
-  computeRealLateralOffsetDeg,
 } from './real/visual-speed';
 import {
-  interpolateBinaryWithHeading,
   lineCorridorOffset,
   precomputePolyline,
+  samplePolylineAtDistanceMeters,
   SERIES_SPECS,
   type PrecomputedPolyline,
   type TrainSeries,
 } from './real/trains';
 import {
+  REAL_CAR_STRIDE,
   REAL_TRAIN_STRIDE,
   WasmFloat32View,
   type LineAtlasSpec,
@@ -193,13 +193,15 @@ async function bootstrap() {
   }
   const sharedTrainsView = new WasmFloat32View();
   const realTrainsBuf = new Float32Array(trainMeta.length * REAL_TRAIN_STRIDE);
+  const realCarsBuf = new Float32Array(trainMeta.length * 6 * REAL_CAR_STRIDE);
+  let realCarCount = 0;
   const realTrainLonLat = new Float32Array(trainMeta.length * 2);
-  const realTrainHasHeading = new Uint8Array(trainMeta.length);
   let selectedRealTrainIdx = -1;
   let selectedTrainObj: SchematicTrain | null = null;
   let followTrainIdx = -1;
   const lineOffsets = schema.lines.map((l) => lineCorridorOffset(l.id));
   const interpScratch = { lon: 0, lat: 0, heading: 0 };
+  const carScratch = { lon: 0, lat: 0, heading: 0 };
   const preallocatedTrains: SchematicTrain[] = trainMeta.map((m) => ({
     id: m.id,
     lineShort: m.lineShort,
@@ -528,6 +530,10 @@ async function bootstrap() {
     if (realPolylinesByLine.length === 0) return;
     const invTwoPi = 1 / (4 * Math.PI);
     const degToRad = Math.PI / 180;
+    const currentZoom = realMapHandle ? realMapHandle.map.getZoom() : 10.2;
+    const tZoom = Math.max(0, Math.min(1, (14 - currentZoom) / 2.5));
+    realCarCount = 0;
+
     for (let i = 0; i < count; i++) {
       const o = i * 10;
       const base = i * REAL_TRAIN_STRIDE;
@@ -540,14 +546,16 @@ async function bootstrap() {
       const poly = realPolylinesByLine[lIdx];
       const routeFrac = sharedTrains[o + 8];
       const dir = sharedTrains[o + 9] || 1;
-      interpolateBinaryWithHeading(poly, routeFrac, interpScratch, dir);
-      const currentZoom = realMapHandle ? realMapHandle.map.getZoom() : 10.2;
-      const off = computeRealLateralOffsetDeg(lineOffsets[lIdx] || 0, dir, currentZoom);
-      // Desplazamiento lateral perpendicular al rumbo de la vía
-      const nx = Math.sin(interpScratch.heading);
-      const ny = Math.cos(interpScratch.heading);
-      const lon = interpScratch.lon + nx * off;
-      const lat = interpScratch.lat + ny * off * 0.76;
+      // Offset lateral en metros reales sobre la normal local: ~2.4 m a zoom >= 14
+      const dirMeters = dir * (2.4 + tZoom * 16.0);
+      const lineMeters = (lineOffsets[lIdx] || 0) * 85000 * (0.12 + tZoom * 0.88);
+      const lateralMeters = currentZoom >= 14 ? dir * 2.4 : dirMeters + lineMeters;
+
+      const headDistM = routeFrac * poly.totalDistMeters;
+      samplePolylineAtDistanceMeters(poly, headDistM, dir, lateralMeters, interpScratch);
+
+      const lon = interpScratch.lon;
+      const lat = interpScratch.lat;
       realTrainLonLat[i * 2] = lon;
       realTrainLonLat[i * 2 + 1] = lat;
 
@@ -556,26 +564,34 @@ async function bootstrap() {
       const mx = (lon + 180) / 360;
       const my = 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) * invTwoPi;
 
-      // Suavizado angular máximo (0.28 rad/tick) para evitar giros > 90° en lazos/agujas
-      let smoothedH = interpScratch.heading;
-      if (realTrainHasHeading[i]) {
-        const prevH = realTrainsBuf[base + 2];
-        let diff = smoothedH - prevH;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        const maxTurn = 0.28;
-        if (diff > maxTurn) smoothedH = prevH + maxTurn;
-        else if (diff < -maxTurn) smoothedH = prevH - maxTurn;
-      } else {
-        realTrainHasHeading[i] = 1;
-      }
-
       realTrainsBuf[base] = mx;
       realTrainsBuf[base + 1] = my;
-      realTrainsBuf[base + 2] = smoothedH;
+      realTrainsBuf[base + 2] = interpScratch.heading;
       realTrainsBuf[base + 3] = lIdx;
       realTrainsBuf[base + 4] = sharedTrains[o + 5];
       realTrainsBuf[base + 5] = status;
+
+      // Muestreo articulado individual por coche sobre la polilínea real
+      const sKey = trainMeta[i]?.series as TrainSeries | undefined;
+      const cars = sKey && SERIES_SPECS[sKey] ? SERIES_SPECS[sKey].cars : 4;
+      const occ = sharedTrains[o + 5];
+      const sel = i === selectedRealTrainIdx ? 1.0 : 0.0;
+      const carStepM = 21.5;
+      for (let c = 0; c < cars; c++) {
+        const carDistM = headDistM - dir * (c * carStepM);
+        samplePolylineAtDistanceMeters(poly, carDistM, dir, lateralMeters, carScratch);
+        const cLat = carScratch.lat < -85.051129 ? -85.051129 : carScratch.lat > 85.051129 ? 85.051129 : carScratch.lat;
+        const cSin = Math.sin(cLat * degToRad);
+        const cb = realCarCount * REAL_CAR_STRIDE;
+        realCarsBuf[cb] = (carScratch.lon + 180) / 360;
+        realCarsBuf[cb + 1] = 0.5 - Math.log((1 + cSin) / (1 - cSin)) * invTwoPi;
+        realCarsBuf[cb + 2] = carScratch.heading;
+        realCarsBuf[cb + 3] = lIdx;
+        realCarsBuf[cb + 4] = c === 0 ? 1 : c === cars - 1 ? 3 : 2;
+        realCarsBuf[cb + 5] = occ;
+        realCarsBuf[cb + 6] = sel;
+        realCarCount++;
+      }
     }
   };
 
@@ -679,6 +695,8 @@ async function bootstrap() {
           trainProvider: {
             getRealTrainsBuffer: () => realTrainsBuf,
             getTrainCount: () => trainMeta.length,
+            getRealCarsBuffer: () => realCarsBuf,
+            getCarCount: () => realCarCount,
             getSelectedTrainIdx: () => selectedRealTrainIdx,
             getTrainCars: (idx) => {
               const s = trainMeta[idx]?.series as TrainSeries | undefined;

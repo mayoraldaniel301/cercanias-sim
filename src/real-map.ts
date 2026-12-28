@@ -160,6 +160,7 @@ export interface RealMapMountOptions {
   hitTestTrain: (px: number, py: number, map: MapLibreMap) => { idx: number; lon: number; lat: number } | null;
   onSelectStation: (stationIdOrName: string) => void;
   onSelectTrain?: (idx: number) => void;
+  onHoverTrain?: (idx: number, px: number, py: number) => void;
   onUserPan?: () => void;
 }
 
@@ -332,6 +333,13 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
 
   map.on('dragstart', () => {
     opts.onUserPan?.();
+  });
+
+  map.on('mousemove', (e) => {
+    if (!opts.onHoverTrain) return;
+    const hit = opts.hitTestTrain(e.point.x, e.point.y, map);
+    map.getCanvas().style.cursor = hit ? 'pointer' : '';
+    opts.onHoverTrain(hit ? hit.idx : -1, e.point.x, e.point.y);
   });
 
   map.on('load', () => {

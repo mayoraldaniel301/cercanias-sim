@@ -49,6 +49,7 @@ export class NetworkMap {
 
   private schemaWidth = 1200;
   private schemaHeight = 800;
+  private lineOffsetById = new Map<string, number>();
   private stations: SchematicStation[] = [];
   private stationById = new Map<string, SchematicStation>();
   private lines: SchematicLine[] = [];
@@ -85,6 +86,10 @@ export class NetworkMap {
     this.schemaHeight = height;
     this.stations = stations;
     this.lines = lines.map((l) => ({ ...l, visible: l.visible ?? true }));
+    this.lineOffsetById.clear();
+    this.lines.forEach((l, idx) => {
+      this.lineOffsetById.set(l.id, (idx - 6) * 3.8);
+    });
     this.stationById.clear();
     for (const s of stations) this.stationById.set(s.id, s);
     this.staticDirty = true;
@@ -200,8 +205,9 @@ export class NetworkMap {
   private handleTap(x: number, y: number) {
     for (const t of this.trains) {
       if (!t.active) continue;
-      const p = this.toScreen(t.x, t.y);
-      if (Math.hypot(p.x - x, p.y - y) <= 16) {
+      const off = this.lineOffsetById.get(t.lineShort) ?? 0;
+      const p = this.toScreen(t.x + off, t.y);
+      if (Math.hypot(p.x - x, p.y - y) <= 18) {
         this.selectedTrainId = t.id;
         this.selectedStationId = null;
         this.onSelectTrain(t);
@@ -275,35 +281,32 @@ export class NetworkMap {
 
     this.lines.forEach((line, idx) => {
       if (!line.visible) return;
-      const offset = (idx - 4) * 1.8;
+      const offset = (idx - 6) * 3.8;
       ctx.strokeStyle = line.color;
       ctx.lineWidth = lineWidth;
-      ctx.beginPath();
-      let started = false;
+
+      const pts: Array<{ x: number; y: number }> = [];
       if (line.path && line.path.length >= 2) {
         for (const pt of line.path) {
-          const p = this.toScreen(pt.x + offset, pt.y);
-          if (!started) {
-            ctx.moveTo(p.x, p.y);
-            started = true;
-          } else {
-            ctx.lineTo(p.x, p.y);
-          }
+          pts.push(this.toScreen(pt.x + offset, pt.y));
         }
       } else {
         for (const sid of line.stations) {
           const st = this.stationById.get(sid);
-          if (!st) continue;
-          const p = this.toScreen(st.x + offset, st.y);
-          if (!started) {
-            ctx.moveTo(p.x, p.y);
-            started = true;
-          } else {
-            ctx.lineTo(p.x, p.y);
-          }
+          if (st) pts.push(this.toScreen(st.x + offset, st.y));
         }
       }
-      ctx.stroke();
+
+      if (pts.length >= 2) {
+        const cornerR = Math.max(4, 9 * Math.min(this.camera.scale, 1.6));
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          ctx.arcTo(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, cornerR);
+        }
+        ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+        ctx.stroke();
+      }
 
       const first = this.stationById.get(line.stations[0]);
       const last = this.stationById.get(line.stations[line.stations.length - 1]);
@@ -371,7 +374,8 @@ export class NetworkMap {
     const isDark = theme === 'dark';
     for (const t of this.trains) {
       if (!t.active) continue;
-      const p = this.toScreen(t.x, t.y);
+      const off = this.lineOffsetById.get(t.lineShort) ?? 0;
+      const p = this.toScreen(t.x + off, t.y);
       const occ = t.capacity > 0 ? t.passengers / t.capacity : 0;
       const occColor = occ > 0.85 ? '#ef4444' : occ > 0.6 ? '#f59e0b' : '#22c55e';
       const selected = t.id === this.selectedTrainId;
@@ -383,20 +387,27 @@ export class NetworkMap {
       ctx.strokeStyle = selected ? '#facc15' : '#ffffff';
       ctx.lineWidth = selected ? 2.5 : 1.5;
       ctx.beginPath();
-      ctx.roundRect(-9, -5, 18, 10, 4);
+      ctx.roundRect(-11, -5.5, 22, 11, 4);
       ctx.fill();
       ctx.stroke();
 
+      // Cabina frontal blanca en proa
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(5, -3.5, 4.5, 7, 2);
+      ctx.fill();
+
+      // Indicador de ocupación en zaga
       ctx.fillStyle = occColor;
       ctx.beginPath();
-      ctx.arc(4, 0, 2.5, 0, Math.PI * 2);
+      ctx.arc(-6, 0, 2.3, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       if (this.camera.scale >= 1.5 || selected) {
         ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
         ctx.font = 'bold 9px system-ui, sans-serif';
-        ctx.fillText(t.series, p.x + 12, p.y - 6);
+        ctx.fillText(t.series, p.x + 13, p.y - 6);
       }
     }
   }

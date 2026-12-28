@@ -16,6 +16,7 @@ export interface SharedTrainLayerProvider {
   getRealTrainsBuffer: () => Float32Array;
   getTrainCount: () => number;
   getSelectedTrainIdx?: () => number;
+  getTrainCars?: (idx: number) => number;
 }
 
 /**
@@ -60,10 +61,12 @@ function isLightColor(hex: string): boolean {
 
 const ATLAS_CELL_W = 96;
 const ATLAS_CELL_H = 52;
-const ATLAS_COLS = 2;
-const CIRCLE_RADIUS_PX = 14;
-const CAPSULE_W_PX = 46;
-const CAPSULE_H_PX = 24;
+const ATLAS_COLS = 3;
+const SIL_W_PX = 38;
+const SIL_H_PX = 18;
+const CAR_W_PX = 18;
+const CAR_H_PX = 11;
+const CAR_GAP_PX = 1.5;
 
 function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
   const count = Math.max(1, lines.length);
@@ -77,73 +80,93 @@ function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
     const y0 = idx * ATLAS_CELL_H;
     const color = line.color || '#e30613';
     const textColor = isLightColor(color) ? '#0f172a' : '#ffffff';
+    const cy = y0 + ATLAS_CELL_H * 0.5;
 
-    // Columna 0: Círculo destacado (radio base >= 14 px) con borde blanco e ID de línea
+    // Columna 0: Silueta estilizada (zoom general < 13.5) con cabina blanca en proa (+X) y luz/flecha
     const cx0 = ATLAS_CELL_W * 0.5;
-    const cy0 = y0 + ATLAS_CELL_H * 0.5;
-    const cr = 20;
-
+    const sw = 84;
+    const sh = 38;
+    const sx = cx0 - sw * 0.5;
+    const sy = cy - sh * 0.5;
     ctx.save();
     ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
     ctx.beginPath();
-    ctx.arc(cx0, cy0 + 2, cr + 2, 0, Math.PI * 2);
+    ctx.roundRect(sx, sy + 2, sw, sh, 13);
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(cx0, cy0, cr + 3, 0, Math.PI * 2);
+    ctx.roundRect(sx - 2.5, sy - 2.5, sw + 5, sh + 5, 15);
     ctx.fill();
 
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(cx0, cy0, cr, 0, Math.PI * 2);
+    ctx.roundRect(sx, sy, sw, sh, 12);
     ctx.fill();
 
-    ctx.fillStyle = textColor;
-    ctx.font = line.id.length >= 3 ? '800 15px system-ui, sans-serif' : '800 18px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(line.id, cx0, cy0 + 1);
-    ctx.restore();
-
-    // Columna 1 (zoom >= 14): Cápsula alargada orientada en +X (sentido de marcha)
-    const cx1 = ATLAS_CELL_W * 1.5;
-    const cy1 = cy0;
-    const cw = 80;
-    const ch = 40;
-    const x1 = cx1 - cw * 0.5;
-    const y1 = cy1 - ch * 0.5;
-    const rad = 20;
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
-    ctx.beginPath();
-    ctx.roundRect(x1, y1 + 2, cw, ch, rad);
-    ctx.fill();
-
+    // Cabina frontal marcada en blanco en +X
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.roundRect(x1 - 3, y1 - 3, cw + 6, ch + 6, rad + 3);
+    ctx.roundRect(sx + sw - 18, sy + 3, 15, sh - 6, 7);
     ctx.fill();
 
-    ctx.fillStyle = color;
+    // Luz / flecha direccional frontal
+    ctx.fillStyle = '#fde047';
     ctx.beginPath();
-    ctx.roundRect(x1, y1, cw, ch, rad);
+    ctx.arc(sx + sw - 7, cy, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Punta de dirección en +X (proa del tren)
     ctx.fillStyle = textColor;
-    ctx.beginPath();
-    ctx.moveTo(x1 + cw - 7, cy1);
-    ctx.lineTo(x1 + cw - 15, cy1 - 6);
-    ctx.lineTo(x1 + cw - 15, cy1 + 6);
-    ctx.closePath();
-    ctx.fill();
-
     ctx.font = line.id.length >= 3 ? '800 16px system-ui, sans-serif' : '800 19px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(line.id, cx1 - 5, cy1 + 1);
+    ctx.fillText(line.id, cx0 - 8, cy + 1);
+    ctx.restore();
+
+    // Columna 1: Coche tractor / cabina articulada (zoom >= 13.5)
+    const cx1 = ATLAS_CELL_W * 1.5;
+    const cw = 76;
+    const ch = 36;
+    const x1 = cx1 - cw * 0.5;
+    const y1 = cy - ch * 0.5;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(x1 - 2, y1 - 2, cw + 4, ch + 4, 10);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x1, y1, cw, ch, 8);
+    ctx.fill();
+    // Ventanas laterales y cabina frontal blanca
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(x1 + 8, y1 + 6, 36, 7);
+    ctx.fillRect(x1 + 8, y1 + ch - 13, 36, 7);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(x1 + cw - 18, y1 + 4, 14, ch - 8, 5);
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(x1 + cw - 7, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Columna 2: Coche intermedio articulado (zoom >= 13.5)
+    const cx2 = ATLAS_CELL_W * 2.5;
+    const x2 = cx2 - cw * 0.5;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(x2 - 2, y1 - 2, cw + 4, ch + 4, 7);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x2, y1, cw, ch, 5);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(x2 + 8, y1 + 6, cw - 16, 7);
+    ctx.fillRect(x2 + 8, y1 + ch - 13, cw - 16, 7);
     ctx.restore();
   });
 
@@ -231,7 +254,15 @@ export function createTrainCustomLayer(
   let aSelected = -1;
   let vertexData = new Float32Array(0);
   const mat32 = new Float32Array(16);
-  let mapRef: { getZoom?: () => number } | null = null;
+  let mapRef: {
+    getZoom?: () => number;
+    getBounds?: () => {
+      getWest: () => number;
+      getEast: () => number;
+      getSouth: () => number;
+      getNorth: () => number;
+    };
+  } | null = null;
   let lastRenderedCount = 0;
   let lastGlError = 0;
   const lineCount = Math.max(1, lines.length);
@@ -250,7 +281,7 @@ export function createTrainCustomLayer(
     },
 
     onAdd(map, gl) {
-      mapRef = map as unknown as { getZoom?: () => number };
+      mapRef = map as unknown as typeof mapRef;
       const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
       const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
       if (!vs || !fs) return;
@@ -307,43 +338,55 @@ export function createTrainCustomLayer(
         return;
       }
 
-      const needed = totalTrains * VERTS_PER_TRAIN * FLOATS_PER_VERTEX;
+      // Capacidad máxima para hasta 6 coches articulados por tren
+      const needed = totalTrains * 6 * VERTS_PER_TRAIN * FLOATS_PER_VERTEX;
       if (vertexData.length < needed) {
         vertexData = new Float32Array(needed);
       }
 
       const selectedIdx = provider.getSelectedTrainIdx ? provider.getSelectedTrainIdx() : -1;
       const zoom = mapRef?.getZoom ? mapRef.getZoom() : 10;
-      const isCapsule = zoom >= 14;
-      const hw = isCapsule ? CAPSULE_W_PX * 0.5 : CIRCLE_RADIUS_PX;
-      const hh = isCapsule ? CAPSULE_H_PX * 0.5 : CIRCLE_RADIUS_PX;
-      const uMin = isCapsule ? 0.5 : 0.0;
-      const uMax = isCapsule ? 1.0 : 0.5;
+      const isConvoy = zoom >= 13.5;
+
+      // Frustum culling por bounding box de Mercator del viewport actual
+      let minMercX = 0;
+      let maxMercX = 1;
+      let minMercY = 0;
+      let maxMercY = 1;
+      if (mapRef?.getBounds) {
+        const b = mapRef.getBounds();
+        const [wx, ny] = lonLatToMercator(b.getWest() - 0.04, b.getNorth() + 0.03);
+        const [ex, sy] = lonLatToMercator(b.getEast() + 0.04, b.getSouth() - 0.03);
+        minMercX = wx;
+        maxMercX = ex;
+        minMercY = ny;
+        maxMercY = sy;
+      }
+
       const vStep = 1 / lineCount;
-
-      let active = 0;
+      let visibleTrains = 0;
+      let totalQuads = 0;
       let cursor = 0;
-      for (let i = 0; i < totalTrains; i++) {
-        const base = i * REAL_TRAIN_STRIDE;
-        const status = buf[base + 5];
-        if (status <= 0) continue;
 
-        const mercX = buf[base];
-        const mercY = buf[base + 1];
-        const heading = isCapsule ? buf[base + 2] : 0;
-        const cosH = isCapsule ? Math.cos(heading) : 1;
-        const sinH = isCapsule ? Math.sin(heading) : 0;
-        const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(buf[base + 3])));
-        const occ = buf[base + 4];
-        const sel = i === selectedIdx ? 1.0 : 0.0;
-        const vTop = lineIdx * vStep;
-        const vBot = (lineIdx + 1) * vStep;
-
-        const scale = sel > 0.5 ? 1.22 : 1.0;
-        const l = -hw * scale;
-        const r = hw * scale;
-        const t = -hh * scale;
-        const b = hh * scale;
+      const pushQuad = (
+        mercX: number,
+        mercY: number,
+        cxOff: number,
+        hw: number,
+        hh: number,
+        cosH: number,
+        sinH: number,
+        uMin: number,
+        uMax: number,
+        vTop: number,
+        vBot: number,
+        occ: number,
+        sel: number
+      ) => {
+        const l = cxOff - hw;
+        const r = cxOff + hw;
+        const t = -hh;
+        const b = hh;
 
         const tlx = l * cosH - t * sinH;
         const tly = l * sinH + t * cosH;
@@ -354,42 +397,109 @@ export function createTrainCustomLayer(
         const brx = r * cosH - b * sinH;
         const bry = r * sinH + b * cosH;
 
-        // v0 (top-left)
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
         vertexData[cursor++] = tlx; vertexData[cursor++] = tly;
         vertexData[cursor++] = uMin; vertexData[cursor++] = vTop;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
-        // v1 (top-right)
+
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
         vertexData[cursor++] = trx; vertexData[cursor++] = try_;
         vertexData[cursor++] = uMax; vertexData[cursor++] = vTop;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
-        // v2 (bottom-left)
+
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
         vertexData[cursor++] = blx; vertexData[cursor++] = bly;
         vertexData[cursor++] = uMin; vertexData[cursor++] = vBot;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
-        // v3 (bottom-left)
+
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
         vertexData[cursor++] = blx; vertexData[cursor++] = bly;
         vertexData[cursor++] = uMin; vertexData[cursor++] = vBot;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
-        // v4 (top-right)
+
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
         vertexData[cursor++] = trx; vertexData[cursor++] = try_;
         vertexData[cursor++] = uMax; vertexData[cursor++] = vTop;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
-        // v5 (bottom-right)
+
         vertexData[cursor++] = mercX; vertexData[cursor++] = mercY;
         vertexData[cursor++] = brx; vertexData[cursor++] = bry;
         vertexData[cursor++] = uMax; vertexData[cursor++] = vBot;
         vertexData[cursor++] = occ; vertexData[cursor++] = sel;
+        totalQuads++;
+      };
 
-        active++;
+      for (let i = 0; i < totalTrains; i++) {
+        const base = i * REAL_TRAIN_STRIDE;
+        const status = buf[base + 5];
+        if (status <= 0) continue;
+
+        const mercX = buf[base];
+        const mercY = buf[base + 1];
+        if (mercX < minMercX || mercX > maxMercX || mercY < minMercY || mercY > maxMercY) {
+          continue;
+        }
+
+        const heading = buf[base + 2];
+        const cosH = Math.cos(heading);
+        const sinH = Math.sin(heading);
+        const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(buf[base + 3])));
+        const occ = buf[base + 4];
+        const sel = i === selectedIdx ? 1.0 : 0.0;
+        const scale = sel > 0.5 ? 1.2 : 1.0;
+        const vTop = lineIdx * vStep;
+        const vBot = (lineIdx + 1) * vStep;
+
+        if (!isConvoy) {
+          // Zoom general: silueta estilizada orientada por rumbo con cabina blanca
+          pushQuad(
+            mercX,
+            mercY,
+            0,
+            SIL_W_PX * 0.5 * scale,
+            SIL_H_PX * 0.5 * scale,
+            cosH,
+            sinH,
+            0.0,
+            1 / 3,
+            vTop,
+            vBot,
+            occ,
+            sel
+          );
+        } else {
+          // Zoom cercano (>= 13.5): convoy articulado de 3 a 6 coches
+          const cars = Math.max(3, Math.min(6, provider.getTrainCars ? provider.getTrainCars(i) : 4));
+          const stepPx = (CAR_W_PX + CAR_GAP_PX) * scale;
+          const startOff = ((cars - 1) * 0.5) * stepPx;
+          for (let c = 0; c < cars; c++) {
+            const cxOff = startOff - c * stepPx;
+            const isLead = c === 0;
+            const uMin = isLead ? 1 / 3 : 2 / 3;
+            const uMax = isLead ? 2 / 3 : 1.0;
+            pushQuad(
+              mercX,
+              mercY,
+              cxOff,
+              CAR_W_PX * 0.5 * scale,
+              CAR_H_PX * 0.5 * scale,
+              cosH,
+              sinH,
+              uMin,
+              uMax,
+              vTop,
+              vBot,
+              occ,
+              sel
+            );
+          }
+        }
+
+        visibleTrains++;
       }
 
-      lastRenderedCount = active;
-      if (active === 0) return;
+      lastRenderedCount = visibleTrains;
+      if (totalQuads === 0) return;
 
       const rawMat = options.defaultProjectionData?.mainMatrix ?? options.modelViewProjectionMatrix;
       for (let i = 0; i < 16; i++) mat32[i] = rawMat[i];
@@ -424,7 +534,7 @@ export function createTrainCustomLayer(
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-      gl.drawArrays(gl.TRIANGLES, 0, active * VERTS_PER_TRAIN);
+      gl.drawArrays(gl.TRIANGLES, 0, totalQuads * VERTS_PER_TRAIN);
       lastGlError = gl.getError();
     },
   };

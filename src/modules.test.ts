@@ -91,9 +91,37 @@ describe('Real trains & camera', () => {
   });
 });
 
+import fs from 'node:fs';
 import { dailySeedFromDate, generate50Achievements } from './game/achievements';
 import { UI_STRINGS } from './i18n/strings';
 import { createTrainCustomLayer, lonLatToMercator, REAL_TRAIN_STRIDE, WasmFloat32View } from './render/trainLayer';
+
+describe('Schematic octilinearity & connectivity', () => {
+  it('enforces 0/45/90 deg angles and zero disconnected branches in esquema.json', () => {
+    const schema = JSON.parse(fs.readFileSync('public/data/esquema.json', 'utf8'));
+    for (const line of schema.lines) {
+      const pts = line.path || [];
+      for (let i = 1; i < pts.length; i++) {
+        const dx = Math.abs(pts[i].x - pts[i - 1].x);
+        const dy = Math.abs(pts[i].y - pts[i - 1].y);
+        if (dx === 0 && dy === 0) continue;
+        const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+        const isOct = [0, 45, 90].some((a) => Math.abs(ang - a) < 0.5);
+        expect(isOct, `${line.id} seg ${i} angle ${ang}`).toBe(true);
+      }
+    }
+    const lineById = new Map<string, { stations: string[] }>(schema.lines.map((l: { id: string; stations: string[] }) => [l.id, l]));
+    const sharesWithAny = (id: string, others: string[]) => {
+      const st = new Set(lineById.get(id)?.stations || []);
+      return others.some((o) => (lineById.get(o)?.stations || []).some((s) => st.has(s)));
+    };
+    expect(sharesWithAny('C8a', ['C8b', 'C10'])).toBe(true);
+    expect(sharesWithAny('C9', ['C8b'])).toBe(true);
+    expect(sharesWithAny('C2c', ['C2', 'C7'])).toBe(true);
+    expect(sharesWithAny('C4a', ['C4'])).toBe(true);
+    expect(sharesWithAny('C4b', ['C4'])).toBe(true);
+  });
+});
 
 describe('i18n & WebGL trainLayer', () => {
   it('has matching keys in ES and EN', () => {

@@ -13,7 +13,9 @@ import {
   interpolateBinaryWithHeading,
   lineCorridorOffset,
   precomputePolyline,
+  SERIES_SPECS,
   type PrecomputedPolyline,
+  type TrainSeries,
 } from './real/trains';
 import {
   REAL_TRAIN_STRIDE,
@@ -283,21 +285,36 @@ async function bootstrap() {
         ? `0 km/h (en andén, ${td.dwell_remaining_sec} s)`
         : `${td.speed_kmh ?? 0} km/h`;
     const isFollowing = followTrainIdx >= 0 && followTrainIdx === resolvedIdx;
+    const pass = td.passengers ?? t.passengers;
+    const cap = Math.max(1, td.capacity ?? t.capacity);
+    const occPct = Math.min(100, Math.round((pass / cap) * 100));
+    const occColor = occPct > 85 ? '#ef4444' : occPct > 60 ? '#f59e0b' : '#22c55e';
+    const delaySec = td.delay_sec ?? t.delaySec;
+    const delayTxt = delaySec >= 60 ? `+${Math.round(delaySec / 60)} min` : delaySec > 0 ? `+${delaySec} s` : 'En hora';
+    const seriesName = t.series === '465' || t.series === '464' ? `${t.series} Civia` : t.series;
 
     inspectorEl.innerHTML = `
       <h2>Tren ${t.id} (${t.lineShort})</h2>
       <img class="train-photo" src="${imgSrc}" alt="Tren serie ${t.series}" width="320" height="180" loading="lazy" />
+      <div class="occ-bar" role="progressbar" aria-label="Ocupación" aria-valuenow="${occPct}" aria-valuemin="0" aria-valuemax="100">
+        <div class="occ-bar-fill" style="width:${occPct}%;background:${occColor}"></div>
+      </div>
       <div class="kv-list">
-        <div class="kv-row"><span>Serie</span><strong>${t.series}</strong></div>
+        <div class="kv-row"><span>Serie</span><strong>${seriesName}</strong></div>
         <div class="kv-row"><span>Velocidad</span><strong>${speedTxt}</strong></div>
         <div class="kv-row"><span>Destino</span><strong>${td.destination || '-'}</strong></div>
         <div class="kv-row"><span>Próxima parada</span><strong>${td.next_station || '-'}</strong></div>
-        <div class="kv-row"><span>Ocupación</span><strong>${td.passengers ?? t.passengers} / ${td.capacity ?? t.capacity}</strong></div>
-        <div class="kv-row"><span>Retraso</span><strong>${td.delay_sec ?? t.delaySec} s</strong></div>
+        <div class="kv-row"><span>Ocupación</span><strong>${pass} / ${cap} (${occPct}%)</strong></div>
+        <div class="kv-row"><span>Retraso horario</span><strong>${delayTxt}</strong></div>
       </div>
-      <button type="button" id="follow-train-btn" class="btn-ctrl follow-btn ${isFollowing ? 'active' : ''}">
-        ${isFollowing ? 'Dejar de seguir' : 'Seguir tren'}
-      </button>
+      <div class="train-actions-row">
+        <button type="button" id="follow-train-btn" class="btn-ctrl ${isFollowing ? 'active' : ''}">
+          ${isFollowing ? 'Dejar de seguir' : 'Seguir tren'}
+        </button>
+        <button type="button" id="train-dispatch-btn" class="btn-ctrl">
+          ${speed === 0 ? 'Reanudar' : 'Pausa / Despacho'}
+        </button>
+      </div>
     `;
 
     document.getElementById('follow-train-btn')?.addEventListener('click', () => {
@@ -311,6 +328,14 @@ async function bootstrap() {
           duration: 500,
         });
       }
+    });
+
+    document.getElementById('train-dispatch-btn')?.addEventListener('click', () => {
+      speed = speed === 0 ? 1 : 0;
+      document.querySelectorAll('[data-speed]').forEach((b) => {
+        b.classList.toggle('active', Number((b as HTMLElement).dataset.speed) === speed);
+      });
+      renderTrainPanel(t, resolvedIdx);
     });
   };
 
@@ -564,6 +589,7 @@ async function bootstrap() {
         toggleRealLayerFn = realMapMod.toggleRealLayer;
         const netData = await netRes.json();
         const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const trainTooltipEl = document.getElementById('train-tooltip');
         realMapHandle = await realMapMod.mountRealMap({
           container: realMapEl,
           data: netData,
@@ -574,6 +600,10 @@ async function bootstrap() {
             getRealTrainsBuffer: () => realTrainsBuf,
             getTrainCount: () => trainMeta.length,
             getSelectedTrainIdx: () => selectedRealTrainIdx,
+            getTrainCars: (idx) => {
+              const s = trainMeta[idx]?.series as TrainSeries | undefined;
+              return s && SERIES_SPECS[s] ? SERIES_SPECS[s].cars : 4;
+            },
           },
           hitTestTrain: hitTestRealTrain,
           onSelectStation: (stationIdOrName) => {
@@ -588,6 +618,24 @@ async function bootstrap() {
               renderTrainPanel(preallocatedTrains[idx], idx);
               realMapHandle?.map.triggerRepaint();
             }
+          },
+          onHoverTrain: (idx, px, py) => {
+            if (!trainTooltipEl) return;
+            if (idx < 0 || idx >= preallocatedTrains.length) {
+              trainTooltipEl.classList.add('hidden');
+              return;
+            }
+            const tr = preallocatedTrains[idx];
+            const sLabel = tr.series === '465' || tr.series === '464' ? `${tr.series} Civia` : tr.series;
+            let spd = 0;
+            try {
+              const td = JSON.parse(sim.train_details_json(tr.id));
+              spd = Number(td.speed_kmh ?? 0);
+            } catch {}
+            trainTooltipEl.textContent = `${tr.lineShort} · ${sLabel} · ${spd} km/h`;
+            trainTooltipEl.style.left = `${Math.round(px + 14)}px`;
+            trainTooltipEl.style.top = `${Math.max(8, Math.round(py - 28))}px`;
+            trainTooltipEl.classList.remove('hidden');
           },
           onUserPan: () => {
             if (followTrainIdx >= 0) {
@@ -656,7 +704,7 @@ async function bootstrap() {
   }
 
   let activeIncident: IncidentDef | null = null;
-  let nextIncidentMinute = 342;
+  let nextIncidentMinute = 334;
   let incidentCursor = 0;
 
   const incidentsListEl = document.getElementById('incidents-list');
@@ -782,9 +830,14 @@ async function bootstrap() {
   let career = (() => {
     try {
       const raw = localStorage.getItem(CAREER_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.year === 'number' && parsed.year >= 1 && parsed.year <= 50) {
+          return parsed;
+        }
+      }
     } catch {}
-    return { version: 1, year: 1, budgetM: 25.0, fleet: 85, staff: 1200, worksLevel: 1, lastEval: 'Inicio de mandato' };
+    return { version: 2, year: 1, budgetM: 12.0, fleet: 85, staff: 1200, worksLevel: 1, lastEval: 'Inicio de mandato' };
   })();
 
   const saveCareer = () => {
@@ -826,8 +879,10 @@ async function bootstrap() {
   });
   document.getElementById('career-next-year')?.addEventListener('click', () => {
     career.year += 1;
-    career.budgetM += 7.0 + (career.worksLevel - 1) * 1.2;
-    career.lastEval = career.budgetM >= 0 ? 'Aprobado (+bonus)' : 'Alerta presupuestaria';
+    const ticketRevM = 4.2 + Math.min(3.5, Number(sim.total_boarded()) * 0.00015) + (career.worksLevel - 1) * 0.9;
+    const maintCostM = career.fleet * 0.05;
+    career.budgetM += ticketRevM - maintCostM;
+    career.lastEval = career.budgetM >= 0 ? `Superávit (+${(ticketRevM - maintCostM).toFixed(1)} M€)` : 'Alerta presupuestaria';
     saveCareer();
     renderCareer();
   });

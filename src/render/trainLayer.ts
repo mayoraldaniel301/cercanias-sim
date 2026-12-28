@@ -51,6 +51,12 @@ export class WasmFloat32View {
   }
 }
 
+export function getPxPerMeter(zoom: number): number {
+  const worldSize = 512 * Math.pow(2, zoom);
+  const mPerPx = (40075016.68 * 0.7615) / worldSize;
+  return 1 / mPerPx;
+}
+
 export function lonLatToMercator(lon: number, lat: number): [number, number] {
   const clampedLat = Math.max(-85.051129, Math.min(85.051129, lat));
   const x = (lon + 180) / 360;
@@ -355,7 +361,8 @@ void main() {
     col = mix(col, vec3(0.98, 0.80, 0.08), 0.25);
   }
   if (v_occ < 0.0) {
-    gl_FragColor = vec4(col * tex.a * 0.45, tex.a * 0.45);
+    float tf = clamp(-v_occ, 0.35, 1.0);
+    gl_FragColor = vec4(col * tex.a * tf, tex.a * tf);
   } else {
     gl_FragColor = vec4(col * tex.a, tex.a);
   }

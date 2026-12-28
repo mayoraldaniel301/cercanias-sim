@@ -367,4 +367,47 @@ describe('Visual speed & real lateral track offset', () => {
     expect(creditos).toContain('isDownloadable');
     expect(creditos).toContain('NO USADO');
   });
+
+  it('enforces curve speed limit v_max=sqrt(a_lat*R), 25m tunnel portal fade, and all 18 PNOA CPs <= 40m', async () => {
+    const { sampleCurveSpeedLimitKmh } = await import('./real/trains');
+    const sharpCurve = precomputePolyline(
+      [
+        [-3.7000, 40.4000],
+        [-3.7000, 40.4020],
+        [-3.6980, 40.4020],
+      ],
+      [false, true]
+    );
+    const vCurve = sampleCurveSpeedLimitKmh(sharpCurve, 215);
+    expect(vCurve).toBeLessThan(95);
+    expect(vCurve).toBeGreaterThanOrEqual(25);
+
+    const out: { lon: number; lat: number; heading: number; inTunnel?: boolean; tunnelFactor?: number } = {
+      lon: 0,
+      lat: 0,
+      heading: 0,
+    };
+    samplePolylineAtDistanceMeters(sharpCurve, 222, 1, 0, out);
+    expect(out.tunnelFactor).toBeGreaterThan(0.35);
+    expect(out.tunnelFactor).toBeLessThan(0.99);
+
+    const cp = JSON.parse(fs.readFileSync('public/data/pnoa-control-points.json', 'utf8')).controlPoints;
+    const vias = JSON.parse(fs.readFileSync('public/data/vias-madrid.geojson', 'utf8')).features;
+    const cosLat = Math.cos((40.4 * Math.PI) / 180);
+    for (const c of cp) {
+      const f = vias.find((v: { properties: { shortName: string } }) => v.properties.shortName === c.line);
+      expect(f).toBeDefined();
+      const coords = f.geometry.coordinates as Array<[number, number]>;
+      let best = Infinity;
+      for (let i = 1; i < coords.length; i++) {
+        const a = coords[i - 1], b = coords[i];
+        const px = (c.lon - a[0]) * 111320 * cosLat, py = (c.lat - a[1]) * 110540;
+        const bx = (b[0] - a[0]) * 111320 * cosLat, by = (b[1] - a[1]) * 110540;
+        const l2 = bx * bx + by * by;
+        const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, (px * bx + py * by) / l2));
+        best = Math.min(best, Math.hypot(px - t * bx, py - t * by));
+      }
+      expect(best).toBeLessThanOrEqual(40);
+    }
+  });
 });

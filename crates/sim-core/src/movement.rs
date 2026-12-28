@@ -103,6 +103,19 @@ pub fn segment_max_speed_kmh(is_urban_hub_segment: bool) -> f32 {
     }
 }
 
+/// Distancia real en metros entre dos estaciones (proyección métrica centrada en Madrid 40.4° N).
+pub fn segment_distance_meters(s1: &Station, s2: &Station) -> Option<f32> {
+    let avg_lat_rad = ((s1.lat + s2.lat) * 0.5).to_radians();
+    let dx = (s2.lon - s1.lon) * 111_320.0 * avg_lat_rad.cos();
+    let dy = (s2.lat - s1.lat) * 110_540.0;
+    let d = (dx * dx + dy * dy).sqrt() as f32;
+    if d < 10.0 {
+        None
+    } else {
+        Some(d.max(250.0))
+    }
+}
+
 /// Curva suave de aceleración (0..0.20), crucero (0.20..0.80) y frenado (0.80..1.0).
 /// Devuelve exactamente 0 km/h mientras el tren está detenido en andén.
 pub fn compute_speed_kmh(progress: f32, target_max_kmh: f32, dwell_remaining_sec: u32) -> f32 {
@@ -296,8 +309,16 @@ pub fn step_trains_dt(
         } else {
             desired_speed
         };
-        let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
-        let seg_length_m = (train.line_length_m / n_segs).max(800.0);
+        let seg_length_m = match (station_index.get(cur_id), station_index.get(next_id)) {
+            (Some(&i1), Some(&i2)) => segment_distance_meters(&stations[i1], &stations[i2]).unwrap_or_else(|| {
+                let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
+                (train.line_length_m / n_segs).max(800.0)
+            }),
+            _ => {
+                let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
+                (train.line_length_m / n_segs).max(800.0)
+            }
+        };
         let dist_m = (train.speed_kmh / 3.6) * delta_sec;
         let step_prog = (dist_m / seg_length_m).min(0.45);
         train.progress_to_next += step_prog;

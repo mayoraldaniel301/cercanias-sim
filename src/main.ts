@@ -16,13 +16,16 @@ import {
 import {
   lineCorridorOffset,
   precomputePolyline,
+  sampleCurveSpeedLimitKmh,
   samplePolylineAtDistanceMeters,
   SERIES_ORDER,
   SERIES_SPECS,
   type PrecomputedPolyline,
+  type SegSource,
   type TrainSeries,
 } from './real/trains';
 import {
+  getPxPerMeter,
   REAL_CAR_STRIDE,
   REAL_TRAIN_STRIDE,
   WasmFloat32View,
@@ -225,12 +228,29 @@ async function bootstrap() {
   const realCarsBuf = new Float32Array(trainMeta.length * 6 * REAL_CAR_STRIDE);
   let realCarCount = 0;
   const realTrainLonLat = new Float32Array(trainMeta.length * 2);
+  const realTrainInTunnel = new Uint8Array(trainMeta.length);
+  const realTrainSegSource: SegSource[] = new Array(trainMeta.length).fill('osm');
+  const realTrainHeadDistM = new Float32Array(trainMeta.length);
   let selectedRealTrainIdx = -1;
   let selectedTrainObj: SchematicTrain | null = null;
   let followTrainIdx = -1;
   const lineOffsets = schema.lines.map((l) => lineCorridorOffset(l.id));
-  const interpScratch = { lon: 0, lat: 0, heading: 0 };
-  const carScratch: { lon: number; lat: number; heading: number; inTunnel?: boolean } = { lon: 0, lat: 0, heading: 0 };
+  const interpScratch: {
+    lon: number;
+    lat: number;
+    heading: number;
+    inTunnel?: boolean;
+    tunnelFactor?: number;
+    segSource?: SegSource;
+  } = { lon: 0, lat: 0, heading: 0 };
+  const carScratch: {
+    lon: number;
+    lat: number;
+    heading: number;
+    inTunnel?: boolean;
+    tunnelFactor?: number;
+    segSource?: SegSource;
+  } = { lon: 0, lat: 0, heading: 0 };
   const preallocatedTrains: SchematicTrain[] = trainMeta.map((m) => ({
     id: m.id,
     lineShort: m.lineShort,
@@ -348,8 +368,13 @@ async function bootstrap() {
     const doors = cat?.doorsPerSide ?? spec?.doorsPerSide ?? 2;
     const svgSprite = buildSeriesProfileSvg(t.series, t.color || '#e30613', doubleDeck, doors);
 
+    const inTunnelBadge =
+      resolvedIdx >= 0 && realTrainInTunnel[resolvedIdx]
+        ? ` <span class="badge-tunnel" style="background:rgba(15,23,42,0.85);color:#f59e0b;border:1px solid #f59e0b;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:6px">${lang === 'en' ? 'In tunnel' : 'En túnel'}</span>`
+        : '';
+
     inspectorEl.innerHTML = `
-      <h2>Tren ${t.id} (${t.lineShort})</h2>
+      <h2>Tren ${t.id} (${t.lineShort})${inTunnelBadge}</h2>
       ${svgSprite}
       <div class="occ-bar" role="progressbar" aria-label="Ocupación" aria-valuenow="${occPct}" aria-valuemin="0" aria-valuemax="100">
         <div id="train-occ-bar" class="occ-bar-fill" style="width:${occPct}%;background:${occColor}"></div>
@@ -588,8 +613,24 @@ async function bootstrap() {
       const lineMeters = (lineOffsets[lIdx] || 0) * 85000 * (0.12 + tZoom * 0.88);
       const lateralMeters = currentZoom >= 14 ? dir * 2.4 : dirMeters + lineMeters;
 
-      const headDistM = routeFrac * poly.totalDistMeters;
+      const sKey = trainMeta[i]?.series as TrainSeries | undefined;
+      const spec = sKey ? SERIES_SPECS[sKey] : undefined;
+      const seriesIdx = sKey ? Math.max(0, SERIES_ORDER.indexOf(sKey)) : 0;
+      const rowIdx = lIdx * SERIES_ORDER.length + seriesIdx;
+      const cars = spec ? spec.cars : 4;
+      const carLenM = spec ? spec.carLengthM : 21.0;
+      const occ = sharedTrains[o + 5];
+      const sel = i === selectedRealTrainIdx ? 1.0 : 0.0;
+      const carStepM = carLenM + 1.2;
+      const convoyLenM = Math.max(0, (cars - 1) * carStepM);
+
+      // Parametrización en metros reales con convoy centrado en andén/eje
+      const rawHeadDistM = routeFrac * poly.totalDistMeters;
+      const headDistM = Math.max(0, Math.min(poly.totalDistMeters, rawHeadDistM + dir * (convoyLenM * 0.5)));
       samplePolylineAtDistanceMeters(poly, headDistM, dir, lateralMeters, interpScratch);
+      realTrainInTunnel[i] = interpScratch.inTunnel ? 1 : 0;
+      realTrainSegSource[i] = interpScratch.segSource ?? 'osm';
+      realTrainHeadDistM[i] = headDistM;
 
       const lon = interpScratch.lon;
       const lat = interpScratch.lat;
@@ -605,19 +646,9 @@ async function bootstrap() {
       realTrainsBuf[base + 1] = my;
       realTrainsBuf[base + 2] = interpScratch.heading;
       realTrainsBuf[base + 3] = lIdx;
-      realTrainsBuf[base + 4] = sharedTrains[o + 5];
+      realTrainsBuf[base + 4] = occ;
       realTrainsBuf[base + 5] = status;
 
-      // Muestreo articulado individual por coche según longitud real de su serie
-      const sKey = trainMeta[i]?.series as TrainSeries | undefined;
-      const spec = sKey ? SERIES_SPECS[sKey] : undefined;
-      const seriesIdx = sKey ? Math.max(0, SERIES_ORDER.indexOf(sKey)) : 0;
-      const rowIdx = lIdx * SERIES_ORDER.length + seriesIdx;
-      const cars = spec ? spec.cars : 4;
-      const carLenM = spec ? spec.carLengthM : 21.0;
-      const occ = sharedTrains[o + 5];
-      const sel = i === selectedRealTrainIdx ? 1.0 : 0.0;
-      const carStepM = carLenM + 1.2;
       for (let c = 0; c < cars; c++) {
         const carDistM = headDistM - dir * (c * carStepM);
         samplePolylineAtDistanceMeters(poly, carDistM, dir, lateralMeters, carScratch);
@@ -629,7 +660,8 @@ async function bootstrap() {
         realCarsBuf[cb + 2] = carScratch.heading;
         realCarsBuf[cb + 3] = rowIdx;
         realCarsBuf[cb + 4] = c === 0 ? 1 : c === cars - 1 ? 3 : 2;
-        realCarsBuf[cb + 5] = carScratch.inTunnel ? -1.0 : occ;
+        const tf = carScratch.tunnelFactor ?? 1.0;
+        realCarsBuf[cb + 5] = tf < 0.99 ? -tf : occ;
         realCarsBuf[cb + 6] = sel;
         realCarsBuf[cb + 7] = carLenM;
         realCarCount++;
@@ -829,14 +861,19 @@ async function bootstrap() {
               const highData = (await resTracks.json()) as GeoJSON.FeatureCollection;
               const renderData = (await resRender.json()) as GeoJSON.FeatureCollection;
               const tunnelPtsByLine = new Map<string, Array<[number, number]>>();
+              const nonOsmPtsByLine = new Map<string, Array<{ pt: [number, number]; src: 'gtfs_shape' | 'estimated' }>>();
               for (const rf of renderData.features || []) {
-                const rp = rf.properties as { shortName?: string; tunnel?: boolean } | null;
-                if (rp?.shortName && rp.tunnel && rf.geometry?.type === 'LineString') {
+                const rp = rf.properties as { shortName?: string; tunnel?: boolean; source?: string } | null;
+                if (!rp?.shortName || rf.geometry?.type !== 'LineString') continue;
+                const rCoords = rf.geometry.coordinates as Array<[number, number]>;
+                if (rp.tunnel) {
                   const arr = tunnelPtsByLine.get(rp.shortName) ?? [];
-                  for (const pt of rf.geometry.coordinates as Array<[number, number]>) {
-                    arr.push(pt);
-                  }
+                  for (const pt of rCoords) arr.push(pt);
                   tunnelPtsByLine.set(rp.shortName, arr);
+                } else if (rp.source === 'gtfs_shape' || rp.source === 'estimated') {
+                  const arr = nonOsmPtsByLine.get(rp.shortName) ?? [];
+                  for (const pt of rCoords) arr.push({ pt, src: rp.source });
+                  nonOsmPtsByLine.set(rp.shortName, arr);
                 }
               }
               const hiMap = new Map<string, PrecomputedPolyline>();
@@ -846,30 +883,47 @@ async function bootstrap() {
                 if (sn && f.geometry?.type === 'LineString') {
                   const coords = f.geometry.coordinates as Array<[number, number]>;
                   const tPts = tunnelPtsByLine.get(sn);
+                  const noPts = nonOsmPtsByLine.get(sn);
                   let segTunnels: boolean[] | undefined;
-                  if (tPts && tPts.length > 0 && coords.length >= 2) {
-                    segTunnels = new Array(coords.length - 1);
+                  let segSources: SegSource[] | undefined;
+                  if (coords.length >= 2) {
+                    segTunnels = new Array(coords.length - 1).fill(false);
+                    segSources = new Array(coords.length - 1).fill('osm');
                     for (let j = 0; j < coords.length - 1; j++) {
                       const mx = (coords[j][0] + coords[j + 1][0]) * 0.5;
                       const my = (coords[j][1] + coords[j + 1][1]) * 0.5;
-                      let inT = false;
-                      for (let k = 0; k < tPts.length; k++) {
-                        const dx = (tPts[k][0] - mx) * 0.7613;
-                        const dy = tPts[k][1] - my;
-                        if (dx * dx + dy * dy <= threshDeg2) {
-                          inT = true;
-                          break;
+                      if (tPts && tPts.length > 0) {
+                        for (let k = 0; k < tPts.length; k++) {
+                          const dx = (tPts[k][0] - mx) * 0.7613;
+                          const dy = tPts[k][1] - my;
+                          if (dx * dx + dy * dy <= threshDeg2) {
+                            segTunnels[j] = true;
+                            segSources[j] = 'tunnel';
+                            break;
+                          }
                         }
                       }
-                      segTunnels[j] = inT;
+                      if (!segTunnels[j] && noPts && noPts.length > 0) {
+                        for (let k = 0; k < noPts.length; k++) {
+                          const dx = (noPts[k].pt[0] - mx) * 0.7613;
+                          const dy = noPts[k].pt[1] - my;
+                          if (dx * dx + dy * dy <= threshDeg2) {
+                            segSources[j] = noPts[k].src;
+                            break;
+                          }
+                        }
+                      }
                     }
                   }
-                  hiMap.set(sn, precomputePolyline(coords, segTunnels));
+                  hiMap.set(sn, precomputePolyline(coords, segTunnels, segSources));
                 }
               }
               realPolylinesByLine = schema.lines.map((l) => hiMap.get(l.id) ?? precomputePolyline([]));
               const src = realMapHandle?.map.getSource('cercanias-lines') as { setData?: (d: unknown) => void } | undefined;
               src?.setData?.(renderData);
+              const { extractTunnelPortals } = await import('./real-map');
+              const portalSrc = realMapHandle?.map.getSource('cercanias-tunnel-portals') as { setData?: (d: unknown) => void } | undefined;
+              portalSrc?.setData?.(extractTunnelPortals(renderData));
               clearTimeout(warnTimer);
               (window as unknown as { __detailLoadMs?: number }).__detailLoadMs = Math.round(performance.now() - tDetail0);
               if (!timedOut) loadingBadge?.classList.add('hidden');
@@ -1284,7 +1338,20 @@ async function bootstrap() {
           ? realMapHandle.trainLayer.getRenderedCount()
           : preallocatedTrains.filter((t) => t.active).length;
         const netReqs = performance.getEntriesByType('resource').length;
-        debugOverlay.textContent = `FPS ${avg.toFixed(1)} (p5 ${p5.toFixed(1)}) · Trenes ${drawn} · Red ${netReqs} req`;
+        const dbgIdx = followTrainIdx >= 0 ? followTrainIdx : selectedRealTrainIdx;
+        let extraDbg = '';
+        if (dbgIdx >= 0 && dbgIdx < preallocatedTrains.length && realMapHandle) {
+          const z = realMapHandle.map.getZoom();
+          const pxM = getPxPerMeter(z);
+          const lon = realTrainLonLat[dbgIdx * 2];
+          const lat = realTrainLonLat[dbgIdx * 2 + 1];
+          const segT = realTrainSegSource[dbgIdx] || 'osm';
+          const lIdx = trainMeta[dbgIdx]?.lineIdx ?? 0;
+          const poly = realPolylinesByLine[lIdx];
+          const curveCap = poly ? Math.round(sampleCurveSpeedLimitKmh(poly, realTrainHeadDistM[dbgIdx])) : 140;
+          extraDbg = ` · ${preallocatedTrains[dbgIdx].id} (${lon.toFixed(5)},${lat.toFixed(5)}) [${segT}] ${pxM.toFixed(2)} px/m · Vcurva ${curveCap} km/h`;
+        }
+        debugOverlay.textContent = `FPS ${avg.toFixed(1)} (p5 ${p5.toFixed(1)}) · Trenes ${drawn} · Red ${netReqs} req${extraDbg}`;
       }
     }
 

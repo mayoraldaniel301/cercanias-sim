@@ -44,6 +44,8 @@ export function lineCorridorOffset(lineShort: string): number {
   return map[norm] ?? map[base] ?? 0;
 }
 
+export type SegSource = 'osm' | 'tunnel' | 'gtfs_shape' | 'estimated';
+
 export interface PrecomputedPolyline {
   coords: Array<[number, number]>;
   cumDist: number[];
@@ -51,6 +53,9 @@ export interface PrecomputedPolyline {
   cumDistMeters: number[];
   totalDistMeters: number;
   segTunnels?: boolean[];
+  segSources?: SegSource[];
+  segCurveMaxKmh?: number[];
+  portalDistances?: number[];
 }
 
 const METERS_PER_DEG_LAT = 110540;
@@ -58,7 +63,11 @@ function metersPerDegLonAt(lat: number): number {
   return 111320 * Math.cos((lat * Math.PI) / 180);
 }
 
-export function precomputePolyline(coords: Array<[number, number]>, segTunnels?: boolean[]): PrecomputedPolyline {
+export function precomputePolyline(
+  coords: Array<[number, number]>,
+  segTunnels?: boolean[],
+  segSources?: SegSource[]
+): PrecomputedPolyline {
   const cumDist = [0];
   const cumDistMeters = [0];
   let total = 0;
@@ -74,36 +83,67 @@ export function precomputePolyline(coords: Array<[number, number]>, segTunnels?:
     totalMeters += Math.hypot(dxM, dyM);
     cumDistMeters.push(totalMeters);
   }
-  return { coords, cumDist, totalDist: total, cumDistMeters, totalDistMeters: totalMeters, segTunnels };
+
+  // Límite de velocidad por curvatura: v_max = sqrt(a_lat * R), a_lat = 0.65 m/s², con frenado anticipado
+  let segCurveMaxKmh: number[] | undefined;
+  if (coords.length >= 3) {
+    const nSeg = coords.length - 1;
+    segCurveMaxKmh = new Array(nSeg).fill(140);
+    const aLat = 0.65;
+    for (let i = 1; i < coords.length - 1; i++) {
+      const lat0 = coords[i][1];
+      const kx = metersPerDegLonAt(lat0);
+      const ax = (coords[i - 1][0] - coords[i][0]) * kx;
+      const ay = (coords[i - 1][1] - coords[i][1]) * METERS_PER_DEG_LAT;
+      const bx = (coords[i + 1][0] - coords[i][0]) * kx;
+      const by = (coords[i + 1][1] - coords[i][1]) * METERS_PER_DEG_LAT;
+      const la = Math.hypot(ax, ay);
+      const lb = Math.hypot(bx, by);
+      const lc = Math.hypot(bx - ax, by - ay);
+      const area2 = Math.abs(ax * by - ay * bx);
+      if (la > 5 && lb > 5 && area2 > 1e-3) {
+        const radiusM = (la * lb * lc) / (2 * area2);
+        const vMaxKmh = Math.max(25, Math.min(140, Math.sqrt(aLat * radiusM) * 3.6));
+        segCurveMaxKmh[i - 1] = Math.min(segCurveMaxKmh[i - 1], vMaxKmh);
+        segCurveMaxKmh[i] = Math.min(segCurveMaxKmh[i], vMaxKmh);
+      }
+    }
+    // Frenado anticipado hacia atrás (deceleración de servicio 0.70 m/s²)
+    for (let i = nSeg - 2; i >= 0; i--) {
+      const d = Math.max(1, cumDistMeters[i + 1] - cumDistMeters[i]);
+      const vNext = segCurveMaxKmh[i + 1] / 3.6;
+      const vEntry = Math.sqrt(vNext * vNext + 2 * 0.70 * d) * 3.6;
+      if (vEntry < segCurveMaxKmh[i]) segCurveMaxKmh[i] = vEntry;
+    }
+  }
+
+  let portalDistances: number[] | undefined;
+  if (segTunnels && segTunnels.length > 1) {
+    portalDistances = [];
+    for (let i = 1; i < segTunnels.length; i++) {
+      if (segTunnels[i] !== segTunnels[i - 1]) {
+        portalDistances.push(cumDistMeters[i]);
+      }
+    }
+  }
+
+  return {
+    coords,
+    cumDist,
+    totalDist: total,
+    cumDistMeters,
+    totalDistMeters: totalMeters,
+    segTunnels,
+    segSources,
+    segCurveMaxKmh,
+    portalDistances,
+  };
 }
 
-/**
- * Muestrea un punto y tangente/normal exactas en metros reales a `distMeters` del inicio
- * de la polilínea, desplazando `lateralMeters` sobre la normal local en metros reales.
- */
-export function samplePolylineAtDistanceMeters(
-  poly: PrecomputedPolyline,
-  distMeters: number,
-  dir: number,
-  lateralMeters: number,
-  out: { lon: number; lat: number; heading: number; inTunnel?: boolean }
-): void {
-  const { coords, cumDistMeters, totalDistMeters } = poly;
-  if (coords.length === 0) {
-    out.lon = -3.7038;
-    out.lat = 40.4168;
-    out.heading = 0;
-    out.inTunnel = false;
-    return;
-  }
-  if (coords.length === 1 || totalDistMeters <= 0) {
-    out.lon = coords[0][0];
-    out.lat = coords[0][1];
-    out.heading = 0;
-    out.inTunnel = false;
-    return;
-  }
-  const target = distMeters <= 0 ? 0 : distMeters >= totalDistMeters ? totalDistMeters : distMeters;
+export function sampleCurveSpeedLimitKmh(poly: PrecomputedPolyline, distMeters: number): number {
+  const { cumDistMeters, totalDistMeters, segCurveMaxKmh } = poly;
+  if (!segCurveMaxKmh || segCurveMaxKmh.length === 0 || totalDistMeters <= 0) return 140;
+  const target = Math.max(0, Math.min(totalDistMeters, distMeters));
   let lo = 0;
   let hi = cumDistMeters.length - 1;
   while (lo + 1 < hi) {
@@ -111,21 +151,95 @@ export function samplePolylineAtDistanceMeters(
     if (cumDistMeters[mid] <= target) lo = mid;
     else hi = mid;
   }
-  out.inTunnel = Boolean(poly.segTunnels?.[lo]);
-  const segLen = cumDistMeters[lo + 1] - cumDistMeters[lo] || 1;
-  const frac = (target - cumDistMeters[lo]) / segLen;
-  const lon = coords[lo][0] + (coords[lo + 1][0] - coords[lo][0]) * frac;
-  const lat = coords[lo][1] + (coords[lo + 1][1] - coords[lo][1]) * frac;
+  return segCurveMaxKmh[Math.min(lo, segCurveMaxKmh.length - 1)] ?? 140;
+}
 
-  // Tangente local en metros reales (±4 m sobre la curva real, nunca cientos de metros)
+/**
+ * Muestrea un punto y tangente/normal suavizadas en metros reales a `distMeters` del inicio
+ * de la polilínea, desplazando `lateralMeters` sobre la normal local en metros reales.
+ */
+export function samplePolylineAtDistanceMeters(
+  poly: PrecomputedPolyline,
+  distMeters: number,
+  dir: number,
+  lateralMeters: number,
+  out: {
+    lon: number;
+    lat: number;
+    heading: number;
+    inTunnel?: boolean;
+    tunnelFactor?: number;
+    segSource?: SegSource;
+  }
+): void {
+  const { coords, cumDistMeters, totalDistMeters } = poly;
+  if (coords.length === 0) {
+    out.lon = -3.7038;
+    out.lat = 40.4168;
+    out.heading = 0;
+    out.inTunnel = false;
+    out.tunnelFactor = 1.0;
+    out.segSource = 'osm';
+    return;
+  }
+  if (coords.length === 1 || totalDistMeters <= 0) {
+    out.lon = coords[0][0];
+    out.lat = coords[0][1];
+    out.heading = 0;
+    out.inTunnel = false;
+    out.tunnelFactor = 1.0;
+    out.segSource = 'osm';
+    return;
+  }
+  const sampleRawAt = (dM: number): [number, number, number] => {
+    const t = dM <= 0 ? 0 : dM >= totalDistMeters ? totalDistMeters : dM;
+    let lo = 0;
+    let hi = cumDistMeters.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cumDistMeters[mid] <= t) lo = mid;
+      else hi = mid;
+    }
+    const segLen = cumDistMeters[lo + 1] - cumDistMeters[lo] || 1;
+    const frac = (t - cumDistMeters[lo]) / segLen;
+    return [
+      coords[lo][0] + (coords[lo + 1][0] - coords[lo][0]) * frac,
+      coords[lo][1] + (coords[lo + 1][1] - coords[lo][1]) * frac,
+      lo,
+    ];
+  };
+
+  const target = distMeters <= 0 ? 0 : distMeters >= totalDistMeters ? totalDistMeters : distMeters;
+  const [lon, lat, lo] = sampleRawAt(target);
+  const inTun = Boolean(poly.segTunnels?.[lo]);
+  out.inTunnel = inTun;
+  out.segSource = inTun ? 'tunnel' : (poly.segSources?.[lo] ?? 'osm');
+
+  // Transición gradual de opacidad en 25 m alrededor de cada boca de túnel (0.35 dentro -> 1.0 fuera)
+  let tf = inTun ? 0.35 : 1.0;
+  if (poly.portalDistances && poly.portalDistances.length > 0) {
+    let minPortalDist = 1e9;
+    for (let p = 0; p < poly.portalDistances.length; p++) {
+      const d = Math.abs(target - poly.portalDistances[p]);
+      if (d < minPortalDist) minPortalDist = d;
+    }
+    if (minPortalDist < 25) {
+      const blend = minPortalDist / 25;
+      tf = inTun ? 0.675 - 0.325 * blend : 0.675 + 0.325 * blend;
+    }
+  }
+  out.tunnelFactor = tf;
+
+  // Tangente suavizada (±10 m sobre la polilínea real) para articulación limpia en curvas
   const sign = dir < 0 ? -1 : 1;
+  const [lonA, latA] = sampleRawAt(target - 10);
+  const [lonB, latB] = sampleRawAt(target + 10);
   const lonStep = metersPerDegLonAt(lat);
-  const dxM = (coords[lo + 1][0] - coords[lo][0]) * lonStep * sign;
-  const dyM = (coords[lo + 1][1] - coords[lo][1]) * METERS_PER_DEG_LAT * sign;
+  const dxM = (lonB - lonA) * lonStep * sign;
+  const dyM = (latB - latA) * METERS_PER_DEG_LAT * sign;
   const tLen = Math.hypot(dxM, dyM) || 1;
   const ux = dxM / tLen;
   const uy = dyM / tLen;
-  // Normal derecha en metros reales: (-uy, ux)
   const nxM = -uy;
   const nyM = ux;
 

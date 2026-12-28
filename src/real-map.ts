@@ -218,6 +218,63 @@ export interface RealMapHandle {
   applyTheme: (theme: 'light' | 'dark', satOn: boolean, reliefOn: boolean) => void;
 }
 
+export function extractTunnelPortals(viasGeoJson: GeoJSON.FeatureCollection): GeoJSON.FeatureCollection {
+  const portals: GeoJSON.Feature[] = [];
+  const seen: Array<[number, number]> = [];
+  for (const f of viasGeoJson.features || []) {
+    const props = f.properties as { tunnel?: boolean; shortName?: string } | null;
+    if (!props?.tunnel || f.geometry?.type !== 'LineString') continue;
+    const coords = f.geometry.coordinates as Array<[number, number]>;
+    if (coords.length < 3) continue; // ignorar pasos inferiores cortos de 2 puntos
+    const endpoints: Array<{ pt: [number, number]; next: [number, number] }> = [
+      { pt: coords[0], next: coords[1] },
+      { pt: coords[coords.length - 1], next: coords[coords.length - 2] },
+    ];
+    for (const ep of endpoints) {
+      const dup = seen.some(
+        (s) => Math.hypot((s[0] - ep.pt[0]) * 85000, (s[1] - ep.pt[1]) * 110540) < 35
+      );
+      if (dup) continue;
+      seen.push(ep.pt);
+      const dx = (ep.next[0] - ep.pt[0]) * 0.7615;
+      const dy = ep.next[1] - ep.pt[1];
+      const bearing = (Math.atan2(dx, dy) * 180) / Math.PI;
+      portals.push({
+        type: 'Feature',
+        properties: { shortName: props.shortName || '', bearing },
+        geometry: { type: 'Point', coordinates: ep.pt },
+      });
+    }
+  }
+  return { type: 'FeatureCollection', features: portals };
+}
+
+function ensureTunnelPortalIcon(map: MapLibreMap): void {
+  if (map.hasImage('tunnel-portal')) return;
+  const size = 28;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.roundRect(4, 6, 20, 16, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(6, 21);
+  ctx.lineTo(6, 13);
+  ctx.arc(14, 13, 8, Math.PI, 0, false);
+  ctx.lineTo(22, 21);
+  ctx.stroke();
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(9, 20, 10, 2.5);
+  const imgData = ctx.getImageData(0, 0, size, size);
+  map.addImage('tunnel-portal', { width: size, height: size, data: imgData.data });
+}
+
 function addNetworkAndTrainLayers(
   map: MapLibreMap,
   data: RealNetworkData,
@@ -257,6 +314,19 @@ function addNetworkAndTrainLayers(
       },
     });
   }
+  if (!map.getLayer('cercanias-tunnels-casing')) {
+    map.addLayer({
+      id: 'cercanias-tunnels-casing',
+      type: 'line',
+      source: 'cercanias-lines',
+      filter: ['==', ['get', 'tunnel'], true] as unknown as ['==', string, string],
+      paint: {
+        'line-color': 'rgba(15, 23, 42, 0.58)',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 12, 6, 15.5, 10],
+        'line-opacity': 0.72,
+      },
+    });
+  }
   if (!map.getLayer('cercanias-tunnels-layer')) {
     map.addLayer({
       id: 'cercanias-tunnels-layer',
@@ -265,9 +335,29 @@ function addNetworkAndTrainLayers(
       filter: ['==', ['get', 'tunnel'], true] as unknown as ['==', string, string],
       paint: {
         'line-color': ['get', 'color'],
-        'line-width': ['interpolate', ['linear'], ['zoom'], 13, 2.8, 15.2, 1.3],
-        'line-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0.72, 15.2, 0.32],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 13, 2.8, 15.2, 1.8],
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0.75, 15.2, 0.48],
         'line-dasharray': [2.5, 2],
+      },
+    });
+  }
+  ensureTunnelPortalIcon(map);
+  if (!map.getSource('cercanias-tunnel-portals')) {
+    map.addSource('cercanias-tunnel-portals', {
+      type: 'geojson',
+      data: extractTunnelPortals(viasGeoJson),
+    });
+  }
+  if (!map.getLayer('cercanias-tunnel-portals-layer')) {
+    map.addLayer({
+      id: 'cercanias-tunnel-portals-layer',
+      type: 'symbol',
+      source: 'cercanias-tunnel-portals',
+      minzoom: 12.5,
+      layout: {
+        'icon-image': 'tunnel-portal',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.5, 0.65, 16, 0.95],
+        'icon-allow-overlap': true,
       },
     });
   }

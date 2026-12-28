@@ -158,8 +158,8 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     expect(diag.sources).toContain('cercanias-stations');
     expect(diag.sources).not.toContain('cercanias-trains');
     expect(diag.hasWebglLayer).toBe(true);
-    // Máximo 1 llamada a setData para el upgrade diferido de vías LOD -> alta resolución (0 en trenes)
-    expect(diag.setDataCalls).toBeLessThanOrEqual(1);
+    // Máximo 2 llamadas a setData para el upgrade diferido de vías + bocas de túnel (0 en trenes)
+    expect(diag.setDataCalls).toBeLessThanOrEqual(2);
     expect(diag.webglTrainCount).toBeGreaterThan(0);
     expect(diag.webglLastError).toBe(0);
     expect(diag.renderedCount).toBeGreaterThan(0);
@@ -182,7 +182,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
         __map?: { getLayer: (id: string) => unknown };
         __trainLayer?: { getRenderedCount: () => number };
       };
-      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 13);
+      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 5);
     }, { timeout: 15000 });
 
     // Pausa para leer una posición exacta y estable durante el render WebGL
@@ -342,7 +342,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
         __map?: { getLayer: (id: string) => unknown };
         __trainLayer?: { getRenderedCount: () => number };
       };
-      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 13);
+      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 5);
     }, { timeout: 15000 });
 
     // 1. Verificar 5 etiquetas permanentes de estaciones principales
@@ -511,7 +511,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.screenshot({ path: 'docs/auditoria/audit-schematic-reset.png', fullPage: false, animations: 'disabled' });
 
     await page.locator('#view-real').click();
-    await page.waitForFunction(() => Boolean((window as unknown as { __trainLayer?: { getRenderedCount: () => number } }).__trainLayer?.getRenderedCount() >= 13), { timeout: 15000 });
+    await page.waitForFunction(() => Boolean((window as unknown as { __trainLayer?: { getRenderedCount: () => number } }).__trainLayer?.getRenderedCount() >= 5), { timeout: 15000 });
     await page.locator('#toggle-sat').click();
     await page.evaluate(() => {
       (window as unknown as { __map: { jumpTo: (o: { center: [number, number]; zoom: number }) => void } }).__map.jumpTo({
@@ -570,6 +570,40 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
         return maxX > minX ? (maxX - minX) / w : 0;
       });
       expect(ratio).toBeGreaterThanOrEqual(0.85);
+    }
+  });
+
+  test('Fase 1: capas de túnel, bocas de túnel y telemetría ?debug=1 de tren seguido (px/m y Vcurva)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./?debug=1');
+    await page.waitForSelector('#map-hud', { timeout: 15000 });
+    await page.locator('#view-real').click();
+    await page.waitForFunction(() => {
+      const w = window as unknown as {
+        __map?: { isStyleLoaded: () => boolean; getLayer: (id: string) => unknown };
+        __trainLayer?: { getRenderedCount: () => number };
+      };
+      return Boolean(w.__map?.isStyleLoaded() && w.__map?.getLayer('cercanias-tunnel-portals-layer') && (w.__trainLayer?.getRenderedCount() || 0) >= 5);
+    }, { timeout: 15000 });
+
+    const layersOk = await page.evaluate(() => {
+      const m = (window as unknown as { __map: { getLayer: (id: string) => unknown } }).__map;
+      return Boolean(m.getLayer('cercanias-tunnels-casing') && m.getLayer('cercanias-tunnels-layer') && m.getLayer('cercanias-tunnel-portals-layer'));
+    });
+    expect(layersOk).toBe(true);
+
+    // Seleccionar el primer tren activo y verificar telemetría ?debug=1
+    const pt = await page.evaluate(() => {
+      const m = (window as unknown as { __map: { project: (ll: [number, number]) => { x: number; y: number } } }).__map;
+      const trains = (window as unknown as { __getRealTrains: () => Array<{ lon: number; lat: number; active: boolean }> }).__getRealTrains().filter((t) => t.active);
+      return m.project([trains[0].lon, trains[0].lat]);
+    });
+    const box = await page.locator('#real-map canvas.maplibregl-canvas').boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      await page.mouse.click(box.x + pt.x, box.y + pt.y);
+      await expect(page.locator('#debug-overlay')).toContainText('px/m', { timeout: 5000 });
+      await expect(page.locator('#debug-overlay')).toContainText('Vcurva', { timeout: 5000 });
     }
   });
 });

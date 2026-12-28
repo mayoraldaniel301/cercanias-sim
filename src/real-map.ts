@@ -25,9 +25,15 @@ export function buildPmtilesStyle(theme: 'light' | 'dark') {
   return {
     version: 8 as const,
     sources: {
+      'protomaps-regional': {
+        type: 'vector' as const,
+        url: 'pmtiles://./data/madrid-regional.pmtiles',
+        maxzoom: 12,
+      },
       protomaps: {
         type: 'vector' as const,
         url: 'pmtiles://./data/madrid.pmtiles',
+        maxzoom: 14,
         attribution: '© OpenStreetMap contributors · Protomaps',
       },
     },

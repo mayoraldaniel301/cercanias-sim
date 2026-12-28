@@ -48,6 +48,19 @@ describe('interpolateOnPolyline', () => {
       expect(lat).toBeLessThanOrEqual(40.48);
     }
   });
+
+  it('moves smoothly without jumps between consecutive frames', () => {
+    const poly: Array<[number, number]> = [
+      [-3.6908, 40.4065],
+      [-3.6922, 40.4463],
+    ];
+    const [lon1, lat1] = interpolateOnPolyline(poly, 0.5);
+    const [lon2, lat2] = interpolateOnPolyline(poly, 0.501);
+    const dLon = Math.abs(lon2 - lon1);
+    const dLat = Math.abs(lat2 - lat1);
+    expect(dLon).toBeLessThan(0.001);
+    expect(dLat).toBeLessThan(0.001);
+  });
 });
 
 import fs from 'node:fs';

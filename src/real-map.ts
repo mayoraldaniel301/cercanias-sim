@@ -207,10 +207,26 @@ export async function mountRealMap(
       type: 'circle',
       source: 'cercanias-trains',
       paint: {
-        'circle-radius': 8,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 7, 13, 10, 16, 14],
         'circle-color': ['get', 'color'],
         'circle-stroke-width': 2.5,
         'circle-stroke-color': '#ffffff',
+      },
+    });
+
+    map.addLayer({
+      id: 'cercanias-trains-labels',
+      type: 'symbol',
+      source: 'cercanias-trains',
+      layout: {
+        'text-field': ['get', 'lineShort'],
+        'text-size': 10,
+        'text-allow-overlap': true,
+      },
+      paint: {
+        'text-color': '#ffffff',
+        'text-halo-color': '#0f172a',
+        'text-halo-width': 1.5,
       },
     });
 

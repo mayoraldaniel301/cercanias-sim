@@ -134,11 +134,19 @@ export function buildPmtilesStyle(theme: 'light' | 'dark') {
   };
 }
 
+export function toggleRealLayer(map: unknown, layerId: string, visible: boolean) {
+  const m = map as { setLayoutProperty?: (id: string, prop: string, val: string) => void };
+  try {
+    m.setLayoutProperty?.(layerId, 'visibility', visible ? 'visible' : 'none');
+  } catch {}
+}
+
 export async function mountRealMap(
   container: HTMLElement,
   data: RealNetworkData,
   theme: 'light' | 'dark',
-  onSelectStation: (name: string) => void
+  onSelectStation: (name: string) => void,
+  onSelectTrain?: (id: string, lineShort: string) => void
 ) {
   const maplibregl = await import('maplibre-gl');
   (maplibregl as unknown as { setWorkerUrl: (u: string) => void }).setWorkerUrl('./maplibre-gl-worker.mjs');
@@ -256,6 +264,12 @@ export async function mountRealMap(
     map.on('click', 'cercanias-stations-layer', (e: { features?: Array<{ properties?: Record<string, unknown> }> }) => {
       const name = e.features?.[0]?.properties?.name;
       if (name) onSelectStation(String(name));
+    });
+
+    map.on('click', 'cercanias-trains-layer', (e) => {
+      const props = e.features?.[0]?.properties;
+      map.flyTo({ center: [e.lngLat.lng, e.lngLat.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
+      if (props?.id && onSelectTrain) onSelectTrain(String(props.id), String(props.lineShort || 'C-1'));
     });
 
     // Capa opcional Satélite PNOA (IGN, CC BY 4.0) y Relieve Terrarium (AWS Open Data)

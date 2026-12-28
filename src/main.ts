@@ -281,6 +281,33 @@ async function bootstrap() {
     }
   });
 
+  let satOn = false;
+  let reliefOn = false;
+  let weatherOn = false;
+
+  document.getElementById('toggle-sat')?.addEventListener('click', (e) => {
+    satOn = !satOn;
+    (e.currentTarget as HTMLButtonElement).classList.toggle('active', satOn);
+    if (realMapInstance) {
+      import('./real-map').then(({ toggleRealLayer }) => toggleRealLayer(realMapInstance, 'ign-pnoa-layer', satOn));
+    }
+  });
+
+  document.getElementById('toggle-relief')?.addEventListener('click', (e) => {
+    reliefOn = !reliefOn;
+    (e.currentTarget as HTMLButtonElement).classList.toggle('active', reliefOn);
+    if (realMapInstance) {
+      import('./real-map').then(({ toggleRealLayer }) => toggleRealLayer(realMapInstance, 'hillshade-layer', reliefOn));
+    }
+  });
+
+  document.getElementById('toggle-weather')?.addEventListener('click', (e) => {
+    weatherOn = !weatherOn;
+    (e.currentTarget as HTMLButtonElement).classList.toggle('active', weatherOn);
+    document.documentElement.setAttribute('data-weather', weatherOn ? 'rain' : 'clear');
+    map.render();
+  });
+
   // Audio opcional (Web Audio API, silenciado por defecto)
   let soundOn = false;
   document.getElementById('sound-toggle')?.addEventListener('click', (e) => {

@@ -457,4 +457,14 @@ mod tests {
         assert_eq!(sim.satisfaction_pct, 94.0);
         assert!((sim.punctuality_pct - 96.0).abs() < 0.01);
     }
+
+    #[test]
+    fn kpis_stay_within_valid_bounds() {
+        let mut sim = Simulation::new(101, 480);
+        for _ in 0..50 {
+            sim.apply_decision(500, 20, -10.0);
+        }
+        assert!(sim.punctuality_pct >= 0.0 && sim.punctuality_pct <= 100.0);
+        assert!(sim.satisfaction_pct >= 0.0 && sim.satisfaction_pct <= 100.0);
+    }
 }

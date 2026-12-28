@@ -30,6 +30,7 @@
           <button type="button" class="btn-ctrl" data-speed="8">8x</button>
           <button type="button" id="lang-toggle" class="btn-ctrl" title="Cambiar idioma">ES/EN</button>
           <button type="button" id="theme-toggle" class="btn-ctrl" aria-label="Cambiar tema claro u oscuro">Tema</button>
+          <button type="button" id="career-btn" class="btn-ctrl">Carrera</button>
           <button type="button" id="finish-day-btn" class="btn-ctrl">Fin jornada</button>
         </div>
       </header>
@@ -61,6 +62,17 @@
           <div id="inspector-content"></div>
         </aside>
       </main>
+
+      <dialog id="career-modal" class="summary-modal" aria-labelledby="career-title">
+        <h2 id="career-title">Carrera de Gestor (Datos Estimados)</h2>
+        <div id="career-body"></div>
+        <div class="summary-actions">
+          <button type="button" id="career-buy-train" class="btn-ctrl">Comprar tren (4.5 M€)</button>
+          <button type="button" id="career-works" class="btn-ctrl">Obras vía (3.0 M€)</button>
+          <button type="button" id="career-next-year" class="btn-ctrl active">Avanzar 1 año</button>
+          <button type="button" id="close-career-btn" class="btn-ctrl">Cerrar</button>
+        </div>
+      </dialog>
 
       <dialog id="summary-modal" class="summary-modal" aria-labelledby="summary-title">
         <h2 id="summary-title">Resumen de jornada</h2>

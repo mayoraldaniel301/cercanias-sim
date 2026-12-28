@@ -24,7 +24,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     const axeResults = await new AxeBuilder({ page }).analyze();
     expect(axeResults.violations).toEqual([]);
 
-    // Medir FPS a 8x en 1440px
+    // Medir FPS a 8x en 1440px (umbral >= 50 fps)
     const fps1440 = await page.evaluate(
       () =>
         new Promise<number>((resolve) => {
@@ -38,7 +38,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
           requestAnimationFrame(tick);
         })
     );
-    expect(fps1440).toBeGreaterThanOrEqual(30);
+    expect(fps1440).toBeGreaterThanOrEqual(50);
 
     // Capturas 1440px claro y oscuro
     await page.screenshot({ path: 'docs/auditoria/fase1-1440-claro.png', fullPage: false });

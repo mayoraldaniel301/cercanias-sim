@@ -272,6 +272,68 @@ async function bootstrap() {
   });
   document.getElementById('finish-day-btn')?.addEventListener('click', openSummary);
   document.getElementById('close-summary-btn')?.addEventListener('click', () => summaryModal?.close());
+
+  // Carrera de gestor con guardado versionado en localStorage
+  const CAREER_KEY = 'cercanias_sim_career_v1';
+  const careerModal = document.getElementById('career-modal') as HTMLDialogElement | null;
+  const careerBody = document.getElementById('career-body');
+  let career = (() => {
+    try {
+      const raw = localStorage.getItem(CAREER_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { version: 1, year: 1, budgetM: 25.0, fleet: 85, staff: 1200, worksLevel: 1, lastEval: 'Inicio de mandato' };
+  })();
+
+  const saveCareer = () => {
+    try {
+      localStorage.setItem(CAREER_KEY, JSON.stringify(career));
+    } catch {}
+  };
+
+  const renderCareer = () => {
+    if (!careerBody) return;
+    careerBody.innerHTML = `
+      <div class="kv-list">
+        <div class="kv-row"><span>Año de gestión</span><strong>Año ${career.year}</strong></div>
+        <div class="kv-row"><span>Presupuesto</span><strong>${career.budgetM.toFixed(1)} M€</strong></div>
+        <div class="kv-row"><span>Flota (unidades)</span><strong>${career.fleet}</strong></div>
+        <div class="kv-row"><span>Plantilla</span><strong>${career.staff}</strong></div>
+        <div class="kv-row"><span>Nivel de infraestructura</span><strong>Nivel ${career.worksLevel}</strong></div>
+        <div class="kv-row"><span>Última evaluación</span><strong>${career.lastEval}</strong></div>
+      </div>
+    `;
+  };
+
+  document.getElementById('career-btn')?.addEventListener('click', () => {
+    renderCareer();
+    if (careerModal && typeof careerModal.showModal === 'function') careerModal.showModal();
+  });
+  document.getElementById('close-career-btn')?.addEventListener('click', () => careerModal?.close());
+  document.getElementById('career-buy-train')?.addEventListener('click', () => {
+    if (career.budgetM >= 4.5) {
+      career.budgetM -= 4.5;
+      career.fleet += 1;
+      saveCareer();
+      renderCareer();
+    }
+  });
+  document.getElementById('career-works')?.addEventListener('click', () => {
+    if (career.budgetM >= 3.0) {
+      career.budgetM -= 3.0;
+      career.worksLevel += 1;
+      saveCareer();
+      renderCareer();
+    }
+  });
+  document.getElementById('career-next-year')?.addEventListener('click', () => {
+    career.year += 1;
+    const net = 7.0 + (career.worksLevel - 1) * 1.2;
+    career.budgetM += net;
+    career.lastEval = career.budgetM >= 0 ? 'Aprobado (+bonus)' : 'Alerta presupuestaria';
+    saveCareer();
+    renderCareer();
+  });
   document.getElementById('download-png-btn')?.addEventListener('click', () => {
     const snap = JSON.parse(sim.snapshot_json());
     const c = document.createElement('canvas');

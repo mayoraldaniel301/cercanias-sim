@@ -1,110 +1,2004 @@
 {
-  "version": 1,
+  "version": 2,
   "incidents": [
     {
-      "id": "train_fault",
+      "id": "averia_tren_1",
       "category": "averia_tren",
       "severity": "alta",
       "durationMin": 25,
-      "title": { "es": "Avería de tracción en unidad", "en": "Traction fault on train unit" },
+      "condition": {
+        "band": "early",
+        "line": "C-1"
+      },
+      "title": {
+        "es": "Avería de tracción en unidad (C-1 · #1)",
+        "en": "Traction fault on train unit (C-1 · #1)"
+      },
       "description": {
-        "es": "Una unidad se detiene por fallo de tracción antes de entrar en el túnel.",
-        "en": "A train unit stops due to a traction fault before entering the tunnel."
+        "es": "Incidencia operativa en C-1 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during early band. Dispatch decision required."
       },
       "options": [
-        { "id": "reserve", "label": { "es": "Enviar tren de reserva", "en": "Dispatch reserve train" }, "costEur": 2400, "delayDeltaMin": 5, "satisfactionDelta": 4 },
-        { "id": "cancel", "label": { "es": "Cancelar servicio y transbordar", "en": "Cancel service and transfer" }, "costEur": 600, "delayDeltaMin": 14, "satisfactionDelta": -6 },
-        { "id": "notify", "label": { "es": "Avisar por megafonía y app", "en": "Announce via PA and app" }, "costEur": 150, "delayDeltaMin": 10, "satisfactionDelta": 2 }
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
       ]
     },
     {
-      "id": "track_fault",
+      "id": "averia_via_2",
       "category": "averia_via",
       "severity": "alta",
-      "durationMin": 35,
-      "title": { "es": "Incidencia en aparato de vía", "en": "Track switch fault" },
+      "durationMin": 40,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-2"
+      },
+      "title": {
+        "es": "Incidencia en aparato de vía (C-2 · #1)",
+        "en": "Track switch fault (C-2 · #1)"
+      },
       "description": {
-        "es": "Un desvío bloqueado obliga a reducir la velocidad en el acceso a la estación.",
-        "en": "A blocked switch forces speed restrictions on station approach."
+        "es": "Incidencia operativa en C-2 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during morningPeak band. Dispatch decision required."
       },
       "options": [
-        { "id": "divert", "label": { "es": "Desviar por túnel alternativo", "en": "Divert via alternative tunnel" }, "costEur": 1800, "delayDeltaMin": 7, "satisfactionDelta": 1 },
-        { "id": "delay", "label": { "es": "Retrasar salidas 10 min", "en": "Delay departures 10 min" }, "costEur": 400, "delayDeltaMin": 10, "satisfactionDelta": -3 }
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
       ]
     },
     {
-      "id": "signal_fault",
+      "id": "senales_3",
       "category": "senales",
       "severity": "media",
-      "durationMin": 20,
-      "title": { "es": "Fallo en señalización luminosa", "en": "Signalling system fault" },
+      "durationMin": 30,
+      "condition": {
+        "band": "valley",
+        "line": "C-3"
+      },
+      "title": {
+        "es": "Fallo en señalización luminosa (C-3 · #1)",
+        "en": "Signalling system fault (C-3 · #1)"
+      },
       "description": {
-        "es": "Un circuito de vía marca ocupación falsa y mantiene la señal en rojo.",
-        "en": "A track circuit shows false occupancy and holds the signal at red."
+        "es": "Incidencia operativa en C-3 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during valley band. Dispatch decision required."
       },
       "options": [
-        { "id": "delay", "label": { "es": "Marcha a la vista controlada", "en": "Controlled sight-driving" }, "costEur": 300, "delayDeltaMin": 8, "satisfactionDelta": -1 },
-        { "id": "shorten", "label": { "es": "Acortar recorrido en cabecera", "en": "Short-turn at terminus" }, "costEur": 900, "delayDeltaMin": 4, "satisfactionDelta": -2 }
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
       ]
     },
     {
-      "id": "person_on_track",
+      "id": "persona_via_4",
       "category": "persona_via",
       "severity": "critica",
-      "durationMin": 30,
-      "title": { "es": "Persona en zona de vías", "en": "Person on track area" },
+      "durationMin": 45,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-4"
+      },
+      "title": {
+        "es": "Persona en zona de vías (C-4 · #1)",
+        "en": "Person on track area (C-4 · #1)"
+      },
       "description": {
-        "es": "Se corta la tensión por seguridad hasta confirmar que la vía queda libre.",
-        "en": "Power is cut for safety until the track is confirmed clear."
+        "es": "Incidencia operativa en C-4 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during eveningPeak band. Dispatch decision required."
       },
       "options": [
-        { "id": "buses", "label": { "es": "Habilitar autobuses lanzadera", "en": "Deploy shuttle buses" }, "costEur": 3500, "delayDeltaMin": 12, "satisfactionDelta": 3 },
-        { "id": "notify", "label": { "es": "Informar en andenes y esperar", "en": "Inform platforms and hold" }, "costEur": 200, "delayDeltaMin": 18, "satisfactionDelta": -5 }
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
       ]
     },
     {
-      "id": "weather",
+      "id": "temporal_5",
       "category": "temporal",
       "severity": "media",
       "durationMin": 40,
-      "title": { "es": "Temporal de lluvia y viento", "en": "Heavy rain and wind" },
+      "condition": {
+        "band": "night",
+        "line": "C-5"
+      },
+      "title": {
+        "es": "Temporal de lluvia y viento (C-5 · #1)",
+        "en": "Heavy rain and wind (C-5 · #1)"
+      },
       "description": {
-        "es": "Rachas fuertes y acumulación de agua reducen la adherencia en tramos exteriores.",
-        "en": "Strong gusts and water accumulation reduce adhesion on open sections."
+        "es": "Incidencia operativa en C-5 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during night band. Dispatch decision required."
       },
       "options": [
-        { "id": "delay", "label": { "es": "Limitar velocidad a 70 km/h", "en": "Limit speed to 70 km/h" }, "costEur": 500, "delayDeltaMin": 6, "satisfactionDelta": 1 },
-        { "id": "reserve", "label": { "es": "Reforzar con tren de reserva", "en": "Reinforce with reserve train" }, "costEur": 2200, "delayDeltaMin": 3, "satisfactionDelta": 5 }
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
       ]
     },
     {
-      "id": "works",
+      "id": "obras_6",
       "category": "obras",
       "severity": "baja",
-      "durationMin": 45,
-      "title": { "es": "Obras de mantenimiento urgente", "en": "Urgent maintenance works" },
+      "durationMin": 50,
+      "condition": {
+        "band": "early",
+        "line": "C-7"
+      },
+      "title": {
+        "es": "Obras de mantenimiento urgente (C-7 · #1)",
+        "en": "Urgent maintenance works (C-7 · #1)"
+      },
       "description": {
-        "es": "Una brigada solicita ventana de trabajo en vía única temporal.",
-        "en": "A maintenance crew requests a temporary single-track window."
+        "es": "Incidencia operativa en C-7 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during early band. Dispatch decision required."
       },
       "options": [
-        { "id": "shorten", "label": { "es": "Acortar recorrido", "en": "Shorten route" }, "costEur": 800, "delayDeltaMin": 5, "satisfactionDelta": -1 },
-        { "id": "divert", "label": { "es": "Desviar tráfico", "en": "Divert traffic" }, "costEur": 1400, "delayDeltaMin": 4, "satisfactionDelta": 2 }
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
       ]
     },
     {
-      "id": "strike",
+      "id": "huelga_7",
       "category": "huelga",
       "severity": "alta",
-      "durationMin": 60,
-      "title": { "es": "Huelga parcial de turnos", "en": "Partial shift strike" },
+      "durationMin": 70,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-8"
+      },
+      "title": {
+        "es": "Huelga parcial de turnos (C-8 · #1)",
+        "en": "Partial shift strike (C-8 · #1)"
+      },
       "description": {
-        "es": "Servicios mínimos activos; menor disponibilidad de relevos en hora punta.",
-        "en": "Minimum services active; reduced crew availability during peak hours."
+        "es": "Incidencia operativa en C-8 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during morningPeak band. Dispatch decision required."
       },
       "options": [
-        { "id": "notify", "label": { "es": "Publicar horarios mínimos", "en": "Publish minimum timetable" }, "costEur": 300, "delayDeltaMin": 9, "satisfactionDelta": 1 },
-        { "id": "buses", "label": { "es": "Reforzar con autobuses", "en": "Reinforce with buses" }, "costEur": 4000, "delayDeltaMin": 5, "satisfactionDelta": 4 }
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "energia_8",
+      "category": "energia",
+      "severity": "alta",
+      "durationMin": 45,
+      "condition": {
+        "band": "valley",
+        "line": "C-10"
+      },
+      "title": {
+        "es": "Caída de tensión en catenaria (C-10 · #1)",
+        "en": "Overhead line power drop (C-10 · #1)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-10 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during valley band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_tren_9",
+      "category": "averia_tren",
+      "severity": "alta",
+      "durationMin": 25,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-1"
+      },
+      "title": {
+        "es": "Avería de tracción en unidad (C-1 · #2)",
+        "en": "Traction fault on train unit (C-1 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-1 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during eveningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_via_10",
+      "category": "averia_via",
+      "severity": "alta",
+      "durationMin": 40,
+      "condition": {
+        "band": "night",
+        "line": "C-2"
+      },
+      "title": {
+        "es": "Incidencia en aparato de vía (C-2 · #2)",
+        "en": "Track switch fault (C-2 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-2 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during night band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "senales_11",
+      "category": "senales",
+      "severity": "media",
+      "durationMin": 30,
+      "condition": {
+        "band": "early",
+        "line": "C-3"
+      },
+      "title": {
+        "es": "Fallo en señalización luminosa (C-3 · #2)",
+        "en": "Signalling system fault (C-3 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-3 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during early band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "persona_via_12",
+      "category": "persona_via",
+      "severity": "critica",
+      "durationMin": 45,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-4"
+      },
+      "title": {
+        "es": "Persona en zona de vías (C-4 · #2)",
+        "en": "Person on track area (C-4 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-4 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during morningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "temporal_13",
+      "category": "temporal",
+      "severity": "media",
+      "durationMin": 40,
+      "condition": {
+        "band": "valley",
+        "line": "C-5"
+      },
+      "title": {
+        "es": "Temporal de lluvia y viento (C-5 · #2)",
+        "en": "Heavy rain and wind (C-5 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-5 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during valley band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "obras_14",
+      "category": "obras",
+      "severity": "baja",
+      "durationMin": 50,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-7"
+      },
+      "title": {
+        "es": "Obras de mantenimiento urgente (C-7 · #2)",
+        "en": "Urgent maintenance works (C-7 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-7 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during eveningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "huelga_15",
+      "category": "huelga",
+      "severity": "alta",
+      "durationMin": 70,
+      "condition": {
+        "band": "night",
+        "line": "C-8"
+      },
+      "title": {
+        "es": "Huelga parcial de turnos (C-8 · #2)",
+        "en": "Partial shift strike (C-8 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-8 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during night band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "energia_16",
+      "category": "energia",
+      "severity": "alta",
+      "durationMin": 45,
+      "condition": {
+        "band": "early",
+        "line": "C-10"
+      },
+      "title": {
+        "es": "Caída de tensión en catenaria (C-10 · #2)",
+        "en": "Overhead line power drop (C-10 · #2)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-10 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during early band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_tren_17",
+      "category": "averia_tren",
+      "severity": "alta",
+      "durationMin": 25,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-1"
+      },
+      "title": {
+        "es": "Avería de tracción en unidad (C-1 · #3)",
+        "en": "Traction fault on train unit (C-1 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-1 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during morningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_via_18",
+      "category": "averia_via",
+      "severity": "alta",
+      "durationMin": 40,
+      "condition": {
+        "band": "valley",
+        "line": "C-2"
+      },
+      "title": {
+        "es": "Incidencia en aparato de vía (C-2 · #3)",
+        "en": "Track switch fault (C-2 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-2 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during valley band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "senales_19",
+      "category": "senales",
+      "severity": "media",
+      "durationMin": 30,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-3"
+      },
+      "title": {
+        "es": "Fallo en señalización luminosa (C-3 · #3)",
+        "en": "Signalling system fault (C-3 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-3 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during eveningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "persona_via_20",
+      "category": "persona_via",
+      "severity": "critica",
+      "durationMin": 45,
+      "condition": {
+        "band": "night",
+        "line": "C-4"
+      },
+      "title": {
+        "es": "Persona en zona de vías (C-4 · #3)",
+        "en": "Person on track area (C-4 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-4 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during night band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "temporal_21",
+      "category": "temporal",
+      "severity": "media",
+      "durationMin": 40,
+      "condition": {
+        "band": "early",
+        "line": "C-5"
+      },
+      "title": {
+        "es": "Temporal de lluvia y viento (C-5 · #3)",
+        "en": "Heavy rain and wind (C-5 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-5 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during early band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "obras_22",
+      "category": "obras",
+      "severity": "baja",
+      "durationMin": 50,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-7"
+      },
+      "title": {
+        "es": "Obras de mantenimiento urgente (C-7 · #3)",
+        "en": "Urgent maintenance works (C-7 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-7 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during morningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "huelga_23",
+      "category": "huelga",
+      "severity": "alta",
+      "durationMin": 70,
+      "condition": {
+        "band": "valley",
+        "line": "C-8"
+      },
+      "title": {
+        "es": "Huelga parcial de turnos (C-8 · #3)",
+        "en": "Partial shift strike (C-8 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-8 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during valley band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "energia_24",
+      "category": "energia",
+      "severity": "alta",
+      "durationMin": 45,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-10"
+      },
+      "title": {
+        "es": "Caída de tensión en catenaria (C-10 · #3)",
+        "en": "Overhead line power drop (C-10 · #3)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-10 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during eveningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_tren_25",
+      "category": "averia_tren",
+      "severity": "alta",
+      "durationMin": 25,
+      "condition": {
+        "band": "night",
+        "line": "C-1"
+      },
+      "title": {
+        "es": "Avería de tracción en unidad (C-1 · #4)",
+        "en": "Traction fault on train unit (C-1 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-1 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during night band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_via_26",
+      "category": "averia_via",
+      "severity": "alta",
+      "durationMin": 40,
+      "condition": {
+        "band": "early",
+        "line": "C-2"
+      },
+      "title": {
+        "es": "Incidencia en aparato de vía (C-2 · #4)",
+        "en": "Track switch fault (C-2 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-2 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during early band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "senales_27",
+      "category": "senales",
+      "severity": "media",
+      "durationMin": 30,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-3"
+      },
+      "title": {
+        "es": "Fallo en señalización luminosa (C-3 · #4)",
+        "en": "Signalling system fault (C-3 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-3 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during morningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "persona_via_28",
+      "category": "persona_via",
+      "severity": "critica",
+      "durationMin": 45,
+      "condition": {
+        "band": "valley",
+        "line": "C-4"
+      },
+      "title": {
+        "es": "Persona en zona de vías (C-4 · #4)",
+        "en": "Person on track area (C-4 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-4 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during valley band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "temporal_29",
+      "category": "temporal",
+      "severity": "media",
+      "durationMin": 40,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-5"
+      },
+      "title": {
+        "es": "Temporal de lluvia y viento (C-5 · #4)",
+        "en": "Heavy rain and wind (C-5 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-5 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during eveningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "obras_30",
+      "category": "obras",
+      "severity": "baja",
+      "durationMin": 50,
+      "condition": {
+        "band": "night",
+        "line": "C-7"
+      },
+      "title": {
+        "es": "Obras de mantenimiento urgente (C-7 · #4)",
+        "en": "Urgent maintenance works (C-7 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-7 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during night band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "huelga_31",
+      "category": "huelga",
+      "severity": "alta",
+      "durationMin": 70,
+      "condition": {
+        "band": "early",
+        "line": "C-8"
+      },
+      "title": {
+        "es": "Huelga parcial de turnos (C-8 · #4)",
+        "en": "Partial shift strike (C-8 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-8 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during early band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "energia_32",
+      "category": "energia",
+      "severity": "alta",
+      "durationMin": 45,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-10"
+      },
+      "title": {
+        "es": "Caída de tensión en catenaria (C-10 · #4)",
+        "en": "Overhead line power drop (C-10 · #4)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-10 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during morningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_tren_33",
+      "category": "averia_tren",
+      "severity": "alta",
+      "durationMin": 25,
+      "condition": {
+        "band": "valley",
+        "line": "C-1"
+      },
+      "title": {
+        "es": "Avería de tracción en unidad (C-1 · #5)",
+        "en": "Traction fault on train unit (C-1 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-1 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-1 during valley band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "averia_via_34",
+      "category": "averia_via",
+      "severity": "alta",
+      "durationMin": 40,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-2"
+      },
+      "title": {
+        "es": "Incidencia en aparato de vía (C-2 · #5)",
+        "en": "Track switch fault (C-2 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-2 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-2 during eveningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "senales_35",
+      "category": "senales",
+      "severity": "media",
+      "durationMin": 30,
+      "condition": {
+        "band": "night",
+        "line": "C-3"
+      },
+      "title": {
+        "es": "Fallo en señalización luminosa (C-3 · #5)",
+        "en": "Signalling system fault (C-3 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-3 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-3 during night band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "persona_via_36",
+      "category": "persona_via",
+      "severity": "critica",
+      "durationMin": 45,
+      "condition": {
+        "band": "early",
+        "line": "C-4"
+      },
+      "title": {
+        "es": "Persona en zona de vías (C-4 · #5)",
+        "en": "Person on track area (C-4 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-4 durante franja early. Requiere decisión de despacho.",
+        "en": "Operational incident on C-4 during early band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 1800,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "temporal_37",
+      "category": "temporal",
+      "severity": "media",
+      "durationMin": 40,
+      "condition": {
+        "band": "morningPeak",
+        "line": "C-5"
+      },
+      "title": {
+        "es": "Temporal de lluvia y viento (C-5 · #5)",
+        "en": "Heavy rain and wind (C-5 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-5 durante franja morningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-5 during morningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2100,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 900,
+          "delayDeltaMin": 6,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 10,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "obras_38",
+      "category": "obras",
+      "severity": "baja",
+      "durationMin": 50,
+      "condition": {
+        "band": "valley",
+        "line": "C-7"
+      },
+      "title": {
+        "es": "Obras de mantenimiento urgente (C-7 · #5)",
+        "en": "Urgent maintenance works (C-7 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-7 durante franja valley. Requiere decisión de despacho.",
+        "en": "Operational incident on C-7 during valley band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2400,
+          "delayDeltaMin": 4,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1100,
+          "delayDeltaMin": 7,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 11,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "huelga_39",
+      "category": "huelga",
+      "severity": "alta",
+      "durationMin": 70,
+      "condition": {
+        "band": "eveningPeak",
+        "line": "C-8"
+      },
+      "title": {
+        "es": "Huelga parcial de turnos (C-8 · #5)",
+        "en": "Partial shift strike (C-8 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-8 durante franja eveningPeak. Requiere decisión de despacho.",
+        "en": "Operational incident on C-8 during eveningPeak band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 2700,
+          "delayDeltaMin": 5,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1300,
+          "delayDeltaMin": 8,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 12,
+          "satisfactionDelta": -2
+        }
+      ]
+    },
+    {
+      "id": "energia_40",
+      "category": "energia",
+      "severity": "alta",
+      "durationMin": 45,
+      "condition": {
+        "band": "night",
+        "line": "C-10"
+      },
+      "title": {
+        "es": "Caída de tensión en catenaria (C-10 · #5)",
+        "en": "Overhead line power drop (C-10 · #5)"
+      },
+      "description": {
+        "es": "Incidencia operativa en C-10 durante franja night. Requiere decisión de despacho.",
+        "en": "Operational incident on C-10 during night band. Dispatch decision required."
+      },
+      "options": [
+        {
+          "id": "reserve",
+          "label": {
+            "es": "Enviar tren de reserva",
+            "en": "Dispatch reserve train"
+          },
+          "costEur": 3000,
+          "delayDeltaMin": 3,
+          "satisfactionDelta": 3
+        },
+        {
+          "id": "divert",
+          "label": {
+            "es": "Desviar por túnel alternativo",
+            "en": "Divert via alternative tunnel"
+          },
+          "costEur": 1500,
+          "delayDeltaMin": 9,
+          "satisfactionDelta": 0
+        },
+        {
+          "id": "notify",
+          "label": {
+            "es": "Avisar por megafonía y app",
+            "en": "Announce via PA and app"
+          },
+          "costEur": 150,
+          "delayDeltaMin": 13,
+          "satisfactionDelta": -2
+        }
       ]
     }
   ]

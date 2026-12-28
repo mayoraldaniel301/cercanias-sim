@@ -608,14 +608,17 @@ async function bootstrap() {
       map.updateTrains(trainsView, waitingMap);
       if (realMapInstance && updateRealTrainsFn && interpolateFn && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) {
         const phase = ((mins - 330) % 60) / 60;
-        updateRealTrainsFn(
-          realMapInstance,
-          trainsView.map((t, idx) => {
-            const poly = realPolylines.get(t.lineShort) || [];
-            const [lon, lat] = interpolateFn!(poly, (phase + idx * 0.13) % 1);
-            return { id: t.id, lineShort: t.lineShort, color: t.color, lon, lat, active: t.active };
-          })
-        );
+        import('./real/trains').then(({ lineCorridorOffset }) => {
+          updateRealTrainsFn!(
+            realMapInstance,
+            trainsView.map((t, idx) => {
+              const poly = realPolylines.get(t.lineShort) || [];
+              const [lon, lat] = interpolateFn!(poly, (phase + idx * 0.13) % 1);
+              const off = lineCorridorOffset(t.lineShort);
+              return { id: t.id, lineShort: t.lineShort, color: t.color, lon: lon + off, lat: lat + off * 0.5, active: t.active };
+            })
+          );
+        });
       }
     }
 

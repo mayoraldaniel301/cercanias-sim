@@ -162,5 +162,11 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.waitForTimeout(400);
     const zAfter = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number } }).__map.getZoom());
     expect(zAfter).toBeGreaterThan(zBefore);
+    const trainFeatures = await page.evaluate(() =>
+      (window as unknown as { __map: { queryRenderedFeatures: (o: { layers: string[] }) => unknown[] } }).__map.queryRenderedFeatures({
+        layers: ['cercanias-trains-layer'],
+      }).length
+    );
+    expect(trainFeatures).toBeGreaterThan(0);
   });
 });

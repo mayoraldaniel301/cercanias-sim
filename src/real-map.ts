@@ -48,28 +48,41 @@ export function buildPmtilesStyle(theme: 'light' | 'dark') {
         type: 'fill' as const,
         source: 'protomaps',
         'source-layer': 'water',
-        paint: { 'fill-color': isDark ? '#0f2942' : '#bae6fd' },
+        paint: { 'fill-color': isDark ? '#082f49' : '#7dd3fc' },
       },
       {
         id: 'landuse-park',
         type: 'fill' as const,
         source: 'protomaps',
         'source-layer': 'landuse',
-        paint: { 'fill-color': isDark ? '#0f2419' : '#dcfce7', 'fill-opacity': 0.5 },
+        paint: { 'fill-color': isDark ? '#064e3b' : '#bbf7d0', 'fill-opacity': 0.55 },
       },
       {
-        id: 'buildings',
-        type: 'fill' as const,
-        source: 'protomaps',
-        'source-layer': 'buildings',
-        paint: { 'fill-color': isDark ? '#1e293b' : '#cbd5e1', 'fill-opacity': 0.6 },
-      },
-      {
-        id: 'roads',
+        id: 'roads-minor',
         type: 'line' as const,
         source: 'protomaps',
         'source-layer': 'roads',
-        paint: { 'line-color': isDark ? '#334155' : '#94a3b8', 'line-width': 1 },
+        paint: { 'line-color': isDark ? '#1e293b' : '#cbd5e1', 'line-width': 0.8 },
+      },
+      {
+        id: 'roads-major',
+        type: 'line' as const,
+        source: 'protomaps',
+        'source-layer': 'roads',
+        filter: ['in', ['get', 'pmap:kind'], ['literal', ['highway', 'major_road']]] as unknown as ['==', string, string],
+        paint: { 'line-color': isDark ? '#475569' : '#94a3b8', 'line-width': 2 },
+      },
+      {
+        id: 'buildings-3d',
+        type: 'fill-extrusion' as const,
+        source: 'protomaps',
+        'source-layer': 'buildings',
+        minzoom: 13.5,
+        paint: {
+          'fill-extrusion-color': isDark ? '#1e293b' : '#cbd5e1',
+          'fill-extrusion-height': 12,
+          'fill-extrusion-opacity': 0.75,
+        },
       },
     ],
   };
@@ -94,7 +107,12 @@ export async function mountRealMap(
     container,
     style: buildPmtilesStyle(theme),
     center: [-3.7038, 40.4168],
-    zoom: 10.5,
+    zoom: 10.2,
+    minZoom: 9.2,
+    maxBounds: [
+      [-4.45, 39.95],
+      [-3.15, 41.05],
+    ],
   });
 
   (window as unknown as { __map?: unknown }).__map = map;
@@ -112,13 +130,41 @@ export async function mountRealMap(
     }
 
     map.addLayer({
+      id: 'cercanias-lines-casing',
+      type: 'line',
+      source: 'cercanias-lines',
+      paint: {
+        'line-color': theme === 'dark' ? '#020617' : '#ffffff',
+        'line-width': 6,
+        'line-opacity': 0.85,
+      },
+    });
+
+    map.addLayer({
       id: 'cercanias-lines-layer',
       type: 'line',
       source: 'cercanias-lines',
       paint: {
         'line-color': ['get', 'color'],
         'line-width': 3.5,
-        'line-opacity': 0.9,
+        'line-opacity': 0.95,
+      },
+    });
+
+    map.addSource('cercanias-trains', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+
+    map.addLayer({
+      id: 'cercanias-trains-layer',
+      type: 'circle',
+      source: 'cercanias-trains',
+      paint: {
+        'circle-radius': 8,
+        'circle-color': ['get', 'color'],
+        'circle-stroke-width': 2.5,
+        'circle-stroke-color': '#ffffff',
       },
     });
 

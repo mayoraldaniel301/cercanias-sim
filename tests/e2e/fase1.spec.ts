@@ -526,4 +526,48 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await expect(page.locator('#real-map canvas.maplibregl-canvas')).toBeVisible();
     await context.setOffline(false);
   });
+
+  test('EN completo sin fugas ES en escenarios/UI y esquemático >= 85% en 1910x864 y 1440x900', async ({ page }) => {
+    await page.setViewportSize({ width: 1910, height: 864 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await page.locator('#lang-toggle').click();
+    await expect(page.locator('.subtitle')).toContainText('Operations Center');
+    await expect(page.locator('#theme-toggle')).toContainText('Theme');
+    await expect(page.locator('#map-hud')).toContainText('stations');
+    await page.locator('#scenarios-btn').click();
+    await expect(page.locator('#scenarios-body')).toContainText('Atocha');
+    const scText = (await page.locator('#scenarios-body').textContent()) || '';
+    expect(scText).not.toContain('Colapso en Atocha');
+    expect(scText).not.toContain('Temporal de invierno');
+    await page.locator('#close-scenarios-btn').click();
+
+    for (const vp of [{ width: 1910, height: 864 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(vp);
+      await page.locator('#zoom-reset').click();
+      await page.waitForTimeout(200);
+      const ratio = await page.evaluate(() => {
+        const c = document.getElementById('network-map') as HTMLCanvasElement | null;
+        if (!c) return 0;
+        const ctx = c.getContext('2d');
+        if (!ctx) return 0;
+        const w = c.width;
+        const h = c.height;
+        const d = ctx.getImageData(0, 0, w, h).data;
+        let minX = w, maxX = 0;
+        for (let y = 0; y < h; y += 8) {
+          for (let x = 0; x < w; x += 4) {
+            const idx = (y * w + x) * 4;
+            const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+            if (r > 30 || g > 30 || b > 45) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+            }
+          }
+        }
+        return maxX > minX ? (maxX - minX) / w : 0;
+      });
+      expect(ratio).toBeGreaterThanOrEqual(0.85);
+    }
+  });
 });

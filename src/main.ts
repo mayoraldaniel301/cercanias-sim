@@ -454,17 +454,23 @@ async function bootstrap() {
     set('#career-works', t ? 'Track works (3.0 M€)' : 'Obras vía (3.0 M€)');
     set('#career-next-year', t ? 'Advance 1 year' : 'Avanzar 1 año');
     set('#career-reset-btn', t ? 'Reset game' : 'Reiniciar partida');
+    set('#career-reset-msg', t ? 'Reset to Year 1, 12.0 M€ and clock 05:30?' : '¿Reiniciar a Año 1, 12.0 M€ y reloj 05:30?');
+    set('#career-reset-yes', t ? 'Confirm reset' : 'Confirmar reinicio');
+    set('#career-reset-no', t ? 'Cancel' : 'Cancelar');
+    set('#scenarios-title', t ? 'Project Scenarios' : 'Escenarios de Proyecto');
+    set('#close-scenarios-btn', t ? 'Close' : 'Cerrar');
+    set('#achievements-title', t ? 'Achievements (50)' : 'Logros (50)');
+    set('#close-achievements-btn', t ? 'Close' : 'Cerrar');
     const kpiLabels = document.querySelectorAll('.kpi-label');
     const kpiTexts = t ? ['Punctuality', 'Satisfaction', 'Cost', 'Passengers'] : ['Puntualidad', 'Satisfacción', 'Coste', 'Viajeros'];
     kpiLabels.forEach((el, idx) => {
       if (kpiTexts[idx]) el.textContent = kpiTexts[idx];
     });
     bandEl.textContent = getTimeBandLabel(sim.sim_time_minutes(), lang);
-    if (lastActiveCount >= 0) {
-      hudEl.textContent = t
-        ? `${schema.stations.length} stations · ${lastActiveCount} active trains`
-        : `${schema.stations.length} estaciones · ${lastActiveCount} trenes activos`;
-    }
+    const shownCount = lastActiveCount >= 0 ? lastActiveCount : 0;
+    hudEl.textContent = t
+      ? `${schema.stations.length} stations · ${shownCount} active trains`
+      : `${schema.stations.length} estaciones · ${shownCount} trenes activos`;
   };
   applyI18n();
 
@@ -940,12 +946,12 @@ async function bootstrap() {
     const scData = await res.json();
     scenariosBody.innerHTML = scData.scenarios
       .map(
-        (sc: { id: string; title: { es: string }; description: { es: string }; choices: Array<{ id: string; label: { es: string } }> }) => `
+        (sc: { id: string; title: { es: string; en: string }; description: { es: string; en: string }; choices: Array<{ id: string; label: { es: string; en: string } }> }) => `
         <div class="incident-card">
-          <h3>${sc.title.es}</h3>
-          <p class="muted">${sc.description.es}</p>
+          <h3>${sc.title[lang]}</h3>
+          <p class="muted">${sc.description[lang]}</p>
           <div class="incident-actions">
-            ${sc.choices.map((c) => `<button type="button" class="btn-ctrl" data-sc-choice="${sc.id}:${c.id}">${c.label.es}</button>`).join('')}
+            ${sc.choices.map((c) => `<button type="button" class="btn-ctrl" data-sc-choice="${sc.id}:${c.id}">${c.label[lang]}</button>`).join('')}
           </div>
         </div>`
       )

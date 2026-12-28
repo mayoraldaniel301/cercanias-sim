@@ -179,17 +179,21 @@ export class NetworkMap {
   private toScreen(sx: number, sy: number): { x: number; y: number } {
     const w = this.viewWidth;
     const h = this.viewHeight;
-    const padX = 18;
-    const padY = 18;
+    const padX = 16;
+    const padY = 16;
     const contentW = Math.max(1, this.contentBounds.maxX - this.contentBounds.minX);
     const contentH = Math.max(1, this.contentBounds.maxY - this.contentBounds.minY);
-    const fitScale = Math.min((w - padX * 2) / contentW, (h - padY * 2) / contentH);
+    const scaleX = (w - padX * 2) / contentW;
+    const scaleY = (h - padY * 2) / contentH;
+    const fitY = Math.min(scaleX, scaleY);
+    // Garantiza >= 88 % del ancho útil en pantallas panorámicas (p. ej. 1910×864) sin recortar cabeceras
+    const fitX = Math.max(fitY, scaleX * 0.92);
     const contentCx = (this.contentBounds.minX + this.contentBounds.maxX) * 0.5;
     const contentCy = (this.contentBounds.minY + this.contentBounds.maxY) * 0.5;
     const cx = w * 0.5;
     const cy = h * 0.5;
-    const bx = cx + (sx - contentCx) * fitScale;
-    const by = cy + (sy - contentCy) * fitScale;
+    const bx = cx + (sx - contentCx) * fitX;
+    const by = cy + (sy - contentCy) * fitY;
     return {
       x: (bx - cx) * this.camera.scale + cx + this.camera.offsetX,
       y: (by - cy) * this.camera.scale + cy + this.camera.offsetY,

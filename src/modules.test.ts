@@ -254,4 +254,12 @@ describe('Visual speed & real lateral track offset', () => {
     const off16 = Math.abs(computeRealLateralOffsetDeg(0, 1, 16));
     expect(off16).toBeLessThan(0.00004);
   });
+
+  it('includes local offline glyphs (< 2 MB) and road/place symbol layers without Méndez Álvaro P.V.', () => {
+    const pbf1 = fs.statSync('public/glyphs/Noto Sans Regular/0-255.pbf').size;
+    const pbf2 = fs.statSync('public/glyphs/Noto Sans Regular/256-511.pbf').size;
+    expect(pbf1 + pbf2).toBeLessThan(2 * 1024 * 1024);
+    const red = fs.readFileSync('public/data/red-madrid.json', 'utf8');
+    expect(red).not.toContain('Méndez Álvaro P.V.');
+  });
 });

@@ -427,8 +427,19 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.locator('#follow-train-btn').click();
     await page.locator('#zoom-reset').click();
     await page.waitForTimeout(700);
+    await page.locator('.real-hub-label', { hasText: 'Sol' }).hover();
+    await expect(page.locator('#train-tooltip')).toContainText('Sol (');
     await page.locator('.real-hub-label', { hasText: 'Sol' }).click();
     await expect(page.locator('#inspector-content')).toContainText('Estación: Sol');
+    const styleCheck = await page.evaluate(() => {
+      const w = window as unknown as { __map: { getLayer: (id: string) => unknown }; __detailLoadMs?: number };
+      return {
+        hasRoadsLabels: Boolean(w.__map.getLayer('roads-labels')),
+        detailMs: w.__detailLoadMs ?? 0,
+      };
+    });
+    expect(styleCheck.hasRoadsLabels).toBe(true);
+    expect(styleCheck.detailMs).toBeLessThan(3000);
 
     // 6. Escenario Colapso en Atocha (cambia puntualidad/satisfacción/coste y da resultado) y Reiniciar partida
     await page.locator('#scenarios-btn').click();

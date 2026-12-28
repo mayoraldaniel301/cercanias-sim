@@ -739,13 +739,27 @@ async function bootstrap() {
         realMapHandle.map.once('load', () => {
           if (satOn) toggleRealLayerFn?.(realMapHandle?.map, 'ign-pnoa-layer', true);
           if (reliefOn) toggleRealLayerFn?.(realMapHandle?.map, 'hillshade-layer', true);
-          // Carga diferida de alta resolución (23.263 vértices + tramos túnel) sin bloquear el primer pintado
+          // Carga diferida de alta resolución con aviso y reintento si supera 10 s
           const loadHighDetail = async () => {
+            const tDetail0 = performance.now();
+            let timedOut = false;
+            const warnTimer = setTimeout(() => {
+              timedOut = true;
+              if (loadingBadge) {
+                loadingBadge.innerHTML = `${lang === 'en' ? 'Detail slow…' : 'Detalle lento…'} <button type="button" id="retry-detail-btn" class="btn-ctrl" style="min-height:24px;padding:0 6px;margin-left:6px">${lang === 'en' ? 'Retry' : 'Reintentar'}</button>`;
+                loadingBadge.classList.remove('hidden');
+                document.getElementById('retry-detail-btn')?.addEventListener('click', () => {
+                  if (loadingBadge) loadingBadge.textContent = lang === 'en' ? 'Loading detail…' : 'Cargando detalle…';
+                  void loadHighDetail();
+                });
+              }
+            }, 10000);
             try {
               const [resTracks, resRender] = await Promise.all([
                 fetch('./data/vias-madrid.geojson'),
                 fetch('./data/vias-madrid-render.geojson'),
               ]);
+              if (!resTracks.ok || !resRender.ok) throw new Error('HTTP error');
               const highData = (await resTracks.json()) as GeoJSON.FeatureCollection;
               const renderData = (await resRender.json()) as GeoJSON.FeatureCollection;
               const hiMap = new Map<string, PrecomputedPolyline>();
@@ -758,8 +772,18 @@ async function bootstrap() {
               realPolylinesByLine = schema.lines.map((l) => hiMap.get(l.id) ?? precomputePolyline([]));
               const src = realMapHandle?.map.getSource('cercanias-lines') as { setData?: (d: unknown) => void } | undefined;
               src?.setData?.(renderData);
-            } catch {}
-            loadingBadge?.classList.add('hidden');
+              clearTimeout(warnTimer);
+              (window as unknown as { __detailLoadMs?: number }).__detailLoadMs = Math.round(performance.now() - tDetail0);
+              if (!timedOut) loadingBadge?.classList.add('hidden');
+              else loadingBadge?.classList.add('hidden');
+            } catch {
+              clearTimeout(warnTimer);
+              if (loadingBadge) {
+                loadingBadge.innerHTML = `${lang === 'en' ? 'Detail failed' : 'Error al cargar detalle'} <button type="button" id="retry-detail-btn" class="btn-ctrl" style="min-height:24px;padding:0 6px;margin-left:6px">${lang === 'en' ? 'Retry' : 'Reintentar'}</button>`;
+                loadingBadge.classList.remove('hidden');
+                document.getElementById('retry-detail-btn')?.addEventListener('click', () => void loadHighDetail());
+              }
+            }
           };
           if (typeof requestIdleCallback === 'function') {
             requestIdleCallback(() => void loadHighDetail());

@@ -38,6 +38,7 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
 
   return {
     version: 8,
+    glyphs: './glyphs/{fontstack}/{range}.pbf',
     sources: {
       'protomaps-regional': {
         type: 'vector',
@@ -58,12 +59,20 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         paint: { 'background-color': bgColor },
       },
       {
+        id: 'landuse-park-reg',
+        type: 'fill',
+        source: 'protomaps-regional',
+        'source-layer': 'landuse',
+        filter: ['in', ['get', 'pmap:kind'], ['literal', ['park', 'forest', 'wood', 'nature_reserve', 'grass']]] as unknown as ['==', string, string],
+        paint: { 'fill-color': parkColor, 'fill-opacity': 1 },
+      },
+      {
         id: 'water-reg',
         type: 'fill',
         source: 'protomaps-regional',
         'source-layer': 'water',
-        filter: ['!=', ['get', 'pmap:kind'], 'ocean'] as unknown as ['==', string, string],
-        paint: { 'fill-color': waterColor, 'fill-opacity': 0.45 },
+        filter: ['in', ['get', 'pmap:kind'], ['literal', ['river', 'lake', 'pond', 'reservoir', 'stream', 'canal', 'water']]] as unknown as ['==', string, string],
+        paint: { 'fill-color': waterColor, 'fill-opacity': 1, 'fill-antialias': false },
       },
       {
         id: 'roads-major-reg',
@@ -72,7 +81,7 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         'source-layer': 'roads',
         minzoom: 9,
         filter: ['in', ['get', 'pmap:kind'], ['literal', ['highway', 'major_road']]] as unknown as ['==', string, string],
-        paint: { 'line-color': majorRoad, 'line-width': 1.5 },
+        paint: { 'line-color': majorRoad, 'line-width': 1.6 },
       },
       {
         id: 'landuse-park',
@@ -88,8 +97,8 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         source: 'protomaps',
         'source-layer': 'water',
         minzoom: 12,
-        filter: ['!=', ['get', 'pmap:kind'], 'ocean'] as unknown as ['==', string, string],
-        paint: { 'fill-color': waterColor, 'fill-opacity': 0.45 },
+        filter: ['in', ['get', 'pmap:kind'], ['literal', ['river', 'lake', 'pond', 'reservoir', 'stream', 'canal', 'water']]] as unknown as ['==', string, string],
+        paint: { 'fill-color': waterColor, 'fill-opacity': 1, 'fill-antialias': false },
       },
       {
         id: 'roads-minor',
@@ -97,7 +106,7 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         source: 'protomaps',
         'source-layer': 'roads',
         minzoom: 12.5,
-        paint: { 'line-color': minorRoad, 'line-width': 0.8 },
+        paint: { 'line-color': minorRoad, 'line-width': 0.9 },
       },
       {
         id: 'roads-major',
@@ -106,7 +115,44 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         'source-layer': 'roads',
         minzoom: 12,
         filter: ['in', ['get', 'pmap:kind'], ['literal', ['highway', 'major_road']]] as unknown as ['==', string, string],
-        paint: { 'line-color': majorRoad, 'line-width': 2 },
+        paint: { 'line-color': majorRoad, 'line-width': 2.1 },
+      },
+      {
+        id: 'roads-labels',
+        type: 'symbol',
+        source: 'protomaps',
+        'source-layer': 'roads',
+        minzoom: 12.5,
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': ['coalesce', ['get', 'name'], ''] as unknown as string,
+          'text-font': ['Noto Sans Regular'],
+          'text-size': 11,
+          'text-max-angle': 30,
+        },
+        paint: {
+          'text-color': isDark ? '#cbd5e1' : '#334155',
+          'text-halo-color': isDark ? '#020617' : '#ffffff',
+          'text-halo-width': 1.5,
+        },
+      },
+      {
+        id: 'places-labels',
+        type: 'symbol',
+        source: 'protomaps-regional',
+        'source-layer': 'places',
+        minzoom: 9.5,
+        layout: {
+          'text-field': ['coalesce', ['get', 'name'], ''] as unknown as string,
+          'text-font': ['Noto Sans Regular'],
+          'text-size': 12,
+          'text-allow-overlap': false,
+        },
+        paint: {
+          'text-color': isDark ? '#e2e8f0' : '#0f172a',
+          'text-halo-color': isDark ? '#020617' : '#ffffff',
+          'text-halo-width': 1.8,
+        },
       },
       {
         id: 'buildings-3d',
@@ -263,6 +309,7 @@ function addNetworkAndTrainLayers(
           'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
         ],
         tileSize: 256,
+        maxzoom: 17,
         attribution: 'PNOA © Instituto Geográfico Nacional de España, CC BY 4.0',
       });
     }
@@ -293,7 +340,11 @@ function addNetworkAndTrainLayers(
           type: 'hillshade',
           source: 'terrarium-dem',
           layout: { visibility: reliefOn ? 'visible' : 'none' },
-          paint: { 'hillshade-exaggeration': 0.35 },
+          paint: {
+            'hillshade-exaggeration': 0.65,
+            'hillshade-shadow-color': '#020617',
+            'hillshade-highlight-color': '#f8fafc',
+          },
         },
         'cercanias-lines-casing'
       );
@@ -305,7 +356,9 @@ function addNetworkAndTrainLayers(
 
 export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHandle> {
   const maplibregl = await import('maplibre-gl');
-  (maplibregl as unknown as { setWorkerUrl: (u: string) => void }).setWorkerUrl('./maplibre-gl-worker.mjs');
+  (maplibregl as unknown as { setWorkerUrl: (u: string) => void; config?: { MAX_PARALLEL_IMAGE_REQUESTS?: number } }).setWorkerUrl('./maplibre-gl-worker.mjs');
+  const cfg = (maplibregl as unknown as { config?: { MAX_PARALLEL_IMAGE_REQUESTS?: number } }).config;
+  if (cfg) cfg.MAX_PARALLEL_IMAGE_REQUESTS = 4;
 
   if (!protocolAdded) {
     const protocol = new Protocol();
@@ -320,6 +373,7 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
     zoom: 10.2,
     minZoom: 9.2,
     fadeDuration: 0,
+    maxTileCacheSize: 64,
     maxBounds: [
       [-4.45, 39.95],
       [-3.15, 41.05],
@@ -338,6 +392,7 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
     { id: '18002', label: 'Nuevos Ministerios', anchor: 'left', offset: [10, 0] },
     { id: '18003', label: 'Méndez Álvaro', anchor: 'top-left', offset: [8, 8] },
   ];
+  let hoveredHubLabel: { id: string; name: string } | null = null;
   for (const hub of MAIN_HUBS) {
     const st = opts.data.stations.find((s) => s.id === hub.id);
     if (!st) continue;
@@ -347,11 +402,16 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
     btn.textContent = hub.label;
     btn.setAttribute('aria-label', `Estación ${st.name}`);
     btn.addEventListener('mouseenter', () => {
+      hoveredHubLabel = { id: st.id, name: st.name };
       const pt = map.project([st.lon, st.lat]);
       opts.onHoverTrain?.(-1, 0, 0);
-      opts.onHoverStation?.({ id: st.id, name: st.name }, pt.x, pt.y);
+      opts.onHoverStation?.(hoveredHubLabel, pt.x, pt.y);
+    });
+    btn.addEventListener('mousemove', (ev) => {
+      ev.stopPropagation();
     });
     btn.addEventListener('mouseleave', () => {
+      hoveredHubLabel = null;
       opts.onHoverStation?.(null, 0, 0);
     });
     btn.addEventListener('click', (ev) => {
@@ -369,10 +429,31 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   });
 
   map.on('mousemove', (e) => {
-    // Prioridad: estación sobre tren cuando el cursor está sobre el icono de estación
-    const stFeats = map.queryRenderedFeatures(e.point, {
+    if (hoveredHubLabel) {
+      const st = opts.data.stations.find((s) => s.id === hoveredHubLabel?.id);
+      if (st) {
+        const pt = map.project([st.lon, st.lat]);
+        opts.onHoverStation?.(hoveredHubLabel, pt.x, pt.y);
+      }
+      return;
+    }
+    // Prioridad: estación sobre tren con tolerancia ±8 px alrededor del icono (ordenado por cercanía al cursor)
+    const bbox: [[number, number], [number, number]] = [
+      [e.point.x - 8, e.point.y - 8],
+      [e.point.x + 8, e.point.y + 8],
+    ];
+    const stFeats = map.queryRenderedFeatures(bbox, {
       layers: map.getLayer('cercanias-stations-layer') ? ['cercanias-stations-layer'] : [],
     });
+    if (stFeats.length > 1) {
+      stFeats.sort((a, b) => {
+        const ca = (a.geometry as GeoJSON.Point).coordinates;
+        const cb = (b.geometry as GeoJSON.Point).coordinates;
+        const pa = map.project([ca[0], ca[1]]);
+        const pb = map.project([cb[0], cb[1]]);
+        return Math.hypot(pa.x - e.point.x, pa.y - e.point.y) - Math.hypot(pb.x - e.point.x, pb.y - e.point.y);
+      });
+    }
     const stFeat = stFeats[0];
     if (stFeat?.properties?.name) {
       map.getCanvas().style.cursor = 'pointer';

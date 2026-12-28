@@ -31,3 +31,49 @@ export function lineCorridorOffset(lineShort: string): number {
   };
   return map[lineShort] ?? 0;
 }
+
+export interface PrecomputedPolyline {
+  coords: Array<[number, number]>;
+  cumDist: number[];
+  totalDist: number;
+}
+
+export function precomputePolyline(coords: Array<[number, number]>): PrecomputedPolyline {
+  const cumDist = [0];
+  let total = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const dx = coords[i][0] - coords[i - 1][0];
+    const dy = coords[i][1] - coords[i - 1][1];
+    total += Math.hypot(dx, dy);
+    cumDist.push(total);
+  }
+  return { coords, cumDist, totalDist: total };
+}
+
+export function interpolateBinary(poly: PrecomputedPolyline, t: number): [number, number] {
+  const { coords, cumDist, totalDist } = poly;
+  if (coords.length === 0) return [-3.7038, 40.4168];
+  if (coords.length === 1 || t <= 0 || totalDist === 0) return coords[0];
+  if (t >= 1) return coords[coords.length - 1];
+  const target = t * totalDist;
+  let lo = 0;
+  let hi = cumDist.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cumDist[mid] <= target) lo = mid;
+    else hi = mid;
+  }
+  const segLen = cumDist[lo + 1] - cumDist[lo] || 1;
+  const frac = (target - cumDist[lo]) / segLen;
+  return [
+    coords[lo][0] + (coords[lo + 1][0] - coords[lo][0]) * frac,
+    coords[lo][1] + (coords[lo + 1][1] - coords[lo][1]) * frac,
+  ];
+}
+
+export function smoothSpeedCurve(progress: number, maxSpeedKmh: number, isDwelling: boolean): number {
+  if (isDwelling) return 0;
+  const p = Math.max(0, Math.min(1, progress));
+  const ramp = Math.min(p / 0.15, (1 - p) / 0.15, 1);
+  return Math.max(0, Math.min(maxSpeedKmh, maxSpeedKmh * ramp));
+}

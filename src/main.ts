@@ -553,7 +553,7 @@ async function bootstrap() {
     const dt = Math.min(0.1, (now - lastTime) / 1000);
     lastTime = now;
 
-    if (speed > 0) {
+    if (speed > 0 && !document.hidden) {
       const simDelta = Math.max(1, Math.round(dt * 12 * speed));
       sim.step(simDelta);
       const snap = JSON.parse(sim.snapshot_json());

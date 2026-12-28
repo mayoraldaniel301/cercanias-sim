@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SoundEngine } from './audio/sound';
 import { getDayNightPalette, getDayPhase } from './real/daynight';
 import { WeatherRenderer } from './real/weather';
-import { lineCorridorOffset, SERIES_SPECS } from './real/trains';
+import { lineCorridorOffset, precomputePolyline, interpolateBinary, smoothSpeedCurve, SERIES_SPECS } from './real/trains';
 import { fitNetworkBounds, flyToPoint } from './real/camera';
 
 describe('SoundEngine', () => {
@@ -45,6 +45,21 @@ describe('Real trains & camera', () => {
     expect(Object.keys(SERIES_SPECS).length).toBe(7);
     expect(SERIES_SPECS['450'].cars).toBe(6);
     expect(lineCorridorOffset('C-1')).not.toBe(lineCorridorOffset('C-4'));
+  });
+
+  it('interpolates with binary search and enforces speed 0 at dwell and <= maxSpeed', () => {
+    const poly = precomputePolyline([
+      [-3.6908, 40.4065],
+      [-3.7038, 40.4168],
+      [-3.6922, 40.4463],
+    ]);
+    for (let i = 0; i < 20; i++) {
+      const [lon, lat] = interpolateBinary(poly, i / 19);
+      expect(lon).toBeGreaterThanOrEqual(-3.71);
+      expect(lat).toBeGreaterThanOrEqual(40.40);
+    }
+    expect(smoothSpeedCurve(0.5, SERIES_SPECS['446'].maxSpeedKmh, true)).toBe(0);
+    expect(smoothSpeedCurve(0.5, SERIES_SPECS['446'].maxSpeedKmh, false)).toBeLessThanOrEqual(100);
   });
 
   it('calls fitBounds and flyTo on camera helpers', () => {

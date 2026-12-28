@@ -240,6 +240,8 @@ body {
   border-radius: 8px;
   padding: 0.35rem 0.7rem;
   font-size: 0.8rem;
+  z-index: 4;
+  max-width: calc(100% - 12rem);
 }
 
 .inspector {

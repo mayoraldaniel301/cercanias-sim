@@ -301,6 +301,9 @@ export class NetworkMap {
     ctx.textBaseline = 'middle';
 
     for (const s of ordered) {
+      // Niveles de detalle por zoom: nivel 1 (hubs) al alejar, todas las 95 al acercar
+      if (!s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
+
       const p = this.toScreen(s.x, s.y);
       const selected = s.id === this.selectedStationId;
       const r = s.hub ? 6.5 : 4;

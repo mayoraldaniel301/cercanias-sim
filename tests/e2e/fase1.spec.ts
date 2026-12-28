@@ -78,4 +78,16 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.locator('#career-next-year').click();
     await expect(page.locator('#career-body')).toContainText('Año 2');
   });
+
+  test('abre el mapa real con PMTiles sin errores de worker', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await page.locator('#view-real').click();
+    await expect(page.locator('#real-map canvas.maplibregl-canvas')).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(1500);
+    expect(errors).toEqual([]);
+  });
 });

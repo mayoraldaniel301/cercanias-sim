@@ -82,6 +82,8 @@ export async function mountRealMap(
   onSelectStation: (name: string) => void
 ) {
   const maplibregl = await import('maplibre-gl');
+  (maplibregl as unknown as { setWorkerUrl: (u: string) => void }).setWorkerUrl('./maplibre-gl-worker.js');
+
   if (!protocolAdded) {
     const protocol = new Protocol();
     maplibregl.addProtocol('pmtiles', protocol.tile);
@@ -141,7 +143,7 @@ export async function mountRealMap(
       },
     });
 
-    map.on('click', 'cercanias-stations-layer', (e) => {
+    map.on('click', 'cercanias-stations-layer', (e: { features?: Array<{ properties?: Record<string, unknown> }> }) => {
       const name = e.features?.[0]?.properties?.name;
       if (name) onSelectStation(String(name));
     });

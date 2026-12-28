@@ -10,9 +10,15 @@ export interface WeatherParticle {
 export class WeatherRenderer {
   private kind: WeatherKind = 'clear';
   private particles: WeatherParticle[] = [];
+  private clearedOnce = false;
+  private observedCanvas: HTMLCanvasElement | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private width = 0;
+  private height = 0;
 
   setWeather(kind: WeatherKind) {
     this.kind = kind;
+    this.clearedOnce = false;
     if (kind === 'clear') {
       this.particles = [];
     } else if (this.particles.length === 0) {
@@ -31,21 +37,46 @@ export class WeatherRenderer {
     return this.kind;
   }
 
+  private ensureSize(canvas: HTMLCanvasElement) {
+    if (this.observedCanvas !== canvas) {
+      this.observedCanvas = canvas;
+      this.resizeObserver?.disconnect();
+      const update = () => {
+        const w = Math.max(1, canvas.clientWidth);
+        const h = Math.max(1, canvas.clientHeight);
+        if (w !== this.width || h !== this.height) {
+          this.width = w;
+          this.height = h;
+          canvas.width = w;
+          canvas.height = h;
+          this.clearedOnce = false;
+        }
+      };
+      update();
+      if (typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver(update);
+        this.resizeObserver.observe(canvas);
+      }
+    }
+  }
+
   render(canvas: HTMLCanvasElement, reducedMotion: boolean) {
+    if (this.kind === 'clear' && this.clearedOnce) return;
+
+    this.ensureSize(canvas);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const rect = canvas.getBoundingClientRect();
-    if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
-      canvas.width = Math.max(1, Math.floor(rect.width));
-      canvas.height = Math.max(1, Math.floor(rect.height));
-    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (this.kind === 'clear') return;
+    if (this.kind === 'clear') {
+      this.clearedOnce = true;
+      return;
+    }
 
     if (this.kind === 'fog') {
       ctx.fillStyle = 'rgba(203, 213, 225, 0.22)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+      this.clearedOnce = true;
       return;
     }
 

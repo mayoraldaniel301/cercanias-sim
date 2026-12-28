@@ -1,0 +1,81 @@
+[
+  {
+    "id": "schematic-8x",
+    "view": "schematic",
+    "speed": "8x",
+    "hudBefore": "95 estaciones · 26 trenes activos",
+    "diag": {
+      "rafCount": 2683,
+      "measuredMs": 45532,
+      "fps": 58.9,
+      "avgFrameMs": 16.98,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 150,
+      "domMutations": 10733,
+      "attrMutations": 2764,
+      "setDataCalls": 0,
+      "triggerRepaintCalls": 0,
+      "mapInfo": null
+    },
+    "traceAnalysis": {
+      "scriptMs": 1864.7,
+      "scriptAltMs": 1899.8,
+      "styleMs": 49.6,
+      "layoutMs": 540.3,
+      "paintMs": 782.8,
+      "commitMs": 551.9,
+      "gcMs": 86.3,
+      "gpuMs": 2596.4,
+      "drawFrames": 674,
+      "counts": {
+        "FunctionCall": 2477,
+        "GPUTask": 2005,
+        "CommandBuffer::Flush": 1993,
+        "RasterTask": 1370,
+        "UpdateLayoutTree": 1349,
+        "FireAnimationFrame": 1348,
+        "Layout": 1348,
+        "Paint": 1348,
+        "PrePaint": 844,
+        "Layerize": 674,
+        "MinorGC": 18,
+        "MajorGC": 5
+      },
+      "topFuncs": [
+        {
+          "name": "FireAnimationFrame:FireAnimationFrame",
+          "totalMs": 1864.7
+        },
+        {
+          "name": "FunctionCall:Dt",
+          "totalMs": 1778.3
+        },
+        {
+          "name": "FunctionCall:https://mayoraldaniel301.github.io/cercanias-sim/assets/index-C0ZU-ovo.js",
+          "totalMs": 87.9
+        },
+        {
+          "name": "FunctionCall:FunctionCall",
+          "totalMs": 16.3
+        },
+        {
+          "name": "FunctionCall:tick",
+          "totalMs": 9.6
+        },
+        {
+          "name": "FunctionCall:mouseListener",
+          "totalMs": 4.5
+        },
+        {
+          "name": "FunctionCall:listener",
+          "totalMs": 3.2
+        }
+      ]
+    },
+    "tracePath": "docs\\auditoria\\cdp-before-trace-schematic-8x.json",
+    "traceMB": "18.00",
+    "shotPath": "docs\\auditoria\\cdp-before-schematic-8x.png",
+    "consoleErrors": [],
+    "consoleWarnings": []
+  }
+]

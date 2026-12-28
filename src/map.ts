@@ -34,6 +34,14 @@ export interface SchematicTrain {
 export class NetworkMap {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
+  private staticCanvas: HTMLCanvasElement;
+  private staticCtx: CanvasRenderingContext2D;
+  private staticDirty = true;
+  private lastTheme = '';
+
+  private viewWidth = 300;
+  private viewHeight = 240;
+  private dpr = 1;
   private camera = { scale: 1, offsetX: 0, offsetY: 0 };
   private dragging = false;
   private dragStart = { x: 0, y: 0 };
@@ -60,6 +68,12 @@ export class NetworkMap {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D no disponible');
     this.ctx = ctx;
+
+    this.staticCanvas = document.createElement('canvas');
+    const sCtx = this.staticCanvas.getContext('2d');
+    if (!sCtx) throw new Error('Canvas 2D offscreen no disponible');
+    this.staticCtx = sCtx;
+
     this.onSelectStation = onSelectStation;
     this.onSelectTrain = onSelectTrain;
     this.bindEvents();
@@ -73,6 +87,7 @@ export class NetworkMap {
     this.lines = lines.map((l) => ({ ...l, visible: l.visible ?? true }));
     this.stationById.clear();
     for (const s of stations) this.stationById.set(s.id, s);
+    this.staticDirty = true;
     this.render();
   }
 
@@ -80,8 +95,14 @@ export class NetworkMap {
     const line = this.lines.find((l) => l.id === lineId);
     if (line) {
       line.visible = !line.visible;
+      this.staticDirty = true;
       this.render();
     }
+  }
+
+  invalidateStatic() {
+    this.staticDirty = true;
+    this.render();
   }
 
   updateTrains(trains: SchematicTrain[], waitingByName?: Map<string, number>) {
@@ -96,28 +117,41 @@ export class NetworkMap {
 
   zoomBy(factor: number) {
     this.camera.scale = Math.max(0.65, Math.min(4.5, this.camera.scale * factor));
+    this.staticDirty = true;
     this.render();
   }
 
   resetView() {
     this.camera = { scale: 1, offsetX: 0, offsetY: 0 };
+    this.staticDirty = true;
     this.render();
   }
 
   resize() {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-    this.canvas.height = Math.max(240, Math.floor(rect.height * dpr));
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (rect.width <= 0 || rect.height <= 0) return;
+    this.dpr = window.devicePixelRatio || 1;
+    this.viewWidth = Math.max(300, Math.floor(rect.width));
+    this.viewHeight = Math.max(240, Math.floor(rect.height));
+
+    this.canvas.width = Math.floor(this.viewWidth * this.dpr);
+    this.canvas.height = Math.floor(this.viewHeight * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    this.staticCanvas.width = this.canvas.width;
+    this.staticCanvas.height = this.canvas.height;
+    this.staticCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    this.staticDirty = true;
     this.render();
   }
 
   private toScreen(sx: number, sy: number): { x: number; y: number } {
-    const rect = this.canvas.getBoundingClientRect();
-    const fitScale = Math.min(rect.width / this.schemaWidth, rect.height / this.schemaHeight) * 0.92;
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
+    const w = this.viewWidth;
+    const h = this.viewHeight;
+    const fitScale = Math.min(w / this.schemaWidth, h / this.schemaHeight) * 0.92;
+    const cx = w / 2;
+    const cy = h / 2;
     const bx = cx + (sx - this.schemaWidth / 2) * fitScale;
     const by = cy + (sy - this.schemaHeight / 2) * fitScale;
     return {
@@ -150,6 +184,7 @@ export class NetworkMap {
       this.camera.offsetX += dx;
       this.camera.offsetY += dy;
       this.dragStart = { x: e.clientX, y: e.clientY };
+      this.staticDirty = true;
       this.render();
     });
     this.canvas.addEventListener('pointerup', (e) => {
@@ -170,6 +205,7 @@ export class NetworkMap {
         this.selectedTrainId = t.id;
         this.selectedStationId = null;
         this.onSelectTrain(t);
+        this.staticDirty = true;
         this.render();
         return;
       }
@@ -189,12 +225,12 @@ export class NetworkMap {
       this.selectedStationId = best.id;
       this.selectedTrainId = null;
       this.onSelectStation(best);
+      this.staticDirty = true;
       this.render();
     }
   }
 
-  private drawBadge(x: number, y: number, line: SchematicLine) {
-    const ctx = this.ctx;
+  private drawBadge(ctx: CanvasRenderingContext2D, x: number, y: number, line: SchematicLine) {
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = line.color;
@@ -228,15 +264,11 @@ export class NetworkMap {
     ctx.restore();
   }
 
-  render() {
-    const rect = this.canvas.getBoundingClientRect();
-    const ctx = this.ctx;
-    ctx.clearRect(0, 0, rect.width, rect.height);
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  private renderStaticLayer(theme: string) {
+    const ctx = this.staticCtx;
+    const isDark = theme === 'dark';
+    ctx.clearRect(0, 0, this.viewWidth, this.viewHeight);
 
-    // 1. Fondo limpio sin elipse ni banda diagonal que crucen etiquetas
-
-    // 2. Líneas octilineares con ligero offset paralelo en troncal
     const lineWidth = Math.max(3, 4.5 * Math.min(this.camera.scale, 1.5));
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -273,20 +305,18 @@ export class NetworkMap {
       }
       ctx.stroke();
 
-      // Insignias en ambos extremos separadas 18px para no tapar estaciones
       const first = this.stationById.get(line.stations[0]);
       const last = this.stationById.get(line.stations[line.stations.length - 1]);
       if (first) {
         const p = this.toScreen(first.x + offset, first.y);
-        this.drawBadge(p.x - 18, p.y, line);
+        this.drawBadge(ctx, p.x - 18, p.y, line);
       }
       if (last && last !== first) {
         const p = this.toScreen(last.x + offset, last.y);
-        this.drawBadge(p.x + 18, p.y, line);
+        this.drawBadge(ctx, p.x + 18, p.y, line);
       }
     });
 
-    // 3. Estaciones e intercambiadores + etiquetas sin solapamiento
     const placed: Array<{ x: number; y: number; w: number }> = [];
     const ordered = [...this.stations].sort((a, b) => Number(b.hub) - Number(a.hub));
     ctx.font = '600 11px system-ui, sans-serif';
@@ -294,7 +324,6 @@ export class NetworkMap {
     ctx.textBaseline = 'middle';
 
     for (const s of ordered) {
-      // Niveles de detalle por zoom: nivel 1 (hubs) al alejar, todas las 95 al acercar
       if (!s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
 
       const p = this.toScreen(s.x, s.y);
@@ -311,8 +340,8 @@ export class NetworkMap {
 
       if (s.hub || this.camera.scale >= 1.25 || selected) {
         const w = ctx.measureText(s.name).width;
-        const lx = Math.max(8, Math.min(rect.width - w - 8, p.x + 10));
-        const ly = Math.max(14, Math.min(rect.height - 10, p.y));
+        const lx = Math.max(8, Math.min(this.viewWidth - w - 8, p.x + 10));
+        const ly = Math.max(14, Math.min(this.viewHeight - 10, p.y));
         const clash = placed.some((b) => Math.abs(b.x - lx) < Math.max(w, b.w) + 8 && Math.abs(b.y - ly) < 15);
         if (!clash || selected) {
           placed.push({ x: lx, y: ly, w });
@@ -325,7 +354,21 @@ export class NetworkMap {
       }
     }
 
-    // 4. Trenes como pictogramas orientados + indicador de ocupación
+    this.lastTheme = theme;
+    this.staticDirty = false;
+  }
+
+  render() {
+    const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+    if (this.staticDirty || theme !== this.lastTheme) {
+      this.renderStaticLayer(theme);
+    }
+
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.viewWidth, this.viewHeight);
+    ctx.drawImage(this.staticCanvas, 0, 0, this.viewWidth, this.viewHeight);
+
+    const isDark = theme === 'dark';
     for (const t of this.trains) {
       if (!t.active) continue;
       const p = this.toScreen(t.x, t.y);
@@ -344,7 +387,6 @@ export class NetworkMap {
       ctx.fill();
       ctx.stroke();
 
-      // Indicador de ocupación
       ctx.fillStyle = occColor;
       ctx.beginPath();
       ctx.arc(4, 0, 2.5, 0, Math.PI * 2);
@@ -356,22 +398,6 @@ export class NetworkMap {
         ctx.font = 'bold 9px system-ui, sans-serif';
         ctx.fillText(t.series, p.x + 12, p.y - 6);
       }
-    }
-
-    // 5. Clima ligero (lluvia) respetando prefers-reduced-motion
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!reducedMotion && document.documentElement.getAttribute('data-weather') === 'rain') {
-      ctx.strokeStyle = 'rgba(148, 197, 255, 0.35)';
-      ctx.lineWidth = 1;
-      const t = performance.now() * 0.25;
-      ctx.beginPath();
-      for (let i = 0; i < 45; i++) {
-        const rx = ((i * 97 + t) % rect.width);
-        const ry = ((i * 53 + t * 2) % rect.height);
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 4, ry + 12);
-      }
-      ctx.stroke();
     }
   }
 }

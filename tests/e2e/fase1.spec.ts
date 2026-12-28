@@ -79,7 +79,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await expect(page.locator('#career-body')).toContainText('Año 2');
   });
 
-  test('abre el mapa real con PMTiles sin errores de worker', async ({ page }) => {
+  test('abre el mapa real con PMTiles y dibuja trenes WebGL sin errores', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (msg) => {
@@ -88,17 +88,52 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./');
     await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
-    await page.locator('#view-real').click();
-    await expect(page.locator('#real-map canvas.maplibregl-canvas')).toBeVisible({ timeout: 15000 });
-    await page.waitForTimeout(3000);
-    console.log('REAL MAP ERRORS:', errors);
+    await page.getByRole('button', { name: '8x' }).click();
     await page.waitForFunction(() => {
-      const m = (window as unknown as { __map?: { getSource: (id: string) => unknown } }).__map;
-      return Boolean(m && m.getSource('cercanias-trains'));
+      const m = (document.getElementById('map-hud')?.textContent || '').match(/(\d+)\s+trenes activos/);
+      return Boolean(m && Number(m[1]) >= 13);
     }, { timeout: 15000 });
 
+    await page.locator('#view-real').click();
+    await expect(page.locator('#real-map canvas.maplibregl-canvas')).toBeVisible({ timeout: 15000 });
+    await page.waitForFunction(() => {
+      const w = window as unknown as {
+        __map?: { getLayer: (id: string) => unknown };
+        __trainLayer?: { getRenderedCount: () => number };
+      };
+      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) > 0);
+    }, { timeout: 15000 });
+
+    // Verificar cero llamadas a setData durante 800 ms a 8x
+    await page.evaluate(() => {
+      const m = (window as unknown as { __map: { getStyle: () => { sources: Record<string, unknown> }; getSource: (id: string) => { setData?: (...a: unknown[]) => unknown } | undefined } }).__map;
+      (window as unknown as { __setDataCalls: number }).__setDataCalls = 0;
+      for (const id of Object.keys(m.getStyle().sources)) {
+        const src = m.getSource(id);
+        if (src && typeof src.setData === 'function') {
+          const orig = src.setData.bind(src);
+          src.setData = (...a: unknown[]) => {
+            (window as unknown as { __setDataCalls: number }).__setDataCalls++;
+            return orig(...a);
+          };
+        }
+      }
+    });
+    await page.waitForTimeout(800);
+
     const diag = await page.evaluate(() => {
-      const m = (window as unknown as { __map: { getCenter: () => { lng: number; lat: number }; getZoom: () => number; isStyleLoaded: () => boolean; getStyle: () => { sources: Record<string, unknown>; layers: Array<{ id: string }> }; queryRenderedFeatures: () => Array<{ layer: { id: string } }> } }).__map;
+      const w = window as unknown as {
+        __setDataCalls: number;
+        __map: {
+          getCenter: () => { lng: number; lat: number };
+          getZoom: () => number;
+          isStyleLoaded: () => boolean;
+          getStyle: () => { sources: Record<string, unknown>; layers: Array<{ id: string }> };
+          queryRenderedFeatures: () => Array<{ layer: { id: string } }>;
+        };
+        __trainLayer: { getRenderedCount: () => number; getLastError: () => number };
+      };
+      const m = w.__map;
       return {
         center: m.getCenter(),
         zoom: m.getZoom(),
@@ -106,6 +141,10 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
         sources: Object.keys(m.getStyle().sources),
         layers: m.getStyle().layers.map((l) => l.id),
         renderedCount: m.queryRenderedFeatures().length,
+        hasWebglLayer: Boolean((m as unknown as { getLayer: (id: string) => unknown }).getLayer('cercanias-trains-webgl')),
+        webglTrainCount: w.__trainLayer.getRenderedCount(),
+        webglLastError: w.__trainLayer.getLastError(),
+        setDataCalls: w.__setDataCalls,
       };
     });
 
@@ -115,8 +154,117 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     expect(diag.center.lat).toBeLessThan(41.1);
     expect(diag.sources).toContain('cercanias-lines');
     expect(diag.sources).toContain('cercanias-stations');
+    expect(diag.sources).not.toContain('cercanias-trains');
+    expect(diag.hasWebglLayer).toBe(true);
+    expect(diag.setDataCalls).toBe(0);
+    expect(diag.webglTrainCount).toBeGreaterThan(0);
+    expect(diag.webglLastError).toBe(0);
     expect(diag.renderedCount).toBeGreaterThan(0);
     expect(errors).toEqual([]);
+  });
+
+  test('trainLayer WebGL pinta píxeles del color de línea en la posición proyectada del tren', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await page.getByRole('button', { name: '8x' }).click();
+    await page.waitForFunction(() => {
+      const m = (document.getElementById('map-hud')?.textContent || '').match(/(\d+)\s+trenes activos/);
+      return Boolean(m && Number(m[1]) >= 26);
+    }, { timeout: 20000 });
+
+    await page.locator('#view-real').click();
+    await page.waitForFunction(() => {
+      const w = window as unknown as {
+        __map?: { getLayer: (id: string) => unknown };
+        __trainLayer?: { getRenderedCount: () => number };
+      };
+      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 13);
+    }, { timeout: 15000 });
+
+    // Pausa para leer una posición exacta y estable durante el render WebGL
+    await page.locator('[data-speed="0"]').click();
+    await page.waitForTimeout(300);
+
+    const pixelCheck = await page.evaluate(
+      () =>
+        new Promise<{
+          testedTrain: string;
+          lineColor: string;
+          px: number;
+          py: number;
+          matchingColorPixels: number;
+          whiteBorderPixels: number;
+          glError: number;
+        }>((resolve) => {
+          const w = window as unknown as {
+            __map: {
+              project: (ll: [number, number]) => { x: number; y: number };
+              getCanvas: () => HTMLCanvasElement;
+              getContainer: () => HTMLElement;
+              once: (ev: string, cb: () => void) => void;
+              triggerRepaint: () => void;
+            };
+            __trainLayer: { getLastError: () => number };
+            __getRealTrains: () => Array<{ id: string; lineShort: string; color: string; lon: number; lat: number; active: boolean }>;
+          };
+          const m = w.__map;
+          const rect = m.getContainer().getBoundingClientRect();
+          const trains = w.__getRealTrains().filter((t) => t.active);
+          // Escoger un tren dentro del viewport con margen
+          const candidate =
+            trains.find((t) => {
+              const p = m.project([t.lon, t.lat]);
+              return p.x > 80 && p.x < rect.width - 80 && p.y > 80 && p.y < rect.height - 80;
+            }) || trains[0];
+          const p = m.project([candidate.lon, candidate.lat]);
+          const hex = candidate.color.replace('#', '');
+          const tr = parseInt(hex.slice(0, 2), 16);
+          const tg = parseInt(hex.slice(2, 4), 16);
+          const tb = parseInt(hex.slice(4, 6), 16);
+
+          m.once('render', () => {
+            const canvas = m.getCanvas();
+            const gl = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext;
+            const dpr = canvas.width / Math.max(1, rect.width);
+            const sizeW = 44;
+            const sizeH = 28;
+            const x0 = Math.max(0, Math.round(p.x * dpr - sizeW / 2));
+            const y0 = Math.max(0, Math.round(canvas.height - p.y * dpr - sizeH / 2));
+            const data = new Uint8Array(sizeW * sizeH * 4);
+            gl.readPixels(x0, y0, sizeW, sizeH, gl.RGBA, gl.UNSIGNED_BYTE, data);
+
+            let matchingColorPixels = 0;
+            let whiteBorderPixels = 0;
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              if (Math.abs(r - tr) <= 28 && Math.abs(g - tg) <= 28 && Math.abs(b - tb) <= 28) {
+                matchingColorPixels++;
+              }
+              if (r >= 235 && g >= 235 && b >= 235) {
+                whiteBorderPixels++;
+              }
+            }
+            resolve({
+              testedTrain: `${candidate.id} (${candidate.lineShort})`,
+              lineColor: candidate.color,
+              px: Math.round(p.x),
+              py: Math.round(p.y),
+              matchingColorPixels,
+              whiteBorderPixels,
+              glError: w.__trainLayer.getLastError(),
+            });
+          });
+          m.triggerRepaint();
+        })
+    );
+
+    console.log('PIXEL CHECK:', pixelCheck);
+    expect(pixelCheck.glError).toBe(0);
+    expect(pixelCheck.matchingColorPixels, `color ${pixelCheck.lineColor} at ${pixelCheck.testedTrain}`).toBeGreaterThan(20);
+    expect(pixelCheck.whiteBorderPixels, `white border at ${pixelCheck.testedTrain}`).toBeGreaterThan(20);
   });
 
   test('sin desbordamiento horizontal en 360, 390, 768, 1280, 1440, 1616 y 1920 px', async ({ page }) => {
@@ -156,17 +304,21 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.reload();
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
     await page.locator('#view-real').click();
-    await page.waitForFunction(() => Boolean((window as unknown as { __map?: { isStyleLoaded: () => boolean } }).__map?.isStyleLoaded()), { timeout: 15000 });
+    await page.waitForFunction(() => {
+      const w = window as unknown as {
+        __map?: { isStyleLoaded: () => boolean };
+        __trainLayer?: { getRenderedCount: () => number };
+      };
+      return Boolean(w.__map?.isStyleLoaded() && (w.__trainLayer?.getRenderedCount() || 0) > 0);
+    }, { timeout: 15000 });
     const zBefore = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number } }).__map.getZoom());
     await page.locator('#zoom-in').click();
     await page.waitForTimeout(800);
     const zAfter = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number } }).__map.getZoom());
     expect(zAfter).toBeGreaterThan(zBefore);
-    const trainFeatures = await page.evaluate(() =>
-      (window as unknown as { __map: { queryRenderedFeatures: (o: { layers: string[] }) => unknown[] } }).__map.queryRenderedFeatures({
-        layers: ['cercanias-trains-layer'],
-      }).length
+    const renderedTrains = await page.evaluate(() =>
+      (window as unknown as { __trainLayer: { getRenderedCount: () => number } }).__trainLayer.getRenderedCount()
     );
-    expect(trainFeatures).toBeGreaterThan(0);
+    expect(renderedTrains).toBeGreaterThan(0);
   });
 });

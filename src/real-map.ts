@@ -1,5 +1,12 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
+import {
+  createTrainCustomLayer,
+  type LineAtlasSpec,
+  type SharedTrainLayerProvider,
+  type TrainWebGLLayer,
+} from './render/trainLayer';
 
 export interface RealNetworkData {
   lines: Array<{ id: string; shortName: string; color: string; stationIds: string[] }>;
@@ -18,37 +25,27 @@ export function interpolateOnPolyline(coords: Array<[number, number]>, t: number
   return [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
 }
 
-export function updateRealTrains(
-  map: unknown,
-  trains: Array<{ id: string; lineShort: string; color: string; lon: number; lat: number; active: boolean }>
-) {
-  const m = map as { getSource?: (id: string) => { setData?: (d: unknown) => void } | undefined };
-  const src = m.getSource?.('cercanias-trains');
-  if (!src?.setData) return;
-  const features = trains
-    .filter((t) => t.active)
-    .map((t) => ({
-      type: 'Feature',
-      properties: { id: t.id, lineShort: t.lineShort, color: t.color },
-      geometry: { type: 'Point', coordinates: [t.lon, t.lat] },
-    }));
-  src.setData({ type: 'FeatureCollection', features });
-}
-
 let protocolAdded = false;
 
-export function buildPmtilesStyle(theme: 'light' | 'dark') {
+export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
   const isDark = theme === 'dark';
+  const bgColor = isDark ? '#0b1120' : '#f1f5f9';
+  const waterColor = isDark ? '#082f49' : '#7dd3fc';
+  // Opacidad 1.0 para evitar costura de doble alfa entre regional y centro
+  const parkColor = isDark ? '#0f281f' : '#c6f0d1';
+  const minorRoad = isDark ? '#1e293b' : '#cbd5e1';
+  const majorRoad = isDark ? '#475569' : '#94a3b8';
+
   return {
-    version: 8 as const,
+    version: 8,
     sources: {
       'protomaps-regional': {
-        type: 'vector' as const,
+        type: 'vector',
         url: 'pmtiles://./data/madrid-regional.pmtiles',
         maxzoom: 12,
       },
       protomaps: {
-        type: 'vector' as const,
+        type: 'vector',
         url: 'pmtiles://./data/madrid.pmtiles',
         maxzoom: 14,
         attribution: '© OpenStreetMap contributors · Protomaps',
@@ -57,73 +54,65 @@ export function buildPmtilesStyle(theme: 'light' | 'dark') {
     layers: [
       {
         id: 'background',
-        type: 'background' as const,
-        paint: { 'background-color': isDark ? '#0b1120' : '#f1f5f9' },
+        type: 'background',
+        paint: { 'background-color': bgColor },
       },
       {
         id: 'water-reg',
-        type: 'fill' as const,
+        type: 'fill',
         source: 'protomaps-regional',
         'source-layer': 'water',
-        paint: { 'fill-color': isDark ? '#082f49' : '#7dd3fc' },
-      },
-      {
-        id: 'landuse-park-reg',
-        type: 'fill' as const,
-        source: 'protomaps-regional',
-        'source-layer': 'landuse',
-        paint: { 'fill-color': isDark ? '#064e3b' : '#bbf7d0', 'fill-opacity': 0.55 },
-      },
-      {
-        id: 'roads-minor-reg',
-        type: 'line' as const,
-        source: 'protomaps-regional',
-        'source-layer': 'roads',
-        paint: { 'line-color': isDark ? '#1e293b' : '#cbd5e1', 'line-width': 0.8 },
+        maxzoom: 12,
+        paint: { 'fill-color': waterColor },
       },
       {
         id: 'roads-major-reg',
-        type: 'line' as const,
+        type: 'line',
         source: 'protomaps-regional',
         'source-layer': 'roads',
+        maxzoom: 12,
         filter: ['in', ['get', 'pmap:kind'], ['literal', ['highway', 'major_road']]] as unknown as ['==', string, string],
-        paint: { 'line-color': isDark ? '#475569' : '#94a3b8', 'line-width': 1.8 },
-      },
-      {
-        id: 'water',
-        type: 'fill' as const,
-        source: 'protomaps',
-        'source-layer': 'water',
-        paint: { 'fill-color': isDark ? '#082f49' : '#7dd3fc' },
+        paint: { 'line-color': majorRoad, 'line-width': 1.6 },
       },
       {
         id: 'landuse-park',
-        type: 'fill' as const,
+        type: 'fill',
         source: 'protomaps',
         'source-layer': 'landuse',
-        paint: { 'fill-color': isDark ? '#064e3b' : '#bbf7d0', 'fill-opacity': 0.55 },
+        minzoom: 12,
+        paint: { 'fill-color': parkColor, 'fill-opacity': 1 },
+      },
+      {
+        id: 'water',
+        type: 'fill',
+        source: 'protomaps',
+        'source-layer': 'water',
+        minzoom: 12,
+        paint: { 'fill-color': waterColor },
       },
       {
         id: 'roads-minor',
-        type: 'line' as const,
+        type: 'line',
         source: 'protomaps',
         'source-layer': 'roads',
-        paint: { 'line-color': isDark ? '#1e293b' : '#cbd5e1', 'line-width': 0.8 },
+        minzoom: 12.5,
+        paint: { 'line-color': minorRoad, 'line-width': 0.8 },
       },
       {
         id: 'roads-major',
-        type: 'line' as const,
+        type: 'line',
         source: 'protomaps',
         'source-layer': 'roads',
+        minzoom: 12,
         filter: ['in', ['get', 'pmap:kind'], ['literal', ['highway', 'major_road']]] as unknown as ['==', string, string],
-        paint: { 'line-color': isDark ? '#475569' : '#94a3b8', 'line-width': 2 },
+        paint: { 'line-color': majorRoad, 'line-width': 2 },
       },
       {
         id: 'buildings-3d',
-        type: 'fill-extrusion' as const,
+        type: 'fill-extrusion',
         source: 'protomaps',
         'source-layer': 'buildings',
-        minzoom: 13.5,
+        minzoom: 15,
         paint: {
           'fill-extrusion-color': isDark ? '#1e293b' : '#cbd5e1',
           'fill-extrusion-height': 12,
@@ -138,62 +127,55 @@ export function toggleRealLayer(map: unknown, layerId: string, visible: boolean)
   const m = map as { setLayoutProperty?: (id: string, prop: string, val: string) => void };
   try {
     m.setLayoutProperty?.(layerId, 'visibility', visible ? 'visible' : 'none');
-  } catch {}
+  } catch {
+    // ignore if layer not yet loaded
+  }
 }
 
-export async function mountRealMap(
-  container: HTMLElement,
+export interface RealMapMountOptions {
+  container: HTMLElement;
+  data: RealNetworkData;
+  viasGeoJson: GeoJSON.FeatureCollection;
+  theme: 'light' | 'dark';
+  lineAtlas: LineAtlasSpec[];
+  trainProvider: SharedTrainLayerProvider;
+  hitTestTrain: (px: number, py: number, map: MapLibreMap) => { idx: number; lon: number; lat: number } | null;
+  onSelectStation: (name: string) => void;
+  onSelectTrain?: (idx: number) => void;
+}
+
+export interface RealMapHandle {
+  map: MapLibreMap;
+  trainLayer: TrainWebGLLayer;
+  applyTheme: (theme: 'light' | 'dark', satOn: boolean, reliefOn: boolean) => void;
+}
+
+function addNetworkAndTrainLayers(
+  map: MapLibreMap,
   data: RealNetworkData,
+  viasGeoJson: GeoJSON.FeatureCollection,
   theme: 'light' | 'dark',
-  onSelectStation: (name: string) => void,
-  onSelectTrain?: (id: string, lineShort: string) => void
+  trainLayer: TrainWebGLLayer,
+  satOn: boolean,
+  reliefOn: boolean
 ) {
-  const maplibregl = await import('maplibre-gl');
-  (maplibregl as unknown as { setWorkerUrl: (u: string) => void }).setWorkerUrl('./maplibre-gl-worker.mjs');
-
-  if (!protocolAdded) {
-    const protocol = new Protocol();
-    maplibregl.addProtocol('pmtiles', protocol.tile);
-    protocolAdded = true;
+  if (!map.getSource('cercanias-lines')) {
+    map.addSource('cercanias-lines', { type: 'geojson', data: viasGeoJson, tolerance: 1.5 });
   }
-
-  const map = new maplibregl.Map({
-    container,
-    style: buildPmtilesStyle(theme),
-    center: [-3.7038, 40.4168],
-    zoom: 10.2,
-    minZoom: 9.2,
-    maxBounds: [
-      [-4.45, 39.95],
-      [-3.15, 41.05],
-    ],
-  });
-
-  (window as unknown as { __map?: unknown }).__map = map;
-
-  map.on('load', async () => {
-    try {
-      const geoRes = await fetch('./data/vias-madrid.geojson');
-      const geoData = await geoRes.json();
-      map.addSource('cercanias-lines', { type: 'geojson', data: geoData });
-    } catch {
-      map.addSource('cercanias-lines', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-    }
-
+  if (!map.getLayer('cercanias-lines-casing')) {
     map.addLayer({
       id: 'cercanias-lines-casing',
       type: 'line',
       source: 'cercanias-lines',
+      minzoom: 11.5,
       paint: {
         'line-color': theme === 'dark' ? '#020617' : '#ffffff',
         'line-width': 6,
         'line-opacity': 0.85,
       },
     });
-
+  }
+  if (!map.getLayer('cercanias-lines-layer')) {
     map.addLayer({
       id: 'cercanias-lines-layer',
       type: 'line',
@@ -204,51 +186,20 @@ export async function mountRealMap(
         'line-opacity': 0.95,
       },
     });
+  }
 
-    map.addSource('cercanias-trains', {
-      type: 'geojson',
-      data: { type: 'FeatureCollection', features: [] },
-    });
-
-    map.addLayer({
-      id: 'cercanias-trains-layer',
-      type: 'circle',
-      source: 'cercanias-trains',
-      paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 9, 13, 12, 16, 16],
-        'circle-color': ['get', 'color'],
-        'circle-stroke-width': 2.5,
-        'circle-stroke-color': '#ffffff',
-      },
-    });
-
-    map.addLayer({
-      id: 'cercanias-trains-labels',
-      type: 'symbol',
-      source: 'cercanias-trains',
-      layout: {
-        'text-field': ['get', 'lineShort'],
-        'text-size': 10,
-        'text-allow-overlap': true,
-      },
-      paint: {
-        'text-color': '#ffffff',
-        'text-halo-color': '#0f172a',
-        'text-halo-width': 1.5,
-      },
-    });
-
-    const stationFeatures = data.stations.map((s) => ({
-      type: 'Feature' as const,
+  if (!map.getSource('cercanias-stations')) {
+    const stationFeatures: GeoJSON.Feature[] = data.stations.map((s) => ({
+      type: 'Feature',
       properties: { name: s.name, isHub: s.isHub },
-      geometry: { type: 'Point' as const, coordinates: [s.lon, s.lat] },
+      geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
     }));
-
     map.addSource('cercanias-stations', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: stationFeatures },
     });
-
+  }
+  if (!map.getLayer('cercanias-stations-layer')) {
     map.addLayer({
       id: 'cercanias-stations-layer',
       type: 'circle',
@@ -260,20 +211,14 @@ export async function mountRealMap(
         'circle-stroke-color': '#0f172a',
       },
     });
+  }
 
-    map.on('click', 'cercanias-stations-layer', (e: { features?: Array<{ properties?: Record<string, unknown> }> }) => {
-      const name = e.features?.[0]?.properties?.name;
-      if (name) onSelectStation(String(name));
-    });
+  if (!map.getLayer(trainLayer.id)) {
+    map.addLayer(trainLayer);
+  }
 
-    map.on('click', 'cercanias-trains-layer', (e) => {
-      const props = e.features?.[0]?.properties;
-      map.flyTo({ center: [e.lngLat.lng, e.lngLat.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
-      if (props?.id && onSelectTrain) onSelectTrain(String(props.id), String(props.lineShort || 'C-1'));
-    });
-
-    // Capa opcional Satélite PNOA (IGN, CC BY 4.0) y Relieve Terrarium (AWS Open Data)
-    try {
+  try {
+    if (!map.getSource('ign-pnoa')) {
       map.addSource('ign-pnoa', {
         type: 'raster',
         tiles: [
@@ -282,36 +227,97 @@ export async function mountRealMap(
         tileSize: 256,
         attribution: 'PNOA © Instituto Geográfico Nacional de España, CC BY 4.0',
       });
+    }
+    if (!map.getLayer('ign-pnoa-layer')) {
       map.addLayer(
         {
           id: 'ign-pnoa-layer',
           type: 'raster',
           source: 'ign-pnoa',
-          layout: { visibility: 'none' },
+          layout: { visibility: satOn ? 'visible' : 'none' },
         },
         'cercanias-lines-casing'
       );
+    }
 
+    if (!map.getSource('terrarium-dem')) {
       map.addSource('terrarium-dem', {
         type: 'raster-dem',
         tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
         tileSize: 256,
         encoding: 'terrarium',
       });
+    }
+    if (!map.getLayer('hillshade-layer')) {
       map.addLayer(
         {
           id: 'hillshade-layer',
           type: 'hillshade',
           source: 'terrarium-dem',
-          layout: { visibility: 'none' },
+          layout: { visibility: reliefOn ? 'visible' : 'none' },
           paint: { 'hillshade-exaggeration': 0.35 },
         },
         'cercanias-lines-casing'
       );
-    } catch {
-      // Si falla la red, el mapa sigue funcionando offline con PMTiles
     }
+  } catch {
+    // Si falla la red, el mapa sigue funcionando offline con PMTiles
+  }
+}
+
+export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHandle> {
+  const maplibregl = await import('maplibre-gl');
+  (maplibregl as unknown as { setWorkerUrl: (u: string) => void }).setWorkerUrl('./maplibre-gl-worker.mjs');
+
+  if (!protocolAdded) {
+    const protocol = new Protocol();
+    maplibregl.addProtocol('pmtiles', protocol.tile);
+    protocolAdded = true;
+  }
+
+  const map = new maplibregl.Map({
+    container: opts.container,
+    style: buildPmtilesStyle(opts.theme),
+    center: [-3.7038, 40.4168],
+    zoom: 10.2,
+    minZoom: 9.2,
+    fadeDuration: 0,
+    maxBounds: [
+      [-4.45, 39.95],
+      [-3.15, 41.05],
+    ],
   });
 
-  return map;
+  const trainLayer = createTrainCustomLayer(opts.trainProvider, opts.lineAtlas);
+  (window as unknown as { __map?: unknown; __trainLayer?: unknown }).__map = map;
+  (window as unknown as { __map?: unknown; __trainLayer?: unknown }).__trainLayer = trainLayer;
+
+  map.on('load', () => {
+    addNetworkAndTrainLayers(map, opts.data, opts.viasGeoJson, opts.theme, trainLayer, false, false);
+    map.triggerRepaint();
+  });
+
+  map.on('click', (e) => {
+    const hit = opts.hitTestTrain(e.point.x, e.point.y, map);
+    if (hit) {
+      map.flyTo({ center: [hit.lon, hit.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
+      opts.onSelectTrain?.(hit.idx);
+      return;
+    }
+    const feats = map.queryRenderedFeatures(e.point, {
+      layers: map.getLayer('cercanias-stations-layer') ? ['cercanias-stations-layer'] : [],
+    });
+    const name = feats[0]?.properties?.name;
+    if (name) opts.onSelectStation(String(name));
+  });
+
+  const applyTheme = (theme: 'light' | 'dark', satOn: boolean, reliefOn: boolean) => {
+    map.once('style.load', () => {
+      addNetworkAndTrainLayers(map, opts.data, opts.viasGeoJson, theme, trainLayer, satOn, reliefOn);
+      map.triggerRepaint();
+    });
+    map.setStyle(buildPmtilesStyle(theme));
+  };
+
+  return { map, trainLayer, applyTheme };
 }

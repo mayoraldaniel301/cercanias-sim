@@ -381,8 +381,10 @@ body {
 
 .timeline-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
   background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
 }
 
 .legal-note {

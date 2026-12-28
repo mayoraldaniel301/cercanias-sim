@@ -9,6 +9,19 @@ import {
 import { SoundEngine } from './audio/sound';
 import { getDayNightPalette, getDayPhase } from './real/daynight';
 import { WeatherRenderer } from './real/weather';
+import {
+  interpolateBinaryWithHeading,
+  lineCorridorOffset,
+  precomputePolyline,
+  type PrecomputedPolyline,
+} from './real/trains';
+import {
+  REAL_TRAIN_STRIDE,
+  WasmFloat32View,
+  type LineAtlasSpec,
+} from './render/trainLayer';
+import { fitNetworkBounds } from './real/camera';
+import type { RealMapHandle } from './real-map';
 
 interface IncidentDef {
   id: string;
@@ -96,9 +109,7 @@ async function bootstrap() {
   const incData: { incidents: IncidentDef[] } = await incRes.json();
 
   const sim = new Simulation(2026n, 330);
-  const stationById = new Map<string, SchematicStation>();
   for (const s of schema.stations) {
-    stationById.set(s.id, s);
     sim.add_station_json(
       JSON.stringify({
         id: s.id,
@@ -115,20 +126,32 @@ async function bootstrap() {
   }
 
   // Crear trenes en el plano esquemático
-  const trainColors = new Map<string, string>();
+  const lineAtlas: LineAtlasSpec[] = schema.lines.map((l) => ({ id: l.id, color: l.color }));
+  const trainMeta: Array<{ id: string; lineShort: string; lineIdx: number; series: string; capacity: number }> = [];
   let trainIdx = 0;
-  for (const line of schema.lines) {
-    trainColors.set(line.id, line.color);
+  for (let lIdx = 0; lIdx < schema.lines.length; lIdx++) {
+    const line = schema.lines[lIdx];
+    sim.add_line_json(
+      JSON.stringify({
+        id: line.id,
+        short_name: line.id,
+        color: line.color,
+        station_ids: line.stations,
+      })
+    );
     for (let k = 0; k < 2; k++) {
       const series = SERIES_LIST[trainIdx % SERIES_LIST.length];
+      const cap = series === '450' ? 1200 : 900;
+      const tid = `${line.id}-${trainIdx + 1}`;
       trainIdx++;
+      trainMeta.push({ id: tid, lineShort: line.id, lineIdx: lIdx, series, capacity: cap });
       sim.add_train_json(
         JSON.stringify({
-          id: `${line.id}-${trainIdx}`,
+          id: tid,
           line_id: line.id,
           line_short: line.id,
           series,
-          capacity: series === '450' ? 1200 : 900,
+          capacity: cap,
           passengers: 0,
           speed_kmh: 80,
           departure_minute: 330 + k * 6,
@@ -144,6 +167,25 @@ async function bootstrap() {
       );
     }
   }
+  const sharedTrainsView = new WasmFloat32View();
+  const realTrainsBuf = new Float32Array(trainMeta.length * REAL_TRAIN_STRIDE);
+  const realTrainLonLat = new Float32Array(trainMeta.length * 2);
+  let selectedRealTrainIdx = -1;
+  const lineOffsets = schema.lines.map((l) => lineCorridorOffset(l.id));
+  const interpScratch = { lon: 0, lat: 0, heading: 0 };
+  const preallocatedTrains: SchematicTrain[] = trainMeta.map((m) => ({
+    id: m.id,
+    lineShort: m.lineShort,
+    series: m.series,
+    passengers: 0,
+    capacity: m.capacity,
+    delaySec: 0,
+    x: 0,
+    y: 0,
+    angle: 0,
+    color: schema.lines[m.lineIdx].color,
+    active: false,
+  }));
 
   const switchTab = (tabName: string) => {
     document.querySelectorAll('.tab-btn').forEach((b) => {
@@ -268,23 +310,111 @@ async function bootstrap() {
   };
   applyI18n();
 
+  // Conmutador Plano esquemático / Mapa real (carga perezosa de MapLibre)
+  const realMapEl = document.getElementById('real-map');
+  const viewSchBtn = document.getElementById('view-schematic');
+  const viewRealBtn = document.getElementById('view-real');
+  let realMapLoaded = false;
+  let realMapLoading = false;
+  let realMapHandle: RealMapHandle | null = null;
+  let realPolylinesByLine: PrecomputedPolyline[] = [];
+  let toggleRealLayerFn: ((map: unknown, layerId: string, visible: boolean) => void) | null = null;
+  let satOn = false;
+  let reliefOn = false;
+  let weatherOn = false;
+  let lastSharedTrains: Float32Array = new Float32Array(0);
+  let lastSharedCount = 0;
+
+  const hitTestRealTrain = (
+    px: number,
+    py: number,
+    m: { project: (ll: [number, number]) => { x: number; y: number } }
+  ) => {
+    let bestIdx = -1;
+    let bestDist = 22;
+    for (let i = 0; i < trainMeta.length; i++) {
+      if (realTrainsBuf[i * REAL_TRAIN_STRIDE + 5] <= 0) continue;
+      const lon = realTrainLonLat[i * 2];
+      const lat = realTrainLonLat[i * 2 + 1];
+      const p = m.project([lon, lat]);
+      const d = Math.hypot(p.x - px, p.y - py);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx < 0) return null;
+    return {
+      idx: bestIdx,
+      lon: realTrainLonLat[bestIdx * 2],
+      lat: realTrainLonLat[bestIdx * 2 + 1],
+    };
+  };
+
+  const syncRealTrainsBuffer = (mins: number, sharedTrains: Float32Array, count: number) => {
+    if (realPolylinesByLine.length === 0) return;
+    const routePhase = ((((mins - 330) % 60) + 60) % 60) / 60;
+    const invTwoPi = 1 / (4 * Math.PI);
+    const degToRad = Math.PI / 180;
+    for (let i = 0; i < count; i++) {
+      const o = i * 8;
+      const base = i * REAL_TRAIN_STRIDE;
+      const status = sharedTrains[o + 4];
+      if (status <= 0) {
+        realTrainsBuf[base + 5] = 0;
+        continue;
+      }
+      const lIdx = Math.max(0, Math.min(realPolylinesByLine.length - 1, Math.round(sharedTrains[o + 6])));
+      const poly = realPolylinesByLine[lIdx];
+      interpolateBinaryWithHeading(poly, (routePhase + i * 0.13) % 1, interpScratch);
+      const off = lineOffsets[lIdx] || 0;
+      const lon = interpScratch.lon + off;
+      const lat = interpScratch.lat + off * 0.5;
+      realTrainLonLat[i * 2] = lon;
+      realTrainLonLat[i * 2 + 1] = lat;
+
+      const clampedLat = lat < -85.051129 ? -85.051129 : lat > 85.051129 ? 85.051129 : lat;
+      const sinLat = Math.sin(clampedLat * degToRad);
+      const mx = (lon + 180) / 360;
+      const my = 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) * invTwoPi;
+
+      realTrainsBuf[base] = mx;
+      realTrainsBuf[base + 1] = my;
+      realTrainsBuf[base + 2] = interpScratch.heading;
+      realTrainsBuf[base + 3] = lIdx;
+      realTrainsBuf[base + 4] = sharedTrains[o + 5];
+      realTrainsBuf[base + 5] = status;
+    }
+  };
+
+  // Acceso de solo lectura para pruebas E2E y diagnóstico CDP (sin coste por fotograma)
+  (window as unknown as { __getRealTrains?: () => Array<{ id: string; lineShort: string; color: string; lon: number; lat: number; active: boolean }> }).__getRealTrains = () =>
+    preallocatedTrains.map((t, i) => ({
+      id: t.id,
+      lineShort: t.lineShort,
+      color: t.color,
+      lon: realTrainLonLat[i * 2],
+      lat: realTrainLonLat[i * 2 + 1],
+      active: realTrainsBuf[i * REAL_TRAIN_STRIDE + 5] > 0,
+    }));
+
   document.getElementById('zoom-in')?.addEventListener('click', () => {
-    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapInstance) {
-      (realMapInstance as { zoomIn?: () => void }).zoomIn?.();
+    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapHandle) {
+      realMapHandle.map.zoomIn();
     } else {
       map.zoomBy(1.25);
     }
   });
   document.getElementById('zoom-out')?.addEventListener('click', () => {
-    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapInstance) {
-      (realMapInstance as { zoomOut?: () => void }).zoomOut?.();
+    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapHandle) {
+      realMapHandle.map.zoomOut();
     } else {
       map.zoomBy(0.8);
     }
   });
   document.getElementById('zoom-reset')?.addEventListener('click', () => {
-    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapInstance) {
-      import('./real/camera').then(({ fitNetworkBounds }) => fitNetworkBounds(realMapInstance as never));
+    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapHandle) {
+      fitNetworkBounds(realMapHandle.map);
     } else {
       map.resetView();
     }
@@ -295,28 +425,18 @@ async function bootstrap() {
     document.documentElement.setAttribute('data-theme', next);
     savePrefs();
     map.render();
-    if (realMapInstance) {
-      import('./real-map').then(({ buildPmtilesStyle }) => {
-        (realMapInstance as { setStyle?: (s: unknown) => void }).setStyle?.(buildPmtilesStyle(next));
-      });
+    if (realMapHandle) {
+      realMapHandle.applyTheme(next, satOn, reliefOn);
     }
   });
-
-  // Conmutador Plano esquemático / Mapa real (carga perezosa de MapLibre)
-  const realMapEl = document.getElementById('real-map');
-  const viewSchBtn = document.getElementById('view-schematic');
-  const viewRealBtn = document.getElementById('view-real');
-  let realMapLoaded = false;
-  let realMapInstance: unknown = null;
-  let updateRealTrainsFn: ((m: unknown, t: Array<{ id: string; lineShort: string; color: string; lon: number; lat: number; active: boolean }>) => void) | null = null;
-  let realPolylines = new Map<string, Array<[number, number]>>();
-  let interpolateFn: ((coords: Array<[number, number]>, t: number) => [number, number]) | null = null;
 
   viewSchBtn?.addEventListener('click', () => {
     realMapEl?.classList.add('hidden');
     canvas.classList.remove('hidden');
     viewSchBtn.classList.add('active');
     viewRealBtn?.classList.remove('active');
+    map.resize();
+    map.render();
   });
 
   viewRealBtn?.addEventListener('click', async () => {
@@ -324,46 +444,88 @@ async function bootstrap() {
     realMapEl?.classList.remove('hidden');
     viewRealBtn.classList.add('active');
     viewSchBtn?.classList.remove('active');
-    if (!realMapLoaded && realMapEl) {
-      realMapLoaded = true;
-      const [netRes, viasRes, { mountRealMap, updateRealTrains, interpolateOnPolyline }] = await Promise.all([
-        fetch('./data/red-madrid.json'),
-        fetch('./data/vias-madrid.geojson'),
-        import('./real-map'),
-      ]);
-      const viasData = await viasRes.json();
-      for (const f of viasData.features || []) {
-        if (f.properties?.shortName && f.geometry?.coordinates) {
-          realPolylines.set(f.properties.shortName, f.geometry.coordinates);
-        }
+    if (realMapHandle) {
+      realMapHandle.map.resize();
+      if (lastSharedCount > 0) {
+        syncRealTrainsBuffer(sim.sim_time_minutes(), lastSharedTrains, lastSharedCount);
       }
-      interpolateFn = interpolateOnPolyline;
-      updateRealTrainsFn = updateRealTrains;
-      const netData = await netRes.json();
-      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      realMapInstance = await mountRealMap(realMapEl, netData, curTheme, (name) => {
-        renderStationPanel({ id: name, name, x: 0, y: 0, hub: true, waiting: 0 });
-      });
+      realMapHandle.map.triggerRepaint();
+      return;
+    }
+    if (!realMapLoaded && !realMapLoading && realMapEl) {
+      realMapLoading = true;
+      try {
+        const [netRes, viasRes, realMapMod] = await Promise.all([
+          fetch('./data/red-madrid.json'),
+          fetch('./data/vias-madrid.geojson'),
+          import('./real-map'),
+        ]);
+        const viasData = (await viasRes.json()) as GeoJSON.FeatureCollection;
+        const polyByName = new Map<string, PrecomputedPolyline>();
+        for (const f of viasData.features || []) {
+          const shortName = (f.properties as { shortName?: string } | null)?.shortName;
+          if (shortName && f.geometry?.type === 'LineString') {
+            polyByName.set(shortName, precomputePolyline(f.geometry.coordinates as Array<[number, number]>));
+          }
+        }
+        realPolylinesByLine = schema.lines.map(
+          (l) => polyByName.get(l.id) ?? precomputePolyline([])
+        );
+        toggleRealLayerFn = realMapMod.toggleRealLayer;
+        const netData = await netRes.json();
+        const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        realMapHandle = await realMapMod.mountRealMap({
+          container: realMapEl,
+          data: netData,
+          viasGeoJson: viasData,
+          theme: curTheme,
+          lineAtlas,
+          trainProvider: {
+            getRealTrainsBuffer: () => realTrainsBuf,
+            getTrainCount: () => trainMeta.length,
+            getSelectedTrainIdx: () => selectedRealTrainIdx,
+          },
+          hitTestTrain: hitTestRealTrain,
+          onSelectStation: (name) => {
+            selectedRealTrainIdx = -1;
+            renderStationPanel({ id: name, name, x: 0, y: 0, hub: true, waiting: 0 });
+            realMapHandle?.map.triggerRepaint();
+          },
+          onSelectTrain: (idx) => {
+            selectedRealTrainIdx = idx;
+            if (idx >= 0 && idx < preallocatedTrains.length) {
+              renderTrainPanel(preallocatedTrains[idx]);
+              realMapHandle?.map.triggerRepaint();
+            }
+          },
+        });
+        if (lastSharedCount > 0) {
+          syncRealTrainsBuffer(sim.sim_time_minutes(), lastSharedTrains, lastSharedCount);
+        }
+        realMapHandle.map.once('load', () => {
+          if (satOn) toggleRealLayerFn?.(realMapHandle?.map, 'ign-pnoa-layer', true);
+          if (reliefOn) toggleRealLayerFn?.(realMapHandle?.map, 'hillshade-layer', true);
+        });
+        realMapLoaded = true;
+      } finally {
+        realMapLoading = false;
+      }
     }
   });
-
-  let satOn = false;
-  let reliefOn = false;
-  let weatherOn = false;
 
   document.getElementById('toggle-sat')?.addEventListener('click', (e) => {
     satOn = !satOn;
     (e.currentTarget as HTMLButtonElement).classList.toggle('active', satOn);
-    if (realMapInstance) {
-      import('./real-map').then(({ toggleRealLayer }) => toggleRealLayer(realMapInstance, 'ign-pnoa-layer', satOn));
+    if (realMapHandle && toggleRealLayerFn) {
+      toggleRealLayerFn(realMapHandle.map, 'ign-pnoa-layer', satOn);
     }
   });
 
   document.getElementById('toggle-relief')?.addEventListener('click', (e) => {
     reliefOn = !reliefOn;
     (e.currentTarget as HTMLButtonElement).classList.toggle('active', reliefOn);
-    if (realMapInstance) {
-      import('./real-map').then(({ toggleRealLayer }) => toggleRealLayer(realMapInstance, 'hillshade-layer', reliefOn));
+    if (realMapHandle && toggleRealLayerFn) {
+      toggleRealLayerFn(realMapHandle.map, 'hillshade-layer', reliefOn);
     }
   });
 
@@ -376,6 +538,10 @@ async function bootstrap() {
     (e.currentTarget as HTMLButtonElement).classList.toggle('active', weatherOn);
     document.documentElement.setAttribute('data-weather', weatherOn ? 'rain' : 'clear');
     weatherRenderer.setWeather(weatherOn ? 'rain' : 'clear');
+    if (weatherCanvas) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      weatherRenderer.render(weatherCanvas, reduced);
+    }
     map.render();
   });
 
@@ -485,8 +651,12 @@ async function bootstrap() {
         const val = btn.dataset.scChoice || '';
         if (val.startsWith('temporal_invierno')) {
           weatherOn = true;
+          document.getElementById('toggle-weather')?.classList.add('active');
           document.documentElement.setAttribute('data-weather', 'rain');
           weatherRenderer.setWeather('rain');
+          if (weatherCanvas) {
+            weatherRenderer.render(weatherCanvas, reducedMotionQuery?.matches ?? false);
+          }
         }
         scenariosModal.close();
       });
@@ -567,6 +737,15 @@ async function bootstrap() {
   });
 
   let lastTime = performance.now();
+  let lastDomUpdate = 0;
+  let lastMins = -1;
+  let lastBand = '';
+  let lastPhase = '';
+  let lastActiveCount = -1;
+  let lastBoarded = -1;
+  let rafStarted = false;
+  const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+
   const loop = (now: number) => {
     const dt = Math.min(0.1, (now - lastTime) / 1000);
     lastTime = now;
@@ -574,82 +753,99 @@ async function bootstrap() {
     if (speed > 0 && !document.hidden) {
       const simDelta = Math.max(1, Math.round(dt * 12 * speed));
       sim.step(simDelta);
-      const sharedTrains = new Float32Array(wasmMemory.buffer, sim.trains_buffer_ptr(), sim.trains_buffer_len());
+
+      const sharedTrains = sharedTrainsView.get(
+        wasmMemory,
+        sim.trains_buffer_ptr(),
+        sim.trains_buffer_len()
+      );
+      lastSharedTrains = sharedTrains;
+      const count = Math.min(preallocatedTrains.length, Math.floor(sharedTrains.length / 8));
+      lastSharedCount = count;
+
       const mins = sim.sim_time_minutes();
-      clockEl.textContent = formatMinutes(mins);
-      bandEl.textContent = getTimeBandLabel(mins);
-      const phase = getDayPhase(mins);
-      document.documentElement.setAttribute('data-dayphase', phase);
-      const palette = getDayNightPalette(phase);
-      if (realMapEl) realMapEl.style.opacity = String(palette.ambientOpacity);
-      if (weatherCanvas) {
-        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-        weatherRenderer.render(weatherCanvas, reduced);
+
+      if (weatherCanvas && weatherOn) {
+        weatherRenderer.render(weatherCanvas, reducedMotionQuery?.matches ?? false);
       }
 
-      if (timelineFill) {
-        const pct = Math.max(0, Math.min(100, ((mins - 330) / (1440 - 330)) * 100));
-        timelineFill.style.width = `${pct.toFixed(1)}%`;
-      }
-
-      const trainsView: SchematicTrain[] = [];
       let activeCount = 0;
-      for (let i = 0; i < sharedTrains.length; i += 8) {
-        const lat = sharedTrains[i];
-        const lon = sharedTrains[i + 1];
-        const status = sharedTrains[i + 4];
-        const occ = sharedTrains[i + 5];
-        const lineIdx = Math.round(sharedTrains[i + 6]);
-        const seriesNum = Math.round(sharedTrains[i + 7]);
+      for (let i = 0; i < count; i++) {
+        const o = i * 8;
+        const status = sharedTrains[o + 4];
         const active = status > 0;
         if (active) activeCount++;
-        const line = schema.lines[lineIdx % schema.lines.length];
-        trainsView.push({
-          id: `${line.id}-${i / 8 + 1}`,
-          lineShort: line.id,
-          series: String(seriesNum),
-          passengers: Math.round(occ * 900),
-          capacity: 900,
-          delaySec: 0,
-          x: lon,
-          y: lat,
-          angle: 0,
-          color: line.color,
-          active,
-        });
+        const lIdx = Math.max(0, Math.min(schema.lines.length - 1, Math.round(sharedTrains[o + 6])));
+        const line = schema.lines[lIdx];
+        const t = preallocatedTrains[i];
+        t.lineShort = line.id;
+        t.color = line.color;
+        t.y = sharedTrains[o];
+        t.x = sharedTrains[o + 1];
+        t.angle = sharedTrains[o + 2];
+        t.passengers = Math.round(sharedTrains[o + 5] * t.capacity);
+        t.series = String(Math.round(sharedTrains[o + 7]));
+        t.active = active;
       }
 
-      hudEl.textContent = `${schema.stations.length} estaciones · ${activeCount} trenes activos`;
-      if (kpiPassEl) kpiPassEl.textContent = `${sim.total_boarded()}`;
-
-      if (!activeIncident && mins >= nextIncidentMinute && incData.incidents.length > 0) {
-        activeIncident = incData.incidents[incidentCursor % incData.incidents.length];
-        incidentCursor++;
-        nextIncidentMinute = mins + 45;
-        renderIncident();
+      // Actualizar DOM (reloj, KPIs, insignias) a <= 4 Hz y solo si cambió el valor
+      if (now - lastDomUpdate >= 250) {
+        lastDomUpdate = now;
+        if (mins !== lastMins) {
+          lastMins = mins;
+          clockEl.textContent = formatMinutes(mins);
+          const band = getTimeBandLabel(mins);
+          if (band !== lastBand) {
+            lastBand = band;
+            bandEl.textContent = band;
+          }
+          const phase = getDayPhase(mins);
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            document.documentElement.setAttribute('data-dayphase', phase);
+            const palette = getDayNightPalette(phase);
+            if (realMapEl) realMapEl.style.opacity = String(palette.ambientOpacity);
+          }
+          if (timelineFill) {
+            const frac = Math.max(0, Math.min(1, (mins - 330) / (1440 - 330)));
+            timelineFill.style.transform = `scaleX(${frac.toFixed(4)})`;
+          }
+        }
+        if (activeCount !== lastActiveCount) {
+          lastActiveCount = activeCount;
+          hudEl.textContent = `${schema.stations.length} estaciones · ${activeCount} trenes activos`;
+        }
+        const boarded = Number(sim.total_boarded());
+        if (kpiPassEl && boarded !== lastBoarded) {
+          lastBoarded = boarded;
+          kpiPassEl.textContent = `${boarded}`;
+        }
+        if (!activeIncident && mins >= nextIncidentMinute && incData.incidents.length > 0) {
+          activeIncident = incData.incidents[incidentCursor % incData.incidents.length];
+          incidentCursor++;
+          nextIncidentMinute = mins + 45;
+          renderIncident();
+        }
       }
 
-      map.updateTrains(trainsView);
-      if (realMapInstance && updateRealTrainsFn && interpolateFn) {
-        const phase = ((mins - 330) % 60) / 60;
-        import('./real/trains').then(({ lineCorridorOffset }) => {
-          updateRealTrainsFn!(
-            realMapInstance,
-            trainsView.map((t, idx) => {
-              const poly = realPolylines.get(t.lineShort) || [];
-              const [lon, lat] = interpolateFn!(poly, (phase + idx * 0.13) % 1);
-              const off = lineCorridorOffset(t.lineShort);
-              return { id: t.id, lineShort: t.lineShort, color: t.color, lon: lon + off, lat: lat + off * 0.5, active: t.active };
-            })
-          );
-        });
+      if (!canvas.classList.contains('hidden')) {
+        map.updateTrains(preallocatedTrains);
+      }
+      if (realMapHandle && realMapEl && !realMapEl.classList.contains('hidden')) {
+        syncRealTrainsBuffer(mins, sharedTrains, count);
+        if (activeCount > 0) {
+          realMapHandle.map.triggerRepaint();
+        }
       }
     }
 
     requestAnimationFrame(loop);
   };
 
-  requestAnimationFrame(loop);
+  if (!rafStarted) {
+    rafStarted = true;
+    requestAnimationFrame(loop);
+  }
 }
 
 if (typeof document !== 'undefined') {

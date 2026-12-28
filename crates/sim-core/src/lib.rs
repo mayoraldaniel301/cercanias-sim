@@ -106,6 +106,7 @@ pub struct Simulation {
     rng: Rng,
     stations: Vec<Station>,
     station_index: HashMap<String, usize>,
+    line_index: HashMap<String, usize>,
     lines: Vec<LineDef>,
     trains: Vec<Train>,
     total_boarded: u64,
@@ -126,6 +127,7 @@ impl Simulation {
             rng: Rng::new(seed),
             stations: Vec::new(),
             station_index: HashMap::new(),
+            line_index: HashMap::new(),
             lines: Vec::new(),
             trains: Vec::new(),
             total_boarded: 0,
@@ -147,17 +149,33 @@ impl Simulation {
 
     fn sync_trains_buffer(&mut self) {
         self.trains_buffer.clear();
-        for (idx, t) in self.trains.iter().enumerate() {
+        for t in &self.trains {
             let occ = if t.capacity > 0 { t.passengers as f32 / t.capacity as f32 } else { 0.0 };
             let status = if !t.active { 0.0 } else if t.dwell_remaining_sec > 0 { 1.0 } else { 2.0 };
             let speed = if t.dwell_remaining_sec > 0 || !t.active { 0.0 } else { t.speed_kmh };
+            let mut heading: f32 = 0.0;
+            if t.route_station_ids.len() >= 2 {
+                let cur_idx = t.current_station_idx.min(t.route_station_ids.len() - 1);
+                let next_idx = (cur_idx + 1).min(t.route_station_ids.len() - 1);
+                if let (Some(&i1), Some(&i2)) = (
+                    self.station_index.get(&t.route_station_ids[cur_idx]),
+                    self.station_index.get(&t.route_station_ids[next_idx]),
+                ) {
+                    let dy = self.stations[i2].lat - self.stations[i1].lat;
+                    let dx = self.stations[i2].lon - self.stations[i1].lon;
+                    if dx.abs() > 1e-9 || dy.abs() > 1e-9 {
+                        heading = dy.atan2(dx) as f32;
+                    }
+                }
+            }
+            let l_idx = self.line_index.get(&t.line_short).copied().unwrap_or(0);
             self.trains_buffer.push(t.lat as f32);
             self.trains_buffer.push(t.lon as f32);
-            self.trains_buffer.push(0.0); // heading_rad
+            self.trains_buffer.push(heading);
             self.trains_buffer.push(speed);
             self.trains_buffer.push(status);
             self.trains_buffer.push(occ);
-            self.trains_buffer.push((idx % 10) as f32);
+            self.trains_buffer.push(l_idx as f32);
             self.trains_buffer.push(t.series.parse::<f32>().unwrap_or(446.0));
         }
     }
@@ -181,6 +199,8 @@ impl Simulation {
     pub fn add_line_json(&mut self, json: &str) -> Result<(), JsValue> {
         let line: LineDef =
             serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        let idx = self.lines.len();
+        self.line_index.entry(line.short_name.clone()).or_insert(idx);
         self.lines.push(line);
         Ok(())
     }
@@ -188,6 +208,10 @@ impl Simulation {
     pub fn add_train_json(&mut self, json: &str) -> Result<(), JsValue> {
         let mut train: Train =
             serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        if !self.line_index.contains_key(&train.line_short) {
+            let next_idx = self.line_index.len();
+            self.line_index.insert(train.line_short.clone(), next_idx);
+        }
         if let Some(first_id) = train.route_station_ids.first() {
             if let Some(&idx) = self.station_index.get(first_id) {
                 train.lat = self.stations[idx].lat;
@@ -650,5 +674,52 @@ mod tests {
         assert_eq!(c.year, 1);
         assert!((c.budget_m() - 12.0).abs() < 0.01);
         assert!(!c.is_fired());
+    }
+
+    #[test]
+    fn train_buffer_encodes_real_line_index() {
+        let mut sim = Simulation::new(4, 480);
+        sim.line_index.insert("C1".into(), 0);
+        sim.line_index.insert("C2".into(), 1);
+        sim.line_index.insert("C3".into(), 2);
+        sim.trains.push(Train {
+            id: "T1".into(),
+            line_id: "C3".into(),
+            line_short: "C3".into(),
+            series: "450".into(),
+            capacity: 1200,
+            passengers: 300,
+            speed_kmh: 90.0,
+            departure_minute: 480,
+            active: true,
+            route_station_ids: vec![],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 15,
+            delay_sec: 0,
+            lat: 40.4,
+            lon: -3.7,
+        });
+        sim.trains.push(Train {
+            id: "T2".into(),
+            line_id: "C3".into(),
+            line_short: "C3".into(),
+            series: "446".into(),
+            capacity: 750,
+            passengers: 100,
+            speed_kmh: 80.0,
+            departure_minute: 480,
+            active: true,
+            route_station_ids: vec![],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 15,
+            delay_sec: 0,
+            lat: 40.41,
+            lon: -3.69,
+        });
+        sim.sync_trains_buffer();
+        assert_eq!(sim.trains_buffer[6], 2.0);
+        assert_eq!(sim.trains_buffer[14], 2.0);
     }
 }

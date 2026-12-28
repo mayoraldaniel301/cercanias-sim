@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SoundEngine } from './audio/sound';
 import { getDayNightPalette, getDayPhase } from './real/daynight';
 import { WeatherRenderer } from './real/weather';
-import { lineCorridorOffset, precomputePolyline, interpolateBinary, smoothSpeedCurve, SERIES_SPECS } from './real/trains';
+import { lineCorridorOffset, precomputePolyline, interpolateBinary, interpolateBinaryWithHeading, smoothSpeedCurve, SERIES_SPECS } from './real/trains';
 import { fitNetworkBounds, flyToPoint } from './real/camera';
 
 describe('SoundEngine', () => {
@@ -41,20 +41,28 @@ describe('WeatherRenderer', () => {
 });
 
 describe('Real trains & camera', () => {
-  it('defines all 7 Renfe Cercanias series specs and corridor offsets', () => {
+  it('defines all 7 Renfe Cercanias series specs and corridor offsets for hyphenated and unhyphenated names', () => {
     expect(Object.keys(SERIES_SPECS).length).toBe(7);
     expect(SERIES_SPECS['450'].cars).toBe(6);
     expect(lineCorridorOffset('C-1')).not.toBe(lineCorridorOffset('C-4'));
+    expect(lineCorridorOffset('C1')).toBe(lineCorridorOffset('C-1'));
+    expect(lineCorridorOffset('C4a')).toBe(lineCorridorOffset('C4'));
+    expect(lineCorridorOffset('C8a')).toBe(lineCorridorOffset('C-8'));
   });
 
-  it('interpolates with binary search and enforces speed 0 at dwell and <= maxSpeed', () => {
+  it('interpolates with binary search, writes heading without allocations, and enforces speed 0 at dwell and <= maxSpeed', () => {
     const poly = precomputePolyline([
       [-3.6908, 40.4065],
       [-3.7038, 40.4168],
       [-3.6922, 40.4463],
     ]);
+    const out = { lon: 0, lat: 0, heading: 0 };
     for (let i = 0; i < 20; i++) {
       const [lon, lat] = interpolateBinary(poly, i / 19);
+      interpolateBinaryWithHeading(poly, i / 19, out);
+      expect(out.lon).toBeCloseTo(lon, 8);
+      expect(out.lat).toBeCloseTo(lat, 8);
+      expect(Number.isFinite(out.heading)).toBe(true);
       expect(lon).toBeGreaterThanOrEqual(-3.71);
       expect(lat).toBeGreaterThanOrEqual(40.40);
     }
@@ -85,17 +93,44 @@ describe('Real trains & camera', () => {
 
 import { dailySeedFromDate, generate50Achievements } from './game/achievements';
 import { UI_STRINGS } from './i18n/strings';
-import { createTrainCustomLayer } from './render/trainLayer';
+import { createTrainCustomLayer, lonLatToMercator, REAL_TRAIN_STRIDE, WasmFloat32View } from './render/trainLayer';
 
 describe('i18n & WebGL trainLayer', () => {
   it('has matching keys in ES and EN', () => {
     expect(Object.keys(UI_STRINGS.es)).toEqual(Object.keys(UI_STRINGS.en));
   });
 
-  it('creates a MapLibre custom WebGL layer reading from Float32Array', () => {
-    const layer = createTrainCustomLayer({ getTrainsBuffer: () => new Float32Array(8) });
+  it('creates a MapLibre custom WebGL layer reading from shared Float32Array', () => {
+    const layer = createTrainCustomLayer(
+      { getRealTrainsBuffer: () => new Float32Array(REAL_TRAIN_STRIDE), getTrainCount: () => 1 },
+      [{ id: 'C1', color: '#e30613' }]
+    );
     expect(layer.id).toBe('cercanias-trains-webgl');
     expect(layer.type).toBe('custom');
+    expect(layer.getRenderedCount()).toBe(0);
+    expect(layer.getLastError()).toBe(0);
+  });
+
+  it('recreates WasmFloat32View automatically when memory buffer grows', () => {
+    const v = new WasmFloat32View();
+    const buf1 = new ArrayBuffer(64);
+    const view1 = v.get({ buffer: buf1 }, 0, 8);
+    expect(v.recreations).toBe(1);
+    const view1Again = v.get({ buffer: buf1 }, 0, 8);
+    expect(view1Again).toBe(view1);
+    expect(v.recreations).toBe(1);
+    const buf2 = new ArrayBuffer(128);
+    const view2 = v.get({ buffer: buf2 }, 0, 8);
+    expect(view2).not.toBe(view1);
+    expect(v.recreations).toBe(2);
+  });
+
+  it('projects Madrid lon/lat into valid spherical Mercator [0..1]', () => {
+    const [x, y] = lonLatToMercator(-3.7038, 40.4168);
+    expect(x).toBeGreaterThan(0.48);
+    expect(x).toBeLessThan(0.5);
+    expect(y).toBeGreaterThan(0.37);
+    expect(y).toBeLessThan(0.38);
   });
 });
 

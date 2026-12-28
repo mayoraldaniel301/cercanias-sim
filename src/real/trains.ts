@@ -19,17 +19,20 @@ export const SERIES_SPECS: Record<TrainSeries, SeriesSpec> = {
 };
 
 export function lineCorridorOffset(lineShort: string): number {
+  const norm = lineShort.replace('-', '').toUpperCase();
+  const base = norm.replace(/[A-Z]+$/, '');
   const map: Record<string, number> = {
-    'C-1': -0.00018,
-    'C-2': -0.00012,
-    'C-3': -0.00006,
-    'C-4': 0,
-    'C-5': 0.00006,
-    'C-7': 0.00012,
-    'C-8': 0.00018,
-    'C-10': 0.00024,
+    C1: -0.00024,
+    C2: -0.00018,
+    C3: -0.00012,
+    C4: -0.00006,
+    C5: 0,
+    C7: 0.00006,
+    C8: 0.00012,
+    C9: 0.00018,
+    C10: 0.00024,
   };
-  return map[lineShort] ?? 0;
+  return map[norm] ?? map[base] ?? 0;
 }
 
 export interface PrecomputedPolyline {
@@ -50,12 +53,26 @@ export function precomputePolyline(coords: Array<[number, number]>): Precomputed
   return { coords, cumDist, totalDist: total };
 }
 
-export function interpolateBinary(poly: PrecomputedPolyline, t: number): [number, number] {
+export function interpolateBinaryWithHeading(
+  poly: PrecomputedPolyline,
+  t: number,
+  out: { lon: number; lat: number; heading: number }
+): void {
   const { coords, cumDist, totalDist } = poly;
-  if (coords.length === 0) return [-3.7038, 40.4168];
-  if (coords.length === 1 || t <= 0 || totalDist === 0) return coords[0];
-  if (t >= 1) return coords[coords.length - 1];
-  const target = t * totalDist;
+  if (coords.length === 0) {
+    out.lon = -3.7038;
+    out.lat = 40.4168;
+    out.heading = 0;
+    return;
+  }
+  if (coords.length === 1 || totalDist === 0) {
+    out.lon = coords[0][0];
+    out.lat = coords[0][1];
+    out.heading = 0;
+    return;
+  }
+  const clamped = t <= 0 ? 0 : t >= 1 ? 1 : t;
+  const target = clamped * totalDist;
   let lo = 0;
   let hi = cumDist.length - 1;
   while (lo + 1 < hi) {
@@ -65,10 +82,17 @@ export function interpolateBinary(poly: PrecomputedPolyline, t: number): [number
   }
   const segLen = cumDist[lo + 1] - cumDist[lo] || 1;
   const frac = (target - cumDist[lo]) / segLen;
-  return [
-    coords[lo][0] + (coords[lo + 1][0] - coords[lo][0]) * frac,
-    coords[lo][1] + (coords[lo + 1][1] - coords[lo][1]) * frac,
-  ];
+  const dx = coords[lo + 1][0] - coords[lo][0];
+  const dy = coords[lo + 1][1] - coords[lo][1];
+  out.lon = coords[lo][0] + dx * frac;
+  out.lat = coords[lo][1] + dy * frac;
+  out.heading = Math.atan2(-dy, dx);
+}
+
+export function interpolateBinary(poly: PrecomputedPolyline, t: number): [number, number] {
+  const tmp = { lon: 0, lat: 0, heading: 0 };
+  interpolateBinaryWithHeading(poly, t, tmp);
+  return [tmp.lon, tmp.lat];
 }
 
 export function smoothSpeedCurve(progress: number, maxSpeedKmh: number, isDwelling: boolean): number {

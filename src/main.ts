@@ -86,7 +86,8 @@ async function bootstrap() {
   const timelineFill = document.getElementById('timeline-fill');
   if (!canvas || !clockEl || !bandEl || !hudEl || !inspectorEl) return;
 
-  await initWasm();
+  const wasmExports = await initWasm();
+  const wasmMemory = wasmExports.memory;
   const [schemaRes, incRes] = await Promise.all([
     fetch('./data/esquema.json'),
     fetch('./data/incidencias.json'),
@@ -430,6 +431,10 @@ async function bootstrap() {
         const opt = inc.options[Number(btn.dataset.incOpt)];
         if (opt) {
           sim.apply_decision(BigInt(opt.costEur), opt.delayDeltaMin, opt.satisfactionDelta);
+          const snapKpi = JSON.parse(sim.snapshot_json());
+          if (kpiPunctEl) kpiPunctEl.textContent = `${Number(snapKpi.punctuality_pct).toFixed(0)}%`;
+          if (kpiSatEl) kpiSatEl.textContent = `${Number(snapKpi.satisfaction_pct).toFixed(0)}%`;
+          if (kpiCostEl) kpiCostEl.textContent = `${snapKpi.cost_eur} €`;
           activeIncident = null;
           renderIncident();
         }
@@ -569,8 +574,8 @@ async function bootstrap() {
     if (speed > 0 && !document.hidden) {
       const simDelta = Math.max(1, Math.round(dt * 12 * speed));
       sim.step(simDelta);
-      const snap = JSON.parse(sim.snapshot_json());
-      const mins = snap.sim_minutes as number;
+      const sharedTrains = new Float32Array(wasmMemory.buffer, sim.trains_buffer_ptr(), sim.trains_buffer_len());
+      const mins = sim.sim_time_minutes();
       clockEl.textContent = formatMinutes(mins);
       bandEl.textContent = getTimeBandLabel(mins);
       const phase = getDayPhase(mins);
@@ -587,29 +592,35 @@ async function bootstrap() {
         timelineFill.style.width = `${pct.toFixed(1)}%`;
       }
 
-      const waitingMap = new Map<string, number>();
-      for (const s of snap.stations) waitingMap.set(s.name, s.waiting_passengers);
+      const trainsView: SchematicTrain[] = [];
+      let activeCount = 0;
+      for (let i = 0; i < sharedTrains.length; i += 8) {
+        const lat = sharedTrains[i];
+        const lon = sharedTrains[i + 1];
+        const status = sharedTrains[i + 4];
+        const occ = sharedTrains[i + 5];
+        const lineIdx = Math.round(sharedTrains[i + 6]);
+        const seriesNum = Math.round(sharedTrains[i + 7]);
+        const active = status > 0;
+        if (active) activeCount++;
+        const line = schema.lines[lineIdx % schema.lines.length];
+        trainsView.push({
+          id: `${line.id}-${i / 8 + 1}`,
+          lineShort: line.id,
+          series: String(seriesNum),
+          passengers: Math.round(occ * 900),
+          capacity: 900,
+          delaySec: 0,
+          x: lon,
+          y: lat,
+          angle: 0,
+          color: line.color,
+          active,
+        });
+      }
 
-      const trainsView: SchematicTrain[] = snap.trains.map((t: Record<string, unknown>) => ({
-        id: String(t.id),
-        lineShort: String(t.line_short),
-        series: String(t.series),
-        passengers: Number(t.passengers),
-        capacity: Number(t.capacity),
-        delaySec: Number(t.delay_sec),
-        x: Number(t.lon),
-        y: Number(t.lat),
-        angle: 0,
-        color: trainColors.get(String(t.line_short)) || '#e30613',
-        active: Boolean(t.active),
-      }));
-
-      const activeCount = trainsView.filter((t) => t.active).length;
       hudEl.textContent = `${schema.stations.length} estaciones · ${activeCount} trenes activos`;
-      if (kpiPunctEl) kpiPunctEl.textContent = `${Number(snap.punctuality_pct).toFixed(0)}%`;
-      if (kpiSatEl) kpiSatEl.textContent = `${Number(snap.satisfaction_pct).toFixed(0)}%`;
-      if (kpiCostEl) kpiCostEl.textContent = `${snap.cost_eur} €`;
-      if (kpiPassEl) kpiPassEl.textContent = `${snap.total_boarded}`;
+      if (kpiPassEl) kpiPassEl.textContent = `${sim.total_boarded()}`;
 
       if (!activeIncident && mins >= nextIncidentMinute && incData.incidents.length > 0) {
         activeIncident = incData.incidents[incidentCursor % incData.incidents.length];
@@ -618,7 +629,7 @@ async function bootstrap() {
         renderIncident();
       }
 
-      map.updateTrains(trainsView, waitingMap);
+      map.updateTrains(trainsView);
       if (realMapInstance && updateRealTrainsFn && interpolateFn) {
         const phase = ((mins - 330) % 60) / 60;
         import('./real/trains').then(({ lineCorridorOffset }) => {

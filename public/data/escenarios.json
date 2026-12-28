@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "note": "Todas las cifras de impacto son estimaciones del juego y no cifras oficiales.",
+  "scenarios": [
+    {
+      "id": "eje_transversal",
+      "title": { "es": "Eje Transversal: Alternativas de Túnel", "en": "Cross-City Axis: Tunnel Alternatives" },
+      "description": {
+        "es": "Elige por dónde trazar el nuevo eje transversal (estimación de juego sobre demanda y descongestión).",
+        "en": "Choose the alignment for the new cross-city tunnel (game estimate on demand and relief)."
+      },
+      "choices": [
+        { "id": "alonso_martinez", "label": { "es": "Por Alonso Martínez (+14% descongestión Sol)", "en": "Via Alonso Martínez (+14% Sol relief)" }, "reliefPct": 14, "costM": 950 },
+        { "id": "sol", "label": { "es": "Refuerzo por Sol (+9% capacidad centro)", "en": "Reinforce via Sol (+9% core capacity)" }, "reliefPct": 9, "costM": 780 },
+        { "id": "nuevos_ministerios", "label": { "es": "Por Nuevos Ministerios (+11% enlace norte)", "en": "Via Nuevos Ministerios (+11% north link)" }, "reliefPct": 11, "costM": 840 }
+      ]
+    },
+    {
+      "id": "colapso_atocha",
+      "title": { "es": "Colapso en Atocha", "en": "Atocha Hub Collapse" },
+      "description": {
+        "es": "Avería grave en la cabecera de Atocha; mantén el servicio con el menor retraso posible.",
+        "en": "Major fault at Atocha throat; keep service running with minimal delay."
+      },
+      "choices": [
+        { "id": "start_atocha", "label": { "es": "Iniciar escenario (objetivo: puntualidad ≥ 80%)", "en": "Start scenario (goal: punctuality ≥ 80%)" }, "reliefPct": 0, "costM": 0 }
+      ]
+    },
+    {
+      "id": "temporal_invierno",
+      "title": { "es": "Temporal de Invierno", "en": "Winter Storm" },
+      "description": {
+        "es": "Lluvia intensa y viento en toda la red; activa clima adverso y refuerza líneas.",
+        "en": "Heavy rain and wind across the network; adverse weather active."
+      },
+      "choices": [
+        { "id": "start_storm", "label": { "es": "Activar temporal", "en": "Activate storm" }, "reliefPct": 0, "costM": 0 }
+      ]
+    },
+    {
+      "id": "modo_libre",
+      "title": { "es": "Modo Libre", "en": "Free Play" },
+      "description": {
+        "es": "Explora la red de Madrid sin objetivos ni límite presupuestario.",
+        "en": "Explore the Madrid network with no objectives or budget limits."
+      },
+      "choices": [
+        { "id": "start_free", "label": { "es": "Jugar en modo libre", "en": "Play free mode" }, "reliefPct": 0, "costM": 0 }
+      ]
+    }
+  ]
+}

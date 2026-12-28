@@ -20,6 +20,12 @@
   --map-bg: #0b1120;
 }
 
+[data-contrast='high'] {
+  --text: #ffffff;
+  --muted: #e2e8f0;
+  --border: #ffffff;
+}
+
 * {
   box-sizing: border-box;
 }

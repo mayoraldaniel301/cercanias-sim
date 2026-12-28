@@ -376,6 +376,39 @@ async function bootstrap() {
     renderIncident();
   });
 
+  const scenariosModal = document.getElementById('scenarios-modal') as HTMLDialogElement | null;
+  const scenariosBody = document.getElementById('scenarios-body');
+  document.getElementById('scenarios-btn')?.addEventListener('click', async () => {
+    if (!scenariosModal || !scenariosBody) return;
+    const res = await fetch('./data/escenarios.json');
+    const scData = await res.json();
+    scenariosBody.innerHTML = scData.scenarios
+      .map(
+        (sc: { id: string; title: { es: string }; description: { es: string }; choices: Array<{ id: string; label: { es: string } }> }) => `
+        <div class="incident-card">
+          <h3>${sc.title.es}</h3>
+          <p class="muted">${sc.description.es}</p>
+          <div class="incident-actions">
+            ${sc.choices.map((c) => `<button type="button" class="btn-ctrl" data-sc-choice="${sc.id}:${c.id}">${c.label.es}</button>`).join('')}
+          </div>
+        </div>`
+      )
+      .join('');
+    scenariosBody.querySelectorAll<HTMLButtonElement>('[data-sc-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.scChoice || '';
+        if (val.startsWith('temporal_invierno')) {
+          weatherOn = true;
+          document.documentElement.setAttribute('data-weather', 'rain');
+          weatherRenderer.setWeather('rain');
+        }
+        scenariosModal.close();
+      });
+    });
+    if (typeof scenariosModal.showModal === 'function') scenariosModal.showModal();
+  });
+  document.getElementById('close-scenarios-btn')?.addEventListener('click', () => scenariosModal?.close());
+
   document.getElementById('finish-day-btn')?.addEventListener('click', () => {
     if (!summaryModal || !summaryBody) return;
     const snap = JSON.parse(sim.snapshot_json());

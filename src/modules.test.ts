@@ -60,3 +60,14 @@ describe('Real trains & camera', () => {
     expect(flown).toBe(true);
   });
 });
+
+import { dailySeedFromDate, generate50Achievements } from './game/achievements';
+
+describe('Fase 6 Achievements & Daily Challenge', () => {
+  it('generates 50 achievements and deterministic daily seed', () => {
+    const achs = generate50Achievements();
+    expect(achs.length).toBe(50);
+    expect(dailySeedFromDate('2026-12-28')).toBe(dailySeedFromDate('2026-12-28'));
+    expect(dailySeedFromDate('2026-12-28')).not.toBe(dailySeedFromDate('2026-12-29'));
+  });
+});

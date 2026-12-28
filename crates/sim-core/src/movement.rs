@@ -278,14 +278,23 @@ pub fn step_trains_dt(
             continue;
         }
 
-        let cur_id = &train.route_station_ids[train.current_station_idx];
-        let next_idx = (train.current_station_idx + 1).min(train.route_station_ids.len() - 1);
+        let cur_idx = train.current_station_idx.min(train.route_station_ids.len().saturating_sub(1));
+        let next_idx = (cur_idx + 1).min(train.route_station_ids.len().saturating_sub(1));
+        let cur_id = &train.route_station_ids[cur_idx];
         let next_id = &train.route_station_ids[next_idx];
         let track_max = match (station_index.get(cur_id), station_index.get(next_id)) {
             (Some(&i1), Some(&i2)) => track_type_max_speed_kmh(classify_segment_track_type(&stations[i1], &stations[i2])),
             _ => 120.0,
         };
         let mut target_max = series_max_speed_kmh(&train.series).min(track_max);
+        let has_poly = train.route_poly_meters.len() == train.route_station_ids.len() && train.route_station_ids.len() >= 2;
+        if has_poly && !train.curve_bucket_kmh.is_empty() {
+            let m0 = train.route_poly_meters[cur_idx];
+            let m1 = train.route_poly_meters[next_idx];
+            let cur_poly_m = (m0 + (m1 - m0) * train.progress_to_next).max(0.0);
+            let bucket = ((cur_poly_m / 100.0).floor() as usize).min(train.curve_bucket_kmh.len().saturating_sub(1));
+            target_max = target_max.min(train.curve_bucket_kmh[bucket]);
+        }
 
         if let Some((gap, leader_speed)) = headway {
             if gap <= 0.45 {
@@ -309,14 +318,18 @@ pub fn step_trains_dt(
         } else {
             desired_speed
         };
-        let seg_length_m = match (station_index.get(cur_id), station_index.get(next_id)) {
-            (Some(&i1), Some(&i2)) => segment_distance_meters(&stations[i1], &stations[i2]).unwrap_or_else(|| {
-                let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
-                (train.line_length_m / n_segs).max(800.0)
-            }),
-            _ => {
-                let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
-                (train.line_length_m / n_segs).max(800.0)
+        let seg_length_m = if has_poly {
+            (train.route_poly_meters[next_idx] - train.route_poly_meters[cur_idx]).abs().max(200.0)
+        } else {
+            match (station_index.get(cur_id), station_index.get(next_id)) {
+                (Some(&i1), Some(&i2)) => segment_distance_meters(&stations[i1], &stations[i2]).unwrap_or_else(|| {
+                    let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
+                    (train.line_length_m / n_segs).max(800.0)
+                }),
+                _ => {
+                    let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
+                    (train.line_length_m / n_segs).max(800.0)
+                }
             }
         };
         let dist_m = (train.speed_kmh / 3.6) * delta_sec;
@@ -338,11 +351,17 @@ pub fn step_trains_dt(
                 train.dwell_frac = 0.0;
                 if is_terminus {
                     train.route_station_ids.reverse();
+                    if train.route_poly_meters.len() == train.route_station_ids.len() {
+                        train.route_poly_meters.reverse();
+                    }
                     train.current_station_idx = 0;
                     train.reversed = !train.reversed;
                 }
             } else {
                 train.route_station_ids.reverse();
+                if train.route_poly_meters.len() == train.route_station_ids.len() {
+                    train.route_poly_meters.reverse();
+                }
                 train.current_station_idx = 0;
                 train.reversed = !train.reversed;
                 train.dwell_remaining_sec = compute_dwell_seconds(true, true);
@@ -460,6 +479,9 @@ mod tests {
             reversed: false,
             line_length_m: 3000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         }
     }
 
@@ -849,13 +871,71 @@ mod tests {
                 if trains[0].current_station_idx == prev_idx && trains[0].reversed == prev_rev {
                     let moved_m = (trains[0].progress_to_next - prev_prog).max(0.0) * seg_m;
                     assert!(
-                        moved_m <= v_max_mps * dt + 0.5,
-                        "Jump {} m exceeded v_max*dt {} m",
-                        moved_m,
-                        v_max_mps * dt
-                    );
+            moved_m <= v_max_mps * dt + 0.5,
+            "Jump {} m exceeded v_max*dt {} m",
+            moved_m,
+            v_max_mps * dt
+        );
                 }
             }
         }
+    }
+
+    #[test]
+    fn curved_polyline_distance_matches_speed_times_time_independent_of_station_count() {
+        // Dos escenarios sobre la misma polilínea curva de 12 km: 2 estaciones vs 5 estaciones
+        let run_case = |n_stations: usize| -> f32 {
+            let total_m = 12_000.0_f32;
+            let mut stations = Vec::new();
+            let mut route_ids = Vec::new();
+            let mut poly_m = Vec::new();
+            let mut st_idx = HashMap::new();
+            for i in 0..n_stations {
+                let id = format!("C{}", i);
+                let mut s = mk_station(&id, &id, false);
+                let frac = i as f64 / (n_stations - 1) as f64;
+                s.lat = 40.40 + frac * 0.08;
+                s.lon = -3.70 + (frac * std::f64::consts::PI).sin() * 0.02;
+                st_idx.insert(id.clone(), i);
+                stations.push(s);
+                route_ids.push(id);
+                poly_m.push((frac as f32) * total_m);
+            }
+            let mut t = mk_train("CURV-1", "C1", "465", 330);
+            t.route_station_ids = route_ids;
+            t.route_poly_meters = poly_m;
+            t.poly_total_meters = total_m;
+            t.line_length_m = total_m;
+            t.active = true;
+            t.dwell_remaining_sec = 0;
+            t.speed_kmh = 80.0;
+            t.progress_to_next = 0.25;
+            let mut trains = vec![t];
+            let mut boarded = 0u64;
+
+            let m0 = trains[0].route_poly_meters[0];
+            let m1 = trains[0].route_poly_meters[1];
+            let start_m = m0 + (m1 - m0) * trains[0].progress_to_next;
+            let mut expected_m = 0.0_f32;
+            let dt = 0.25_f32;
+            for _ in 0..40 {
+                // Solo medimos en marcha (sin parada intermedia)
+                if trains[0].dwell_remaining_sec == 0 && trains[0].progress_to_next < 0.78 {
+                    step_trains_dt(&mut trains, &mut stations, &st_idx, 331, dt, &mut boarded);
+                    expected_m += (trains[0].speed_kmh / 3.6) * dt;
+                }
+            }
+            let ci = trains[0].current_station_idx;
+            let ni = (ci + 1).min(trains[0].route_poly_meters.len() - 1);
+            let end_m = trains[0].route_poly_meters[ci]
+                + (trains[0].route_poly_meters[ni] - trains[0].route_poly_meters[ci]) * trains[0].progress_to_next;
+            let actual_m = end_m - start_m;
+            let err_pct = ((actual_m - expected_m).abs() / expected_m.max(1.0)) * 100.0;
+            assert!(err_pct < 2.0, "n_stations={} actual={} expected={} err={}%", n_stations, actual_m, expected_m, err_pct);
+            actual_m
+        };
+        let d2 = run_case(2);
+        let d5 = run_case(5);
+        assert!(d2 > 150.0 && d5 > 150.0);
     }
 }

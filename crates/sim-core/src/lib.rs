@@ -84,6 +84,12 @@ pub struct Train {
     pub line_length_m: f32,
     #[serde(default)]
     pub dwell_frac: f32,
+    #[serde(default)]
+    pub route_poly_meters: Vec<f32>,
+    #[serde(default)]
+    pub poly_total_meters: f32,
+    #[serde(default)]
+    pub curve_bucket_kmh: Vec<f32>,
 }
 
 pub struct Rng {
@@ -197,9 +203,21 @@ impl Simulation {
                 }
             }
             let l_idx = self.line_index.get(&t.line_short).copied().unwrap_or(0);
-            let n_segs = t.route_station_ids.len().saturating_sub(1).max(1) as f32;
-            let raw_frac = ((t.current_station_idx as f32 + t.progress_to_next) / n_segs).clamp(0.0, 1.0);
-            let route_frac = if t.reversed { 1.0 - raw_frac } else { raw_frac };
+            let route_frac = if t.route_poly_meters.len() == t.route_station_ids.len()
+                && t.route_station_ids.len() >= 2
+                && t.poly_total_meters > 0.0
+            {
+                let cur_idx = t.current_station_idx.min(t.route_station_ids.len() - 1);
+                let next_idx = (cur_idx + 1).min(t.route_station_ids.len() - 1);
+                let m0 = t.route_poly_meters[cur_idx];
+                let m1 = t.route_poly_meters[next_idx];
+                let head_m = m0 + (m1 - m0) * t.progress_to_next;
+                (head_m / t.poly_total_meters).clamp(0.0, 1.0)
+            } else {
+                let n_segs = t.route_station_ids.len().saturating_sub(1).max(1) as f32;
+                let raw_frac = ((t.current_station_idx as f32 + t.progress_to_next) / n_segs).clamp(0.0, 1.0);
+                if t.reversed { 1.0 - raw_frac } else { raw_frac }
+            };
             let dir = if t.reversed { -1.0 } else { 1.0 };
             self.trains_buffer.push(t.lat as f32);
             self.trains_buffer.push(t.lon as f32);
@@ -310,6 +328,9 @@ impl Simulation {
         for (idx, t) in self.trains.iter_mut().enumerate() {
             if t.reversed {
                 t.route_station_ids.reverse();
+                if t.route_poly_meters.len() == t.route_station_ids.len() {
+                    t.route_poly_meters.reverse();
+                }
                 t.reversed = false;
             }
             t.passengers = 0;
@@ -338,6 +359,33 @@ impl Simulation {
         self.line_index.entry(line.short_name.clone()).or_insert(idx);
         self.lines.push(line);
         Ok(())
+    }
+
+    pub fn set_line_polyline_profile(
+        &mut self,
+        line_short: &str,
+        station_poly_meters: &[f32],
+        total_meters: f32,
+        curve_buckets_kmh: &[f32],
+    ) {
+        if total_meters <= 0.0 {
+            return;
+        }
+        for t in &mut self.trains {
+            if t.line_short == line_short {
+                t.poly_total_meters = total_meters;
+                t.line_length_m = total_meters;
+                t.curve_bucket_kmh = curve_buckets_kmh.to_vec();
+                if station_poly_meters.len() == t.route_station_ids.len() {
+                    let mut pm = station_poly_meters.to_vec();
+                    if t.reversed {
+                        pm.reverse();
+                    }
+                    t.route_poly_meters = pm;
+                }
+            }
+        }
+        self.sync_trains_buffer();
     }
 
     pub fn add_train_json(&mut self, json: &str) -> Result<(), JsValue> {
@@ -654,6 +702,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
 
         sim.step(60); // 05:31
@@ -692,6 +743,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
 
         sim.step(10);
@@ -728,6 +782,9 @@ mod tests {
                 reversed: false,
                 line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
             });
         }
         for _ in 0..10 {
@@ -765,6 +822,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
         sim.step(10);
         assert_eq!(sim.trains[0].passengers, 500);
@@ -838,6 +898,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
         sim.step(1);
         assert_eq!(sim.trains_buffer_len(), 10);
@@ -866,6 +929,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
         sim.step(5);
         assert_eq!(sim.trains_buffer[3], 0.0);
@@ -914,6 +980,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
         sim.trains.push(Train {
             id: "T2".into(),
@@ -935,6 +1004,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
         sim.sync_trains_buffer();
         assert_eq!(sim.trains_buffer[6], 2.0);
@@ -968,6 +1040,9 @@ mod tests {
             reversed: false,
             line_length_m: 35000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
         sim.step(1);
         assert!(sim.punctuality_pct < 50.0, "Expected punctuality drop on >=5min delay");
@@ -1006,6 +1081,9 @@ mod tests {
             reversed: false,
             line_length_m: 12000.0,
             dwell_frac: 0.0,
+            route_poly_meters: Vec::new(),
+            poly_total_meters: 0.0,
+            curve_bucket_kmh: Vec::new(),
         });
         let mut seen = Vec::new();
         for _ in 0..800 {

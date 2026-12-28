@@ -154,6 +154,41 @@ export function sampleCurveSpeedLimitKmh(poly: PrecomputedPolyline, distMeters: 
   return segCurveMaxKmh[Math.min(lo, segCurveMaxKmh.length - 1)] ?? 140;
 }
 
+export function projectStationOntoPolylineMeters(poly: PrecomputedPolyline, lon: number, lat: number): number {
+  const { coords, cumDistMeters } = poly;
+  if (coords.length < 2) return 0;
+  let bestDist2 = Infinity;
+  let bestPolyM = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const ax = coords[i - 1][0], ay = coords[i - 1][1];
+    const bx = coords[i][0], by = coords[i][1];
+    const cosLat = Math.cos(((lat + ay) * 0.5 * Math.PI) / 180);
+    const kx = 111320 * cosLat;
+    const ky = METERS_PER_DEG_LAT;
+    const dx = (bx - ax) * kx;
+    const dy = (by - ay) * ky;
+    const len2 = dx * dx + dy * dy;
+    const rx = (lon - ax) * kx;
+    const ry = (lat - ay) * ky;
+    const t = len2 <= 1e-6 ? 0 : Math.max(0, Math.min(1, (rx * dx + ry * dy) / len2));
+    const d2 = (rx - t * dx) * (rx - t * dx) + (ry - t * dy) * (ry - t * dy);
+    if (d2 < bestDist2) {
+      bestDist2 = d2;
+      bestPolyM = cumDistMeters[i - 1] + t * (cumDistMeters[i] - cumDistMeters[i - 1]);
+    }
+  }
+  return bestPolyM;
+}
+
+export function buildCurveBuckets100m(poly: PrecomputedPolyline): Float32Array {
+  const n = Math.max(1, Math.ceil(poly.totalDistMeters / 100));
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    out[i] = sampleCurveSpeedLimitKmh(poly, (i + 0.5) * 100);
+  }
+  return out;
+}
+
 export interface TunnelSegment {
   ax: number;
   ay: number;

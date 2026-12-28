@@ -14,9 +14,11 @@ import {
   clampSpeedForViewport,
 } from './real/visual-speed';
 import {
+  buildCurveBuckets100m,
   buildSegTunnelsAndSources,
   lineCorridorOffset,
   precomputePolyline,
+  projectStationOntoPolylineMeters,
   sampleCurveSpeedLimitKmh,
   samplePolylineAtDistanceMeters,
   SERIES_ORDER,
@@ -759,8 +761,29 @@ async function bootstrap() {
         realPolylinesByLine = schema.lines.map(
           (l) => polyByName.get(l.id) ?? precomputePolyline([])
         );
+        const netData = (await netRes.json()) as {
+          stations: Array<{ id: string; name: string; lon: number; lat: number; isHub: boolean }>;
+          lines: Array<{ id: string; shortName: string; color: string; stationIds: string[] }>;
+        };
+        const stGeoMap = new Map(netData.stations.map((s) => [s.id, s]));
+        const syncLineProfilesToSim = (polylines: PrecomputedPolyline[]) => {
+          for (let li = 0; li < schema.lines.length; li++) {
+            const line = schema.lines[li];
+            const poly = polylines[li];
+            if (!poly || poly.totalDistMeters <= 0) continue;
+            const netLine = netData.lines.find((nl) => (nl.shortName || nl.id) === line.id);
+            const stIds = netLine?.stationIds ?? line.stations;
+            const stMeters = new Float32Array(stIds.length);
+            for (let si = 0; si < stIds.length; si++) {
+              const st = stGeoMap.get(stIds[si]);
+              stMeters[si] = st ? projectStationOntoPolylineMeters(poly, st.lon, st.lat) : (si / Math.max(1, stIds.length - 1)) * poly.totalDistMeters;
+            }
+            const buckets = buildCurveBuckets100m(poly);
+            sim.set_line_polyline_profile(line.id, stMeters, poly.totalDistMeters, buckets);
+          }
+        };
+        syncLineProfilesToSim(realPolylinesByLine);
         toggleRealLayerFn = realMapMod.toggleRealLayer;
-        const netData = await netRes.json();
         const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
         const trainTooltipEl = document.getElementById('train-tooltip');
         realMapHandle = await realMapMod.mountRealMap({
@@ -904,6 +927,7 @@ async function bootstrap() {
                 }
               }
               realPolylinesByLine = schema.lines.map((l) => hiMap.get(l.id) ?? precomputePolyline([]));
+              syncLineProfilesToSim(realPolylinesByLine);
               const src = realMapHandle?.map.getSource('cercanias-lines') as { setData?: (d: unknown) => void } | undefined;
               src?.setData?.(renderData);
               const { extractTunnelPortals } = await import('./real-map');
@@ -1312,6 +1336,7 @@ async function bootstrap() {
   let lastSpeedCapText = '';
 
   let lastDomUpdate = 0;
+  let lastSpeedPanelUpdate = 0;
   let lastRealRepaint = 0;
   let lastMins = -1;
   let lastBand = '';
@@ -1453,18 +1478,15 @@ async function bootstrap() {
               next_station?: string;
               destination?: string;
             };
-            const spdEl = document.getElementById('train-speed-val');
             const dstEl = document.getElementById('train-dest-val');
             const nxtEl = document.getElementById('train-next-val');
             const occEl = document.getElementById('train-occ-val');
             const dlyEl = document.getElementById('train-delay-val');
             const barEl = document.getElementById('train-occ-bar');
-            const dwell = td.dwell_remaining_sec ?? 0;
             const pass = td.passengers ?? 0;
             const cap = Math.max(1, td.capacity ?? 900);
             const pct = Math.min(100, Math.round((pass / cap) * 100));
             const dSec = td.delay_sec ?? 0;
-            if (spdEl) spdEl.textContent = dwell > 0 ? `0 km/h (en andén, ${dwell} s sim)` : `${td.speed_kmh ?? 0} km/h`;
             if (dstEl && td.destination) dstEl.textContent = td.destination;
             if (nxtEl && td.next_station) nxtEl.textContent = td.next_station;
             if (occEl) occEl.textContent = `${pass} / ${cap} (${pct}%)`;
@@ -1480,6 +1502,18 @@ async function bootstrap() {
           incidentCursor++;
           nextIncidentMinute = mins + 45;
           renderIncident();
+        }
+      }
+
+      // Actualización >= 10 Hz (cada ~100 ms) de la velocidad ACTUAL del tren seleccionado desde el buffer WASM
+      if (selectedTrainObj && selectedRealTrainIdx >= 0 && lastSharedTrains && now - lastSpeedPanelUpdate >= 100) {
+        lastSpeedPanelUpdate = now;
+        const spdEl = document.getElementById('train-speed-val');
+        if (spdEl) {
+          const o = selectedRealTrainIdx * 10;
+          const st = lastSharedTrains[o + 4];
+          const spd = lastSharedTrains[o + 3];
+          spdEl.textContent = st === 1 ? `0 km/h (en andén)` : `${spd.toFixed(1)} km/h`;
         }
       }
 

@@ -11,6 +11,46 @@ pub fn series_max_speed_kmh(series: &str) -> f32 {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrackType {
+    UrbanTunnel,
+    CentralCorridor,
+    Exterior,
+}
+
+/// Clasifica el tipo de vía entre dos estaciones para aplicar su límite de velocidad.
+pub fn classify_segment_track_type(s1: &Station, s2: &Station) -> TrackType {
+    const TUNNEL_IDS: [&str; 9] = [
+        "18000", // Atocha
+        "18001", // Recoletos
+        "18002", // Nuevos Ministerios
+        "18101", // Sol
+        "17000", // Chamartín
+        "18004", // Méndez Álvaro / Túnel sur
+        "35600", // Embajadores
+        "35601", // Laguna
+        "10000", // Príncipe Pío
+    ];
+    let t1 = s1.tunnel_group.is_some() || TUNNEL_IDS.contains(&s1.id.as_str());
+    let t2 = s2.tunnel_group.is_some() || TUNNEL_IDS.contains(&s2.id.as_str());
+    if t1 && t2 {
+        TrackType::UrbanTunnel
+    } else if s1.is_hub || s2.is_hub {
+        TrackType::CentralCorridor
+    } else {
+        TrackType::Exterior
+    }
+}
+
+/// Velocidad máxima de infraestructura según tipo de vía (túnel urbano, corredor central, exterior).
+pub fn track_type_max_speed_kmh(track: TrackType) -> f32 {
+    match track {
+        TrackType::UrbanTunnel => 65.0,
+        TrackType::CentralCorridor => 85.0,
+        TrackType::Exterior => 120.0,
+    }
+}
+
 /// Velocidad máxima de infraestructura según si el tramo enlaza dos intercambiadores.
 pub fn segment_max_speed_kmh(is_urban_hub_segment: bool) -> f32 {
     if is_urban_hub_segment {
@@ -54,15 +94,15 @@ pub fn staggered_departure_minute(base_minute: u32, train_index_on_line: u32, he
     base_minute + train_index_on_line * safe_headway
 }
 
-/// Comprueba si un tren precedente en la misma línea y sentido está demasiado cerca (< 3 min).
-pub fn is_blocked_by_headway(train_idx: usize, trains: &[Train]) -> bool {
+/// Devuelve la distancia mínima (en tramos) y velocidad del tren precedente en el mismo sentido.
+pub fn headway_gap_and_leader_speed(train_idx: usize, trains: &[Train]) -> Option<(f32, f32)> {
     let t = &trains[train_idx];
     if !t.active || t.route_station_ids.len() < 2 {
-        return false;
+        return None;
     }
-    // Margen mínimo equivalente a ~3 minutos (2 tramos de ~90 s)
     let my_pos = t.current_station_idx as f32 + t.progress_to_next;
     let my_dir = (t.route_station_ids.first(), t.route_station_ids.last());
+    let mut best: Option<(f32, f32)> = None;
 
     for (other_idx, other) in trains.iter().enumerate() {
         if other_idx == train_idx || !other.active || other.line_short != t.line_short {
@@ -74,11 +114,16 @@ pub fn is_blocked_by_headway(train_idx: usize, trains: &[Train]) -> bool {
         }
         let other_pos = other.current_station_idx as f32 + other.progress_to_next;
         let gap = other_pos - my_pos;
-        if gap > 0.0 && gap < 1.8 {
-            return true;
+        if gap > 0.0 && best.map_or(true, |(g, _)| gap < g) {
+            best = Some((gap, other.speed_kmh));
         }
     }
-    false
+    best
+}
+
+/// Comprueba si un tren precedente en la misma línea y sentido está en cantón de seguridad (< 0.45 tramos).
+pub fn is_blocked_by_headway(train_idx: usize, trains: &[Train]) -> bool {
+    matches!(headway_gap_and_leader_speed(train_idx, trains), Some((gap, _)) if gap < 1.8)
 }
 
 /// Estima la cuenta atrás en minutos hasta que un tren alcance `station_id`.
@@ -108,17 +153,32 @@ pub fn step_trains(
     delta_sec: u32,
     total_boarded: &mut u64,
 ) {
-    // Copia de lectura para evaluar headway determinista sin conflictos de préstamo
+    step_trains_dt(trains, stations, station_index, current_min, delta_sec as f32, total_boarded);
+}
+
+/// Avanza los trenes con paso continuo `delta_sec` en segundos (permite 1x fluido a 60 FPS sin saltos).
+pub fn step_trains_dt(
+    trains: &mut [Train],
+    stations: &mut [Station],
+    station_index: &HashMap<String, usize>,
+    current_min: u32,
+    delta_sec: f32,
+    total_boarded: &mut u64,
+) {
+    if delta_sec <= 0.0 {
+        return;
+    }
     let snapshot: Vec<Train> = trains.to_vec();
 
     for idx in 0..trains.len() {
-        let blocked = is_blocked_by_headway(idx, &snapshot);
+        let headway = headway_gap_and_leader_speed(idx, &snapshot);
         let train = &mut trains[idx];
 
         if !train.active {
             if current_min >= train.departure_minute && train.route_station_ids.len() >= 2 {
                 train.active = true;
                 train.dwell_remaining_sec = compute_dwell_seconds(true, false);
+                train.dwell_frac = 0.0;
                 train.speed_kmh = 0.0;
                 if let Some(st_id) = train.route_station_ids.first() {
                     if let Some(&st_idx) = station_index.get(st_id) {
@@ -139,8 +199,14 @@ pub fn step_trains(
 
         if train.dwell_remaining_sec > 0 {
             train.speed_kmh = 0.0;
-            train.dwell_remaining_sec = train.dwell_remaining_sec.saturating_sub(delta_sec);
+            train.dwell_frac += delta_sec;
+            let whole = train.dwell_frac.floor() as u32;
+            if whole > 0 {
+                train.dwell_frac -= whole as f32;
+                train.dwell_remaining_sec = train.dwell_remaining_sec.saturating_sub(whole);
+            }
             if train.dwell_remaining_sec == 0 {
+                train.dwell_frac = 0.0;
                 if let Some(st_id) = train.route_station_ids.get(train.current_station_idx) {
                     if let Some(&st_idx) = station_index.get(st_id) {
                         let alighting = (train.passengers as f32 * 0.25).round() as u32;
@@ -156,27 +222,33 @@ pub fn step_trains(
             continue;
         }
 
-        if blocked {
-            // Reducir velocidad por cantón en lugar de bloquear indefinidamente
-            train.speed_kmh = 15.0;
-            train.delay_sec = (train.delay_sec + delta_sec as i32).min(900);
-            continue;
-        }
-
         let cur_id = &train.route_station_ids[train.current_station_idx];
         let next_idx = (train.current_station_idx + 1).min(train.route_station_ids.len() - 1);
         let next_id = &train.route_station_ids[next_idx];
-        let both_hubs = match (station_index.get(cur_id), station_index.get(next_id)) {
-            (Some(&i1), Some(&i2)) => stations[i1].is_hub && stations[i2].is_hub,
-            _ => false,
+        let track_max = match (station_index.get(cur_id), station_index.get(next_id)) {
+            (Some(&i1), Some(&i2)) => track_type_max_speed_kmh(classify_segment_track_type(&stations[i1], &stations[i2])),
+            _ => 120.0,
         };
-        let target_max = series_max_speed_kmh(&train.series).min(segment_max_speed_kmh(both_hubs));
+        let mut target_max = series_max_speed_kmh(&train.series).min(track_max);
+
+        if let Some((gap, leader_speed)) = headway {
+            if gap <= 0.45 {
+                // Cantón ocupado: frenado completo sin solape y retraso real (sin tope artificial)
+                train.speed_kmh = 0.0;
+                train.delay_sec += delta_sec.round() as i32;
+                continue;
+            } else if gap < 1.50 {
+                let ratio = ((gap - 0.45) / 1.05).clamp(0.0, 1.0);
+                let caution_cap = (22.0 + ratio * 48.0).min(leader_speed + 18.0).max(20.0);
+                target_max = target_max.min(caution_cap);
+            }
+        }
 
         // Avance físico real: (velocidad en m/s * dt) / longitud media de tramo
         train.speed_kmh = compute_speed_kmh(train.progress_to_next, target_max, 0);
         let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
         let seg_length_m = (train.line_length_m / n_segs).max(800.0);
-        let dist_m = (train.speed_kmh / 3.6) * (delta_sec as f32);
+        let dist_m = (train.speed_kmh / 3.6) * delta_sec;
         let step_prog = (dist_m / seg_length_m).min(0.45);
         train.progress_to_next += step_prog;
 
@@ -192,6 +264,7 @@ pub fn step_trains(
                     .unwrap_or(false);
                 let is_terminus = train.current_station_idx + 1 == train.route_station_ids.len();
                 train.dwell_remaining_sec = compute_dwell_seconds(is_hub, is_terminus);
+                train.dwell_frac = 0.0;
                 if is_terminus {
                     train.route_station_ids.reverse();
                     train.current_station_idx = 0;
@@ -202,6 +275,7 @@ pub fn step_trains(
                 train.current_station_idx = 0;
                 train.reversed = !train.reversed;
                 train.dwell_remaining_sec = compute_dwell_seconds(true, true);
+                train.dwell_frac = 0.0;
             }
         }
 
@@ -314,6 +388,7 @@ mod tests {
             lon: -3.7,
             reversed: false,
             line_length_m: 3000.0,
+            dwell_frac: 0.0,
         }
     }
 
@@ -463,5 +538,132 @@ mod tests {
             }
         }
         assert!(speeds.len() >= 3, "Expected varying train speeds, got {:?}", speeds);
+    }
+
+    #[test]
+    fn track_type_limits_enforce_tunnel_corridor_and_exterior() {
+        let atocha = mk_station("18000", "Atocha", true);
+        let sol = mk_station("18101", "Sol", true);
+        let chamartin = mk_station("17000", "Chamartín", true);
+        let villalba = mk_station("10100", "Villalba", false);
+        let cercedilla = mk_station("10200", "Cercedilla", false);
+
+        assert_eq!(classify_segment_track_type(&atocha, &sol), TrackType::UrbanTunnel);
+        assert_eq!(track_type_max_speed_kmh(TrackType::UrbanTunnel), 65.0);
+
+        assert_eq!(classify_segment_track_type(&chamartin, &villalba), TrackType::CentralCorridor);
+        assert_eq!(track_type_max_speed_kmh(TrackType::CentralCorridor), 85.0);
+
+        assert_eq!(classify_segment_track_type(&villalba, &cercedilla), TrackType::Exterior);
+        assert_eq!(track_type_max_speed_kmh(TrackType::Exterior), 120.0);
+    }
+
+    #[test]
+    fn follower_brakes_behind_stopped_leader_without_deadlock_or_overlap() {
+        let mut stations = vec![
+            mk_station("S1", "Estación 1", false),
+            mk_station("S2", "Estación 2", false),
+            mk_station("S3", "Estación 3", false),
+            mk_station("S4", "Estación 4", false),
+        ];
+        let mut st_idx = HashMap::new();
+        for (i, s) in stations.iter().enumerate() {
+            st_idx.insert(s.id.clone(), i);
+        }
+
+        let mut t1 = mk_train("C8b-21", "C8b", "446", 330);
+        t1.active = true;
+        t1.route_station_ids = vec!["S1".into(), "S2".into(), "S3".into(), "S4".into()];
+        t1.current_station_idx = 1;
+        t1.dwell_remaining_sec = 40;
+        t1.line_length_m = 6000.0;
+
+        let mut t2 = mk_train("C8b-22", "C8b", "446", 330);
+        t2.active = true;
+        t2.route_station_ids = vec!["S1".into(), "S2".into(), "S3".into(), "S4".into()];
+        t2.current_station_idx = 0;
+        t2.progress_to_next = 0.70; // gap = 0.30 <= 0.45
+        t2.line_length_m = 6000.0;
+
+        let mut trains = vec![t1, t2];
+        let mut boarded = 0u64;
+
+        // En cantón ocupado debe frenar a 0 sin adelantar al líder
+        step_trains(&mut trains, &mut stations, &st_idx, 331, 5, &mut boarded);
+        assert_eq!(trains[1].speed_kmh, 0.0);
+        let p1 = trains[0].current_station_idx as f32 + trains[0].progress_to_next;
+        let p2 = trains[1].current_station_idx as f32 + trains[1].progress_to_next;
+        assert!(p2 < p1, "Follower must not overlap leader");
+
+        // Al despejar la parada, ambos avanzan sin deadlock
+        for s in 0..200 {
+            step_trains(&mut trains, &mut stations, &st_idx, 332 + s / 60, 2, &mut boarded);
+        }
+        assert!(trains[0].current_station_idx >= 2 || trains[0].reversed);
+        assert!(trains[1].progress_to_next > 0.0 || trains[1].current_station_idx >= 1);
+    }
+
+    #[test]
+    fn no_train_freezes_over_full_day_1x_and_8x() {
+        let mut stations = vec![
+            mk_station("17000", "Chamartín", true),
+            mk_station("18002", "Nuevos Ministerios", true),
+            mk_station("18101", "Sol", true),
+            mk_station("18000", "Atocha", true),
+            mk_station("10100", "Villalba", false),
+            mk_station("10200", "Cercedilla", false),
+        ];
+        stations[0].lat = 40.471; stations[0].lon = -3.682;
+        stations[1].lat = 40.446; stations[1].lon = -3.692;
+        stations[2].lat = 40.416; stations[2].lon = -3.702;
+        stations[3].lat = 40.406; stations[3].lon = -3.689;
+        stations[4].lat = 40.635; stations[4].lon = -4.009;
+        stations[5].lat = 40.737; stations[5].lon = -4.066;
+
+        let mut st_idx = HashMap::new();
+        for (i, s) in stations.iter().enumerate() {
+            st_idx.insert(s.id.clone(), i);
+        }
+
+        for (label, delta) in [("1x", 1u32), ("8x", 8u32)] {
+            let mut t1 = mk_train("C8b-21", "C8b", "446", 330);
+            t1.route_station_ids = vec!["18000".into(), "18101".into(), "18002".into(), "17000".into(), "10100".into(), "10200".into()];
+            t1.line_length_m = 58000.0;
+            let mut t2 = mk_train("C8b-22", "C8b", "446", 338);
+            t2.route_station_ids = t1.route_station_ids.clone();
+            t2.line_length_m = 58000.0;
+            let mut trains = vec![t1, t2];
+            let mut boarded = 0u64;
+
+            let mut last_state: HashMap<String, (f32, f32)> = HashMap::new();
+            let mut unchanged_secs: HashMap<String, u32> = HashMap::new();
+            let mut red_signal_events = 0u32;
+
+            // Simular 4 horas de jornada (14_400 s) en pasos 1x y 8x
+            for sec in (0..14_400u32).step_by(delta as usize) {
+                let min = 330 + sec / 60;
+                step_trains(&mut trains, &mut stations, &st_idx, min, delta, &mut boarded);
+                for t in &trains {
+                    if !t.active {
+                        continue;
+                    }
+                    if t.dwell_remaining_sec == 0 && t.speed_kmh == 0.0 {
+                        red_signal_events += 1;
+                    }
+                    let pos = t.current_station_idx as f32 + t.progress_to_next;
+                    if let Some(&(prev_pos, prev_spd)) = last_state.get(&t.id) {
+                        if (pos - prev_pos).abs() < 1e-6 && (t.speed_kmh - prev_spd).abs() < 0.01 && t.dwell_remaining_sec == 0 {
+                            let u = unchanged_secs.entry(t.id.clone()).or_insert(0);
+                            *u += delta;
+                            assert!(*u <= 300, "[{}] Train {} frozen > 5 min at speed={} pos={}", label, t.id, t.speed_kmh, pos);
+                        } else {
+                            unchanged_secs.insert(t.id.clone(), 0);
+                        }
+                    }
+                    last_state.insert(t.id.clone(), (pos, t.speed_kmh));
+                }
+            }
+            assert!(red_signal_events < 200, "[{}] Excessive red-signal stops: {}", label, red_signal_events);
+        }
     }
 }

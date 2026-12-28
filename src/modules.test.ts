@@ -4,6 +4,7 @@ import { getDayNightPalette, getDayPhase } from './real/daynight';
 import { WeatherRenderer } from './real/weather';
 import { lineCorridorOffset, precomputePolyline, interpolateBinary, interpolateBinaryWithHeading, smoothSpeedCurve, SERIES_SPECS } from './real/trains';
 import { fitNetworkBounds, flyToPoint } from './real/camera';
+import { filterMadridVehicles, disabledLiveFeedAdapter } from './real/live-feed';
 
 describe('SoundEngine', () => {
   it('starts muted by default and clamps volume', () => {
@@ -190,5 +191,42 @@ describe('Fase 6 Achievements & Daily Challenge', () => {
     expect(achs[0].description.es.length).toBeGreaterThan(10);
     expect(dailySeedFromDate('2026-12-28')).toBe(dailySeedFromDate('2026-12-28'));
     expect(dailySeedFromDate('2026-12-28')).not.toBe(dailySeedFromDate('2026-12-29'));
+  });
+});
+
+describe('Red real ahora (GTFS-RT design)', () => {
+  it('filters strictly by Madrid tripId/stopId and rejects Sevilla C1-23566', async () => {
+    const madridTrips = new Set(['MADRID_TRIP_1']);
+    const madridStops = new Set(['18000']);
+    const filtered = filterMadridVehicles(
+      [
+        {
+          id: 'VP_C1-23566',
+          tripId: '3061L23566C1',
+          stopId: '50600',
+          label: 'C1-23566-PLATF.(4)',
+          latitude: 37.6612,
+          longitude: -5.531,
+          timestamp: 1798480158,
+          currentStatus: 'INCOMING_AT',
+        },
+        {
+          id: 'VP_C1-MAD',
+          tripId: 'MADRID_TRIP_1',
+          stopId: '18000',
+          label: 'C1-1001',
+          latitude: 40.4066,
+          longitude: -3.6894,
+          timestamp: 1798480160,
+          currentStatus: 'STOPPED_AT',
+        },
+      ],
+      madridTrips,
+      madridStops
+    );
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0].id).toBe('VP_C1-MAD');
+    const res = await disabledLiveFeedAdapter.fetchMadridVehicles(madridTrips, madridStops);
+    expect(res.status).toBe('disabled');
   });
 });

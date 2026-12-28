@@ -50,3 +50,11 @@
 ## 7. UI, i18n ES/EN, logros, reinicio y `?debug=1`
 - **Causa raíz:** `achievements.ts` mostraba títulos genéricos `#1..#50`; `applyI18n()` dejaba sin traducir franja (`Valley`), subtítulo, tabs y botones de Carrera; «Reiniciar carrera» no pedía confirmación ni reseteaba el reloj a `05:30`; y `Toggle Satélite/Relieve` compartía estado visual con el conmutador de vista.
 - **Solución:** 50 logros reales ES/EN con estado desbloqueado/bloqueado, traducción integral en `applyI18n()` y `getTimeBandLabel()`, clase `btn-layer` diferenciada para capas, confirmación + `sim.reset_clock(330)` en «Reiniciar partida», y panel flotante `?debug=1` en tiempo real.
+
+## 8. Fase 1 — Dinámica de trenes (`C8b-21`), tope `900s`, escala `1x` y «Reiniciar partida»
+- **Por qué `C8b-21` parecía congelado a `77 km/h` y `125/900`:**
+  1. `renderTrainPanel()` en `src/main.ts` solo se ejecutaba al hacer clic sobre el tren y **no se refrescaba en `loop()`** mientras la cámara lo seguía (`followTrainIdx`), dejando el inspector congelado con la velocidad y ocupación del instante del clic.
+  2. En `crates/sim-core/src/movement.rs`, cuando `is_blocked_by_headway` devolvía `true`, `step_trains` fijaba `speed_kmh = 15.0` y ejecutaba `continue;` sin avanzar `progress_to_next`, produciendo *deadlocks* entre trenes cercanos.
+- **Tope de retraso `900 s` eliminado:** se sustituyó el bloqueo con `continue` por separación graduada (`0.45 < gap < 1.50` marcha a precaución `20–70 km/h` avanzando; `gap <= 0.45` frenado completo a `0 km/h` sin tope artificial `900 s`). Medido en el test `no_train_freezes_over_full_day_1x_and_8x`: `< 200` paradas por señal roja en 4 h y `0` trenes congelados `> 5 min`.
+- **Escala `1x` realista:** `Math.max(1, Math.round(dt * 12 * speed))` forzaba `1 s` simulado por fotograma (`60x` real en `1x`). Sustituido por `sim.step_f32(dt * 6.0 * speed)` con acumulador continuo `dwell_frac`.
+- **Regresión en «Reiniciar partida»:** `window.confirm()` podía quedar bloqueado/cancelado silenciosamente y `reset_clock()` no reseteaba `reversed`, `stations` ni `total_boarded`. Sustituido por diálogo inline `#career-reset-confirm` y reseteo integral en Rust + JS.

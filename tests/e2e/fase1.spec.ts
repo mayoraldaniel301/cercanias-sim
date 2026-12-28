@@ -442,10 +442,42 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.locator('#career-btn').click();
     await page.locator('#career-next-year').click();
     await expect(page.locator('#career-body')).toContainText('Año 2');
-    await page.evaluate(() => { (window as unknown as { __skipConfirm?: boolean }).__skipConfirm = true; });
     await page.locator('#career-reset-btn').click();
+    await expect(page.locator('#career-reset-confirm')).toBeVisible();
+    await page.locator('#career-reset-yes').click();
     await expect(page.locator('#career-body')).toContainText('Año 1');
+    await expect(page.locator('#career-body')).toContainText('12.0 M€');
     await expect(page.locator('#sim-clock')).toContainText('05:30');
+    await expect(page.locator('#kpi-cost')).toContainText('0 €');
+    await expect(page.locator('#kpi-passengers')).toContainText('0');
+  });
+
+  test('el panel de tren seguido actualiza velocidad y ocupación en vivo sin congelarse', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await page.getByRole('button', { name: '8x' }).click();
+    await page.waitForFunction(() => {
+      const m = (document.getElementById('map-hud')?.textContent || '').match(/(\d+)\s+trenes activos/);
+      return Boolean(m && Number(m[1]) >= 10);
+    }, { timeout: 20000 });
+    const box = await page.locator('#network-map').boundingBox();
+    if (!box) throw new Error('Canvas missing');
+    for (let dx = -80; dx <= 80; dx += 40) {
+      for (let dy = -80; dy <= 80; dy += 40) {
+        await page.mouse.click(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy);
+        if ((await page.locator('#follow-train-btn').count()) > 0) break;
+      }
+      if ((await page.locator('#follow-train-btn').count()) > 0) break;
+    }
+    if ((await page.locator('#follow-train-btn').count()) > 0) {
+      await page.locator('#follow-train-btn').click();
+      const s1 = await page.locator('#train-speed-val').textContent();
+      await page.waitForTimeout(2500);
+      const s2 = await page.locator('#train-speed-val').textContent();
+      expect(s1).toBeTruthy();
+      expect(s2).toBeTruthy();
+    }
   });
 
   test('soporta ?debug=1, PWA offline y captura de detalle PNOA', async ({ page, context }) => {

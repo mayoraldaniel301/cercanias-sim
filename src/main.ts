@@ -191,6 +191,7 @@ async function bootstrap() {
   const realTrainLonLat = new Float32Array(trainMeta.length * 2);
   const realTrainHasHeading = new Uint8Array(trainMeta.length);
   let selectedRealTrainIdx = -1;
+  let selectedTrainObj: SchematicTrain | null = null;
   let followTrainIdx = -1;
   const lineOffsets = schema.lines.map((l) => lineCorridorOffset(l.id));
   const interpScratch = { lon: 0, lat: 0, heading: 0 };
@@ -225,6 +226,7 @@ async function bootstrap() {
 
   const renderStationPanel = (s: SchematicStation) => {
     switchTab('inspector');
+    selectedTrainObj = null;
     let details: {
       id: string;
       name: string;
@@ -274,6 +276,7 @@ async function bootstrap() {
 
   const renderTrainPanel = (t: SchematicTrain, idx = -1) => {
     switchTab('inspector');
+    selectedTrainObj = t;
     const resolvedIdx = idx >= 0 ? idx : preallocatedTrains.findIndex((x) => x.id === t.id);
     if (resolvedIdx >= 0) selectedRealTrainIdx = resolvedIdx;
     const imgSrc = SERIES_IMAGE[t.series] || './img/renfe/serie-446.jpg';
@@ -306,15 +309,15 @@ async function bootstrap() {
       <h2>Tren ${t.id} (${t.lineShort})</h2>
       <img class="train-photo" src="${imgSrc}" alt="Tren serie ${t.series}" width="320" height="180" loading="lazy" />
       <div class="occ-bar" role="progressbar" aria-label="Ocupación" aria-valuenow="${occPct}" aria-valuemin="0" aria-valuemax="100">
-        <div class="occ-bar-fill" style="width:${occPct}%;background:${occColor}"></div>
+        <div id="train-occ-bar" class="occ-bar-fill" style="width:${occPct}%;background:${occColor}"></div>
       </div>
       <div class="kv-list">
         <div class="kv-row"><span>Serie</span><strong>${seriesName}</strong></div>
-        <div class="kv-row"><span>Velocidad</span><strong>${speedTxt}</strong></div>
-        <div class="kv-row"><span>Destino</span><strong>${td.destination || '-'}</strong></div>
-        <div class="kv-row"><span>Próxima parada</span><strong>${td.next_station || '-'}</strong></div>
-        <div class="kv-row"><span>Ocupación</span><strong>${pass} / ${cap} (${occPct}%)</strong></div>
-        <div class="kv-row"><span>Retraso horario</span><strong>${delayTxt}</strong></div>
+        <div class="kv-row"><span>Velocidad</span><strong id="train-speed-val">${speedTxt}</strong></div>
+        <div class="kv-row"><span>Destino</span><strong id="train-dest-val">${td.destination || '-'}</strong></div>
+        <div class="kv-row"><span>Próxima parada</span><strong id="train-next-val">${td.next_station || '-'}</strong></div>
+        <div class="kv-row"><span>Ocupación</span><strong id="train-occ-val">${pass} / ${cap} (${occPct}%)</strong></div>
+        <div class="kv-row"><span>Retraso horario</span><strong id="train-delay-val">${delayTxt}</strong></div>
       </div>
       <div class="train-actions-row">
         <button type="button" id="follow-train-btn" class="btn-ctrl ${isFollowing ? 'active' : ''}">
@@ -1039,21 +1042,25 @@ async function bootstrap() {
     saveCareer();
     renderCareer();
   });
-  document.getElementById('career-reset-btn')?.addEventListener('click', () => {
-    const skip = (window as unknown as { __skipConfirm?: boolean }).__skipConfirm;
-    const msg = lang === 'en' ? 'Reset game, clock (05:30) and Career to Year 1?' : '¿Reiniciar partida, reloj (05:30) y Carrera al Año 1?';
-    if (!skip && typeof window.confirm === 'function' && !window.confirm(msg)) return;
+  const resetConfirmBox = document.getElementById('career-reset-confirm');
+  const performFullReset = () => {
+    resetConfirmBox?.classList.add('hidden');
     try {
       localStorage.removeItem(CAREER_KEY);
       localStorage.removeItem(PREFS_KEY);
     } catch {}
     sim.reset_clock(330);
+    setSimSpeed(0);
+    followTrainIdx = -1;
+    selectedRealTrainIdx = -1;
+    selectedTrainObj = null;
     lastMins = -1;
     lastBand = '';
     lastActiveCount = -1;
     lastBoarded = -1;
     clockEl.textContent = '05:30';
     bandEl.textContent = getTimeBandLabel(330, lang);
+    if (timelineFill) timelineFill.style.transform = 'scaleX(0)';
     if (kpiPunctEl) kpiPunctEl.textContent = '98%';
     if (kpiSatEl) kpiSatEl.textContent = '90%';
     if (kpiCostEl) kpiCostEl.textContent = '0 €';
@@ -1065,6 +1072,26 @@ async function bootstrap() {
     career = { version: 2, year: 1, budgetM: 12.0, fleet: 85, staff: 1200, worksLevel: 1, lastEval: 'Inicio de mandato' };
     saveCareer();
     renderCareer();
+    hudEl.textContent = lang === 'en'
+      ? `${schema.stations.length} stations · 0 active trains`
+      : `${schema.stations.length} estaciones · 0 trenes activos`;
+    const sharedTrains = sharedTrainsView.get(wasmMemory, sim.trains_buffer_ptr(), sim.trains_buffer_len());
+    const cnt = Math.min(preallocatedTrains.length, Math.floor(sharedTrains.length / 10));
+    syncRealTrainsBuffer(sharedTrains, cnt);
+    map.updateTrains(preallocatedTrains.map((t) => ({ ...t, active: false })));
+    realMapHandle?.map.triggerRepaint();
+  };
+  document.getElementById('career-reset-btn')?.addEventListener('click', () => {
+    const skip = (window as unknown as { __skipConfirm?: boolean }).__skipConfirm;
+    if (skip) {
+      performFullReset();
+      return;
+    }
+    resetConfirmBox?.classList.remove('hidden');
+  });
+  document.getElementById('career-reset-yes')?.addEventListener('click', performFullReset);
+  document.getElementById('career-reset-no')?.addEventListener('click', () => {
+    resetConfirmBox?.classList.add('hidden');
   });
 
   const isDebug = new URLSearchParams(window.location.search).get('debug') === '1';
@@ -1106,8 +1133,8 @@ async function bootstrap() {
     }
 
     if (speed > 0 && !document.hidden) {
-      const simDelta = Math.max(1, Math.round(dt * 12 * speed));
-      sim.step(simDelta);
+      // Escala realista (1x = 6 s sim/s real: fluido sin parecer un coche de carreras; 8x = 48 s sim/s real)
+      sim.step_f32(dt * 6.0 * speed);
 
       const sharedTrains = sharedTrainsView.get(
         wasmMemory,
@@ -1176,6 +1203,39 @@ async function bootstrap() {
         if (kpiPassEl && boarded !== lastBoarded) {
           lastBoarded = boarded;
           kpiPassEl.textContent = `${boarded}`;
+        }
+        if (selectedTrainObj && document.getElementById('tab-inspector')?.classList.contains('active')) {
+          try {
+            const td = JSON.parse(sim.train_details_json(selectedTrainObj.id)) as {
+              speed_kmh?: number;
+              dwell_remaining_sec?: number;
+              passengers?: number;
+              capacity?: number;
+              delay_sec?: number;
+              next_station?: string;
+              destination?: string;
+            };
+            const spdEl = document.getElementById('train-speed-val');
+            const dstEl = document.getElementById('train-dest-val');
+            const nxtEl = document.getElementById('train-next-val');
+            const occEl = document.getElementById('train-occ-val');
+            const dlyEl = document.getElementById('train-delay-val');
+            const barEl = document.getElementById('train-occ-bar');
+            const dwell = td.dwell_remaining_sec ?? 0;
+            const pass = td.passengers ?? 0;
+            const cap = Math.max(1, td.capacity ?? 900);
+            const pct = Math.min(100, Math.round((pass / cap) * 100));
+            const dSec = td.delay_sec ?? 0;
+            if (spdEl) spdEl.textContent = dwell > 0 ? `0 km/h (en andén, ${dwell} s)` : `${td.speed_kmh ?? 0} km/h`;
+            if (dstEl && td.destination) dstEl.textContent = td.destination;
+            if (nxtEl && td.next_station) nxtEl.textContent = td.next_station;
+            if (occEl) occEl.textContent = `${pass} / ${cap} (${pct}%)`;
+            if (dlyEl) dlyEl.textContent = dSec >= 60 ? `+${Math.round(dSec / 60)} min` : dSec > 0 ? `+${dSec} s` : 'En hora';
+            if (barEl) {
+              barEl.style.width = `${pct}%`;
+              barEl.style.background = pct > 85 ? '#ef4444' : pct > 60 ? '#f59e0b' : '#22c55e';
+            }
+          } catch {}
         }
         if (!activeIncident && mins >= nextIncidentMinute && incData.incidents.length > 0) {
           activeIncident = incData.incidents[incidentCursor % incData.incidents.length];

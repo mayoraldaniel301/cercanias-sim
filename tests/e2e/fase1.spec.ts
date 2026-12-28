@@ -118,4 +118,17 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     expect(diag.renderedCount).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
+
+  test('sin desbordamiento horizontal en 360, 390, 768, 1280, 1440, 1616 y 1920 px', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    for (const w of [360, 390, 768, 1280, 1440, 1616, 1920]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const { scrollW, clientW } = await page.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+      }));
+      expect(scrollW, `width ${w}`).toBeLessThanOrEqual(clientW);
+    }
+  });
 });

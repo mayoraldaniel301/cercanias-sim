@@ -61,6 +61,27 @@ export function buildPmtilesStyle(theme: 'light' | 'dark') {
         paint: { 'background-color': isDark ? '#0b1120' : '#f1f5f9' },
       },
       {
+        id: 'water-reg',
+        type: 'fill' as const,
+        source: 'protomaps-regional',
+        'source-layer': 'water',
+        paint: { 'fill-color': isDark ? '#082f49' : '#7dd3fc' },
+      },
+      {
+        id: 'landuse-park-reg',
+        type: 'fill' as const,
+        source: 'protomaps-regional',
+        'source-layer': 'landuse',
+        paint: { 'fill-color': isDark ? '#064e3b' : '#bbf7d0', 'fill-opacity': 0.55 },
+      },
+      {
+        id: 'roads-minor-reg',
+        type: 'line' as const,
+        source: 'protomaps-regional',
+        'source-layer': 'roads',
+        paint: { 'line-color': isDark ? '#1e293b' : '#cbd5e1', 'line-width': 0.8 },
+      },
+      {
         id: 'water',
         type: 'fill' as const,
         source: 'protomaps',

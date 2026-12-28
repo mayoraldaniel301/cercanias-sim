@@ -243,6 +243,8 @@ async function bootstrap() {
   let realMapLoaded = false;
   let realMapInstance: unknown = null;
   let updateRealTrainsFn: ((m: unknown, t: Array<{ id: string; lineShort: string; color: string; lon: number; lat: number; active: boolean }>) => void) | null = null;
+  let realPolylines = new Map<string, Array<[number, number]>>();
+  let interpolateFn: ((coords: Array<[number, number]>, t: number) => [number, number]) | null = null;
 
   viewSchBtn?.addEventListener('click', () => {
     realMapEl?.classList.add('hidden');
@@ -258,10 +260,18 @@ async function bootstrap() {
     viewSchBtn?.classList.remove('active');
     if (!realMapLoaded && realMapEl) {
       realMapLoaded = true;
-      const [netRes, { mountRealMap, updateRealTrains }] = await Promise.all([
+      const [netRes, viasRes, { mountRealMap, updateRealTrains, interpolateOnPolyline }] = await Promise.all([
         fetch('./data/red-madrid.json'),
+        fetch('./data/vias-madrid.geojson'),
         import('./real-map'),
       ]);
+      const viasData = await viasRes.json();
+      for (const f of viasData.features || []) {
+        if (f.properties?.shortName && f.geometry?.coordinates) {
+          realPolylines.set(f.properties.shortName, f.geometry.coordinates);
+        }
+      }
+      interpolateFn = interpolateOnPolyline;
       updateRealTrainsFn = updateRealTrains;
       const netData = await netRes.json();
       const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -456,17 +466,15 @@ async function bootstrap() {
       }
 
       map.updateTrains(trainsView, waitingMap);
-      if (realMapInstance && updateRealTrainsFn && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) {
+      if (realMapInstance && updateRealTrainsFn && interpolateFn && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) {
+        const phase = ((mins - 330) % 60) / 60;
         updateRealTrainsFn(
           realMapInstance,
-          trainsView.map((t) => ({
-            id: t.id,
-            lineShort: t.lineShort,
-            color: t.color,
-            lon: -3.7038 + ((t.x - 600) / 1200) * 0.4,
-            lat: 40.4168 - ((t.y - 400) / 800) * 0.3,
-            active: t.active,
-          }))
+          trainsView.map((t, idx) => {
+            const poly = realPolylines.get(t.lineShort) || [];
+            const [lon, lat] = interpolateFn!(poly, (phase + idx * 0.13) % 1);
+            return { id: t.id, lineShort: t.lineShort, color: t.color, lon, lat, active: t.active };
+          })
         );
       }
     }

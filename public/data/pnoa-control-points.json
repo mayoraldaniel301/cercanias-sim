@@ -1,0 +1,24 @@
+{
+  "source": "PNOA Máxima Actualidad (IGN España WMTS EPSG:3857) — 18 puntos de control en ejes de vía y cabeceras de andén",
+  "capturedAt": "2026-12-28",
+  "controlPoints": [
+    { "id": "CP-01", "zone": "Chamartín", "type": "Cabecera norte andenes Cercanías", "line": "C1", "lon": -3.682262, "lat": 40.472057 },
+    { "id": "CP-02", "zone": "Chamartín", "type": "Centro andenes vía 5-8", "line": "C4", "lon": -3.682262, "lat": 40.472057 },
+    { "id": "CP-03", "zone": "Nuevos Ministerios", "type": "Eje túnel bajo Castellana", "line": "C2", "lon": -3.691965, "lat": 40.445010 },
+    { "id": "CP-04", "zone": "Recoletos", "type": "Eje túnel Paseo de Recoletos", "line": "C2", "lon": -3.691704, "lat": 40.422496 },
+    { "id": "CP-05", "zone": "Sol", "type": "Pozo estación túnel Sol", "line": "C3", "lon": -3.702211, "lat": 40.417834 },
+    { "id": "CP-06", "zone": "Atocha", "type": "Haz central vías Cercanías", "line": "C4", "lon": -3.688766, "lat": 40.405969 },
+    { "id": "CP-07", "zone": "Atocha", "type": "Salida sur haz túnel C5", "line": "C5", "lon": -3.688766, "lat": 40.405969 },
+    { "id": "CP-08", "zone": "Méndez Álvaro", "type": "Andén nivel inferior C5", "line": "C5", "lon": -3.678593, "lat": 40.395603 },
+    { "id": "CP-09", "zone": "Méndez Álvaro", "type": "Vía paso superior Pasillo Verde", "line": "C10", "lon": -3.678593, "lat": 40.395603 },
+    { "id": "CP-10", "zone": "Delicias", "type": "Trinchera ferroviaria Pasillo Verde", "line": "C10", "lon": -3.691754, "lat": 40.399892 },
+    { "id": "CP-11", "zone": "Pirámides", "type": "Estación Paseo Imperial", "line": "C10", "lon": -3.711976, "lat": 40.402956 },
+    { "id": "CP-12", "zone": "Príncipe Pío", "type": "Cabecera andenes Cercanías", "line": "C10", "lon": -3.719032, "lat": 40.421599 },
+    { "id": "CP-13", "zone": "Embajadores", "type": "Eje túnel C5 bajo Glorieta", "line": "C5", "lon": -3.702894, "lat": 40.405225 },
+    { "id": "CP-14", "zone": "Vallecas", "type": "Trinchera Sierra de Guadalupe", "line": "C2", "lon": -3.624785, "lat": 40.382058 },
+    { "id": "CP-15", "zone": "El Pozo", "type": "Andén paralelo Av. Entrevías", "line": "C2", "lon": -3.656095, "lat": 40.376166 },
+    { "id": "CP-16", "zone": "Majadahonda", "type": "Eje vías estación C10/C7", "line": "C10", "lon": -3.845970, "lat": 40.474339 },
+    { "id": "CP-17", "zone": "Las Rozas", "type": "Bifurcación C10 / C8", "line": "C10", "lon": -3.867936, "lat": 40.494294 },
+    { "id": "CP-18", "zone": "Villalba", "type": "Cabecera andenes C8/C10", "line": "C8a", "lon": -4.008153, "lat": 40.626382 }
+  ]
+}

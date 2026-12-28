@@ -738,6 +738,7 @@ async function bootstrap() {
 
   let lastTime = performance.now();
   let lastDomUpdate = 0;
+  let lastRealRepaint = 0;
   let lastMins = -1;
   let lastBand = '';
   let lastPhase = '';
@@ -832,8 +833,9 @@ async function bootstrap() {
         map.updateTrains(preallocatedTrains);
       }
       if (realMapHandle && realMapEl && !realMapEl.classList.contains('hidden')) {
-        syncRealTrainsBuffer(mins, sharedTrains, count);
-        if (activeCount > 0) {
+        if (activeCount > 0 && now - lastRealRepaint >= 32) {
+          lastRealRepaint = now;
+          syncRealTrainsBuffer(mins, sharedTrains, count);
           realMapHandle.map.triggerRepaint();
         }
       }

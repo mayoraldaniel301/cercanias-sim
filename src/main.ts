@@ -74,12 +74,13 @@ function badgeTextColor(hex: string): string {
   return (r * 299 + g * 587 + b * 114) / 1000 > 130 ? '#0f172a' : '#ffffff';
 }
 
-export function getTimeBandLabel(minutes: number): string {
-  if (minutes < 420) return 'Madrugada';
-  if (minutes < 570) return 'Punta mañana';
-  if (minutes < 1050) return 'Valle';
-  if (minutes < 1230) return 'Punta tarde';
-  return 'Noche';
+export function getTimeBandLabel(minutes: number, lang: 'es' | 'en' = 'es'): string {
+  const en = lang === 'en';
+  if (minutes < 420) return en ? 'Early morning' : 'Madrugada';
+  if (minutes < 570) return en ? 'Morning peak' : 'Punta mañana';
+  if (minutes < 1050) return en ? 'Midday valley' : 'Valle';
+  if (minutes < 1230) return en ? 'Evening peak' : 'Punta tarde';
+  return en ? 'Night' : 'Noche';
 }
 
 export { getDayPhase };
@@ -400,6 +401,7 @@ async function bootstrap() {
     }
   })();
   let lang: 'es' | 'en' = prefs.lang === 'en' ? 'en' : 'es';
+  let lastActiveCount = -1;
   if (prefs.theme === 'light' || prefs.theme === 'dark') {
     document.documentElement.setAttribute('data-theme', prefs.theme);
   }
@@ -421,7 +423,9 @@ async function bootstrap() {
       const el = document.querySelector(sel);
       if (el) el.textContent = txt;
     };
+    set('.subtitle', t ? 'Operations Center · Madrid' : 'Centro de Operaciones · Madrid');
     set('[data-speed="0"]', t ? 'Pause' : 'Pausa');
+    set('#theme-toggle', t ? 'Theme' : 'Tema');
     set('#scenarios-btn', t ? 'Scenarios' : 'Escenarios');
     set('#achievements-btn', t ? 'Achievements (50)' : 'Logros (50)');
     set('#finish-day-btn', t ? 'End day' : 'Fin jornada');
@@ -434,12 +438,21 @@ async function bootstrap() {
     set('[data-tab="inspector"]', t ? 'Station/Train' : 'Estación/Tren');
     set('[data-tab="lines"]', t ? 'Lines' : 'Líneas');
     set('[data-tab="career"]', t ? 'Career' : 'Carrera');
+    set('#career-buy-train', t ? 'Buy train (4.5 M€)' : 'Comprar tren (4.5 M€)');
+    set('#career-works', t ? 'Track works (3.0 M€)' : 'Obras vía (3.0 M€)');
+    set('#career-next-year', t ? 'Advance 1 year' : 'Avanzar 1 año');
     set('#career-reset-btn', t ? 'Reset game' : 'Reiniciar partida');
     const kpiLabels = document.querySelectorAll('.kpi-label');
     const kpiTexts = t ? ['Punctuality', 'Satisfaction', 'Cost', 'Passengers'] : ['Puntualidad', 'Satisfacción', 'Coste', 'Viajeros'];
     kpiLabels.forEach((el, idx) => {
       if (kpiTexts[idx]) el.textContent = kpiTexts[idx];
     });
+    bandEl.textContent = getTimeBandLabel(sim.sim_time_minutes(), lang);
+    if (lastActiveCount >= 0) {
+      hudEl.textContent = t
+        ? `${schema.stations.length} stations · ${lastActiveCount} active trains`
+        : `${schema.stations.length} estaciones · ${lastActiveCount} trenes activos`;
+    }
   };
   applyI18n();
 
@@ -713,11 +726,15 @@ async function bootstrap() {
         realMapHandle.map.once('load', () => {
           if (satOn) toggleRealLayerFn?.(realMapHandle?.map, 'ign-pnoa-layer', true);
           if (reliefOn) toggleRealLayerFn?.(realMapHandle?.map, 'hillshade-layer', true);
-          // Carga diferida de alta resolución (23.263 vértices) sin bloquear el primer pintado
+          // Carga diferida de alta resolución (23.263 vértices + tramos túnel) sin bloquear el primer pintado
           const loadHighDetail = async () => {
             try {
-              const res = await fetch('./data/vias-madrid.geojson');
-              const highData = (await res.json()) as GeoJSON.FeatureCollection;
+              const [resTracks, resRender] = await Promise.all([
+                fetch('./data/vias-madrid.geojson'),
+                fetch('./data/vias-madrid-render.geojson'),
+              ]);
+              const highData = (await resTracks.json()) as GeoJSON.FeatureCollection;
+              const renderData = (await resRender.json()) as GeoJSON.FeatureCollection;
               const hiMap = new Map<string, PrecomputedPolyline>();
               for (const f of highData.features || []) {
                 const sn = (f.properties as { shortName?: string } | null)?.shortName;
@@ -727,7 +744,7 @@ async function bootstrap() {
               }
               realPolylinesByLine = schema.lines.map((l) => hiMap.get(l.id) ?? precomputePolyline([]));
               const src = realMapHandle?.map.getSource('cercanias-lines') as { setData?: (d: unknown) => void } | undefined;
-              src?.setData?.(highData);
+              src?.setData?.(renderData);
             } catch {}
             loadingBadge?.classList.add('hidden');
           };
@@ -747,6 +764,9 @@ async function bootstrap() {
   document.getElementById('toggle-sat')?.addEventListener('click', (e) => {
     satOn = !satOn;
     (e.currentTarget as HTMLButtonElement).classList.toggle('active', satOn);
+    if (satOn && realMapEl?.classList.contains('hidden')) {
+      viewRealBtn?.click();
+    }
     if (realMapHandle && toggleRealLayerFn) {
       toggleRealLayerFn(realMapHandle.map, 'ign-pnoa-layer', satOn);
     }
@@ -755,6 +775,9 @@ async function bootstrap() {
   document.getElementById('toggle-relief')?.addEventListener('click', (e) => {
     reliefOn = !reliefOn;
     (e.currentTarget as HTMLButtonElement).classList.toggle('active', reliefOn);
+    if (reliefOn && realMapEl?.classList.contains('hidden')) {
+      viewRealBtn?.click();
+    }
     if (realMapHandle && toggleRealLayerFn) {
       toggleRealLayerFn(realMapHandle.map, 'hillshade-layer', reliefOn);
     }
@@ -846,14 +869,27 @@ async function bootstrap() {
     renderIncident();
   });
 
+  let activeScenarioId: string | null = null;
   const achModal = document.getElementById('achievements-modal') as HTMLDialogElement | null;
   const achBody = document.getElementById('achievements-body');
   document.getElementById('achievements-btn')?.addEventListener('click', async () => {
     if (!achModal || !achBody) return;
     const { generate50Achievements } = await import('./game/achievements');
     const list = generate50Achievements();
+    const snap = JSON.parse(sim.snapshot_json());
+    const stats = {
+      boarded: Number(snap.total_boarded || 0),
+      incidents: Number(snap.incidents_resolved || 0),
+      year: Number(career.year || 1),
+    };
     achBody.innerHTML = list
-      .map((a) => `<div class="kv-row"><span>${a.title[lang]}</span><strong>${a.metric} ≥ ${a.threshold}</strong></div>`)
+      .map((a) => {
+        const unlocked = stats[a.metric] >= a.threshold;
+        const badge = unlocked
+          ? lang === 'en' ? 'Unlocked ✓' : 'Desbloqueado ✓'
+          : lang === 'en' ? 'Locked' : 'Bloqueado';
+        return `<div class="kv-row"><div><strong>${a.title[lang]}</strong><div class="muted" style="font-size:11px">${a.description[lang]}</div></div><strong>${badge}</strong></div>`;
+      })
       .join('');
     if (typeof achModal.showModal === 'function') achModal.showModal();
   });
@@ -894,10 +930,12 @@ async function bootstrap() {
             bannerEl.classList.remove('hidden');
           }
         } else if (val.startsWith('colapso_atocha')) {
+          activeScenarioId = 'colapso_atocha';
           sim.trigger_atocha_collapse();
           const snapKpi = JSON.parse(sim.snapshot_json());
           if (kpiPunctEl) kpiPunctEl.textContent = `${Number(snapKpi.punctuality_pct).toFixed(0)}%`;
           if (kpiSatEl) kpiSatEl.textContent = `${Number(snapKpi.satisfaction_pct).toFixed(0)}%`;
+          if (kpiCostEl) kpiCostEl.textContent = `${snapKpi.cost_eur} €`;
           activeIncident = incData.incidents.find((i) => i.severity === 'alta') || incData.incidents[0] || null;
           renderIncident();
           switchTab('incidents');
@@ -919,12 +957,20 @@ async function bootstrap() {
   document.getElementById('finish-day-btn')?.addEventListener('click', () => {
     if (!summaryModal || !summaryBody) return;
     const snap = JSON.parse(sim.snapshot_json());
+    const punct = Number(snap.punctuality_pct);
+    const scenarioResult =
+      activeScenarioId === 'colapso_atocha'
+        ? punct >= 80
+          ? `<div class="kv-row"><span>${lang === 'en' ? 'Scenario result' : 'Resultado escenario'}</span><strong>${lang === 'en' ? 'Success (punctuality ≥ 80%)' : 'Superado (puntualidad ≥ 80%)'}</strong></div>`
+          : `<div class="kv-row"><span>${lang === 'en' ? 'Scenario result' : 'Resultado escenario'}</span><strong>${lang === 'en' ? 'Failed (< 80%)' : 'No superado (< 80%)'}</strong></div>`
+        : '';
     summaryBody.innerHTML = `
       <div class="kv-list">
-        <div class="kv-row"><span>Viajeros transportados</span><strong>${snap.total_boarded}</strong></div>
-        <div class="kv-row"><span>Puntualidad</span><strong>${Number(snap.punctuality_pct).toFixed(1)}%</strong></div>
-        <div class="kv-row"><span>Satisfacción</span><strong>${Number(snap.satisfaction_pct).toFixed(1)}%</strong></div>
-        <div class="kv-row"><span>Coste operativo</span><strong>${snap.cost_eur} €</strong></div>
+        <div class="kv-row"><span>${lang === 'en' ? 'Passengers carried' : 'Viajeros transportados'}</span><strong>${snap.total_boarded}</strong></div>
+        <div class="kv-row"><span>${lang === 'en' ? 'Punctuality' : 'Puntualidad'}</span><strong>${punct.toFixed(1)}%</strong></div>
+        <div class="kv-row"><span>${lang === 'en' ? 'Satisfaction' : 'Satisfacción'}</span><strong>${Number(snap.satisfaction_pct).toFixed(1)}%</strong></div>
+        <div class="kv-row"><span>${lang === 'en' ? 'Operating cost' : 'Coste operativo'}</span><strong>${snap.cost_eur} €</strong></div>
+        ${scenarioResult}
       </div>
     `;
     if (typeof summaryModal.showModal === 'function') summaryModal.showModal();
@@ -994,14 +1040,38 @@ async function bootstrap() {
     renderCareer();
   });
   document.getElementById('career-reset-btn')?.addEventListener('click', () => {
+    const skip = (window as unknown as { __skipConfirm?: boolean }).__skipConfirm;
+    const msg = lang === 'en' ? 'Reset game, clock (05:30) and Career to Year 1?' : '¿Reiniciar partida, reloj (05:30) y Carrera al Año 1?';
+    if (!skip && typeof window.confirm === 'function' && !window.confirm(msg)) return;
     try {
       localStorage.removeItem(CAREER_KEY);
       localStorage.removeItem(PREFS_KEY);
     } catch {}
+    sim.reset_clock(330);
+    lastMins = -1;
+    lastBand = '';
+    lastActiveCount = -1;
+    lastBoarded = -1;
+    clockEl.textContent = '05:30';
+    bandEl.textContent = getTimeBandLabel(330, lang);
+    if (kpiPunctEl) kpiPunctEl.textContent = '98%';
+    if (kpiSatEl) kpiSatEl.textContent = '90%';
+    if (kpiCostEl) kpiCostEl.textContent = '0 €';
+    if (kpiPassEl) kpiPassEl.textContent = '0';
+    activeIncident = null;
+    activeScenarioId = null;
+    document.getElementById('scenario-banner')?.classList.add('hidden');
+    renderIncident();
     career = { version: 2, year: 1, budgetM: 12.0, fleet: 85, staff: 1200, worksLevel: 1, lastEval: 'Inicio de mandato' };
     saveCareer();
     renderCareer();
   });
+
+  const isDebug = new URLSearchParams(window.location.search).get('debug') === '1';
+  const debugOverlay = document.getElementById('debug-overlay');
+  if (isDebug && debugOverlay) debugOverlay.classList.remove('hidden');
+  const debugFpsSamples: number[] = [];
+  let lastDebugPrint = 0;
 
   let lastTime = performance.now();
   let lastDomUpdate = 0;
@@ -1009,15 +1079,31 @@ async function bootstrap() {
   let lastMins = -1;
   let lastBand = '';
   let lastPhase = '';
-  let lastActiveCount = -1;
   let lastBoarded = -1;
   let rafStarted = false;
   const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   const loop = (now: number) => {
     // Tope de dt para evitar saltos tras volver de pestaña en segundo plano
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    const rawDtMs = now - lastTime;
+    const dt = Math.min(0.05, rawDtMs / 1000);
     lastTime = now;
+
+    if (isDebug && debugOverlay && rawDtMs > 0 && rawDtMs < 500) {
+      debugFpsSamples.push(1000 / rawDtMs);
+      if (debugFpsSamples.length > 60) debugFpsSamples.shift();
+      if (now - lastDebugPrint >= 500 && debugFpsSamples.length > 0) {
+        lastDebugPrint = now;
+        const avg = debugFpsSamples.reduce((a, b) => a + b, 0) / debugFpsSamples.length;
+        const sorted = [...debugFpsSamples].sort((a, b) => a - b);
+        const p5 = sorted[Math.floor(sorted.length * 0.05)] ?? avg;
+        const drawn = realMapHandle && !realMapEl?.classList.contains('hidden')
+          ? realMapHandle.trainLayer.getRenderedCount()
+          : preallocatedTrains.filter((t) => t.active).length;
+        const netReqs = performance.getEntriesByType('resource').length;
+        debugOverlay.textContent = `FPS ${avg.toFixed(1)} (p5 ${p5.toFixed(1)}) · Trenes ${drawn} · Red ${netReqs} req`;
+      }
+    }
 
     if (speed > 0 && !document.hidden) {
       const simDelta = Math.max(1, Math.round(dt * 12 * speed));
@@ -1063,7 +1149,7 @@ async function bootstrap() {
         if (mins !== lastMins) {
           lastMins = mins;
           clockEl.textContent = formatMinutes(mins);
-          const band = getTimeBandLabel(mins);
+          const band = getTimeBandLabel(mins, lang);
           if (band !== lastBand) {
             lastBand = band;
             bandEl.textContent = band;
@@ -1082,7 +1168,9 @@ async function bootstrap() {
         }
         if (activeCount !== lastActiveCount) {
           lastActiveCount = activeCount;
-          hudEl.textContent = `${schema.stations.length} estaciones · ${activeCount} trenes activos`;
+          hudEl.textContent = lang === 'en'
+            ? `${schema.stations.length} stations · ${activeCount} active trains`
+            : `${schema.stations.length} estaciones · ${activeCount} trenes activos`;
         }
         const boarded = Number(sim.total_boarded());
         if (kpiPassEl && boarded !== lastBoarded) {

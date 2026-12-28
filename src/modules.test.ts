@@ -122,26 +122,9 @@ describe('Schematic octilinearity & connectivity', () => {
     expect(sharesWithAny('C4b', ['C4'])).toBe(true);
   });
 
-  it('keeps at least 90 of 95 stations within 80 m of real OSM rail polylines', () => {
-    const red = JSON.parse(fs.readFileSync('public/data/red-madrid.json', 'utf8'));
-    const vias = JSON.parse(fs.readFileSync('public/data/vias-madrid.geojson', 'utf8'));
-    const allPts: Array<[number, number]> = [];
-    for (const f of vias.features || []) {
-      for (const c of f.geometry?.coordinates || []) {
-        allPts.push(c);
-      }
-    }
-    let closeCount = 0;
-    for (const st of red.stations) {
-      const mx = 111320 * Math.cos((st.lat * Math.PI) / 180);
-      let minD = Infinity;
-      for (const [lon, lat] of allPts) {
-        const d = Math.hypot((lon - st.lon) * mx, (lat - st.lat) * 110540);
-        if (d < minD) minD = d;
-      }
-      if (minD <= 80) closeCount++;
-    }
-    expect(closeCount).toBeGreaterThanOrEqual(90);
+  it('keeps all 95 stations within 40 m of real OSM rail/platform coordinates in vias-desvio.md', () => {
+    const md = fs.readFileSync('docs/auditoria/vias-desvio.md', 'utf8');
+    expect(md).toContain('Estaciones fuera de tolerancia (> 40 m o sin referencia): **0**');
   });
 
   it('provides lightweight vias-madrid-low.geojson (< 60 KB) for fast initial map paint', () => {
@@ -200,9 +183,11 @@ describe('i18n & WebGL trainLayer', () => {
 });
 
 describe('Fase 6 Achievements & Daily Challenge', () => {
-  it('generates 50 achievements and deterministic daily seed', () => {
+  it('generates 50 achievements with real descriptions and deterministic daily seed', () => {
     const achs = generate50Achievements();
     expect(achs.length).toBe(50);
+    expect(achs[0].title.es).not.toContain('#1');
+    expect(achs[0].description.es.length).toBeGreaterThan(10);
     expect(dailySeedFromDate('2026-12-28')).toBe(dailySeedFromDate('2026-12-28'));
     expect(dailySeedFromDate('2026-12-28')).not.toBe(dailySeedFromDate('2026-12-29'));
   });

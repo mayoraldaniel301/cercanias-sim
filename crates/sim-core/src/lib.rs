@@ -115,6 +115,7 @@ pub struct Simulation {
     sim_seconds: u32,
     rng: Rng,
     stations: Vec<Station>,
+    station_demand_acc: Vec<f32>,
     station_index: HashMap<String, usize>,
     line_index: HashMap<String, usize>,
     lines: Vec<LineDef>,
@@ -136,6 +137,7 @@ impl Simulation {
             sim_seconds: start_minute * 60,
             rng: Rng::new(seed),
             stations: Vec::new(),
+            station_demand_acc: Vec::new(),
             station_index: HashMap::new(),
             line_index: HashMap::new(),
             lines: Vec::new(),
@@ -212,12 +214,14 @@ impl Simulation {
         let idx = self.stations.len();
         self.station_index.insert(station.id.clone(), idx);
         self.stations.push(station);
+        self.station_demand_acc.push(0.0);
         Ok(())
     }
 
     pub fn trigger_atocha_collapse(&mut self) {
-        self.punctuality_pct = (self.punctuality_pct - 12.0).clamp(0.0, 100.0);
-        self.satisfaction_pct = (self.satisfaction_pct - 8.0).clamp(0.0, 100.0);
+        self.punctuality_pct = (self.punctuality_pct - 14.0).clamp(0.0, 100.0);
+        self.satisfaction_pct = (self.satisfaction_pct - 10.0).clamp(0.0, 100.0);
+        self.cost_eur += 4500;
         if let Some(&atocha_idx) = self.station_index.get("18000") {
             self.stations[atocha_idx].waiting_passengers =
                 (self.stations[atocha_idx].waiting_passengers + 600).min(self.stations[atocha_idx].platform_capacity);
@@ -226,6 +230,27 @@ impl Simulation {
             if t.route_station_ids.iter().any(|id| id == "18000") {
                 t.delay_sec += 240;
             }
+        }
+        self.sync_trains_buffer();
+    }
+
+    pub fn reset_clock(&mut self, start_minute: u32) {
+        self.sim_seconds = start_minute * 60;
+        self.tick_count = 0;
+        self.total_boarded = 0;
+        self.punctuality_pct = 98.0;
+        self.satisfaction_pct = 90.0;
+        self.cost_eur = 0;
+        self.incidents_resolved = 0;
+        for (idx, t) in self.trains.iter_mut().enumerate() {
+            t.passengers = 0;
+            t.delay_sec = 0;
+            t.speed_kmh = 0.0;
+            t.active = false;
+            t.current_station_idx = 0;
+            t.progress_to_next = 0.0;
+            t.dwell_remaining_sec = 0;
+            t.departure_minute = start_minute + ((idx as u32 % 2) * 8);
         }
         self.sync_trains_buffer();
     }
@@ -263,12 +288,17 @@ impl Simulation {
         let band = TimeBand::from_minutes(current_min);
         let mult = band.demand_multiplier();
 
-        for station in &mut self.stations {
+        for (idx, station) in self.stations.iter_mut().enumerate() {
             let expected = station.base_demand_per_min * mult * (delta_sec as f32 / 60.0);
             let jitter = 0.8 + self.rng.next_f32() * 0.4;
-            let arriving = (expected * jitter).round() as u32;
+            let acc = self.station_demand_acc.get_mut(idx).map(|v| {
+                *v += expected * jitter;
+                let whole = v.floor() as u32;
+                *v -= whole as f32;
+                whole
+            }).unwrap_or(0);
             station.waiting_passengers =
-                (station.waiting_passengers + arriving).min(station.platform_capacity);
+                (station.waiting_passengers + acc).min(station.platform_capacity);
         }
 
         movement::step_trains(

@@ -179,8 +179,8 @@ export class NetworkMap {
   private toScreen(sx: number, sy: number): { x: number; y: number } {
     const w = this.viewWidth;
     const h = this.viewHeight;
-    const padX = 56;
-    const padY = 48;
+    const padX = 18;
+    const padY = 18;
     const contentW = Math.max(1, this.contentBounds.maxX - this.contentBounds.minX);
     const contentH = Math.max(1, this.contentBounds.maxY - this.contentBounds.minY);
     const fitScale = Math.min((w - padX * 2) / contentW, (h - padY * 2) / contentH);
@@ -368,11 +368,19 @@ export class NetworkMap {
       [-14, 0],
     ];
 
+    const shortLabel = (name: string) =>
+      name
+        .replace('Madrid-Chamartín-Clara Campoamor', 'Chamartín')
+        .replace('Madrid-Atocha Cercanías', 'Atocha')
+        .replace('Madrid-Nuevos Ministerios', 'N. Ministerios')
+        .replace('Madrid-Recoletos', 'Recoletos')
+        .replace('Madrid-Príncipe Pío', 'Príncipe Pío');
+
     for (const s of ordered) {
       const level = s.level ?? (s.hub ? 1 : 3);
-      if (this.densityPct === 25 && level > 1 && !s.hub && s.id !== this.selectedStationId) continue;
-      if (this.densityPct === 60 && level > 2 && !s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
-      if (this.densityPct === 95 && !s.hub && this.camera.scale < 1.35 && s.id !== this.selectedStationId) continue;
+      if (this.densityPct === 25 && !s.hub && s.id !== this.selectedStationId) continue;
+      if (this.densityPct === 60 && level > 2 && !s.hub && s.id !== this.selectedStationId) continue;
+      if (this.densityPct === 95 && level > 2 && !s.hub && this.camera.scale < 1.15 && s.id !== this.selectedStationId) continue;
 
       const p = this.toScreen(s.x, s.y);
       const selected = s.id === this.selectedStationId;
@@ -386,14 +394,21 @@ export class NetworkMap {
       ctx.strokeStyle = '#0f172a';
       ctx.stroke();
 
-      if (s.hub || this.camera.scale >= 1.25 || selected) {
-        const w = ctx.measureText(s.name).width;
+      const showLabel =
+        selected ||
+        (this.densityPct === 25 && s.hub) ||
+        (this.densityPct === 60 && (s.hub || level <= 2)) ||
+        (this.densityPct === 95 && (s.hub || this.camera.scale >= 1.1 || level <= 2));
+
+      if (showLabel) {
+        const label = shortLabel(s.name);
+        const w = ctx.measureText(label).width;
         let chosen: { x: number; y: number } | null = null;
         for (const [ox, oy] of CANDIDATES) {
           const candX = ox < 0 ? p.x + ox - w : p.x + ox;
           const lx = Math.max(8, Math.min(this.viewWidth - w - 8, candX));
           const ly = Math.max(14, Math.min(this.viewHeight - 10, p.y + oy));
-          const clash = placed.some((b) => !(lx + w + 6 < b.x || lx - 6 > b.x + b.w || Math.abs(b.y - ly) >= 15));
+          const clash = placed.some((b) => !(lx + w + 10 < b.x || lx - 10 > b.x + b.w || Math.abs(b.y - ly) >= 16));
           if (!clash) {
             chosen = { x: lx, y: ly };
             break;
@@ -405,9 +420,9 @@ export class NetworkMap {
           placed.push({ x: lx, y: ly, w });
           ctx.lineWidth = 3;
           ctx.strokeStyle = isDark ? '#0b1120' : '#f8fafc';
-          ctx.strokeText(s.name, lx, ly);
+          ctx.strokeText(label, lx, ly);
           ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-          ctx.fillText(s.name, lx, ly);
+          ctx.fillText(label, lx, ly);
         }
       }
     }

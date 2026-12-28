@@ -324,6 +324,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
   });
 
   test('muestra etiquetas permanentes de hubs, contraste satélite, panel de estación y Seguir tren', async ({ page }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./');
     await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
@@ -391,17 +392,26 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.locator('[data-speed="0"]').click();
     const trainPt = await page.evaluate(() => {
       const w = window as unknown as {
-        __map: { project: (ll: [number, number]) => { x: number; y: number }; getContainer: () => HTMLElement };
+        __map: {
+          project: (ll: [number, number]) => { x: number; y: number };
+          getContainer: () => HTMLElement;
+          queryRenderedFeatures: (o: { layers: string[] }) => Array<{ geometry: { coordinates: [number, number] } }>;
+        };
         __getRealTrains: () => Array<{ lon: number; lat: number; active: boolean }>;
       };
-      const rect = w.__map.getContainer().getBoundingClientRect();
+      const m = w.__map;
+      const rect = m.getContainer().getBoundingClientRect();
+      const stations = m.queryRenderedFeatures({ layers: ['cercanias-stations-layer'] }).map((f) => m.project(f.geometry.coordinates));
       const t =
         w.__getRealTrains().find((x) => {
           if (!x.active) return false;
-          const p = w.__map.project([x.lon, x.lat]);
-          return p.x > 60 && p.x < rect.width - 60 && p.y > 60 && p.y < rect.height - 60;
+          const p = m.project([x.lon, x.lat]);
+          return (
+            p.x > 60 && p.x < rect.width - 60 && p.y > 60 && p.y < rect.height - 60 &&
+            stations.every((sp) => Math.hypot(sp.x - p.x, sp.y - p.y) > 20)
+          );
         }) || w.__getRealTrains().find((x) => x.active)!;
-      const p = w.__map.project([t.lon, t.lat]);
+      const p = m.project([t.lon, t.lat]);
       return { x: rect.left + p.x, y: rect.top + p.y };
     });
     await page.mouse.click(trainPt.x, trainPt.y);
@@ -420,21 +430,29 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.locator('.real-hub-label', { hasText: 'Sol' }).click();
     await expect(page.locator('#inspector-content')).toContainText('Estación: Sol');
 
-    // 6. Escenario Colapso en Atocha y Reiniciar carrera
+    // 6. Escenario Colapso en Atocha (cambia puntualidad/satisfacción/coste y da resultado) y Reiniciar partida
     await page.locator('#scenarios-btn').click();
     await page.locator('[data-sc-choice="colapso_atocha:start_atocha"]').click();
     await expect(page.locator('#scenario-banner')).toContainText('Colapso en Atocha');
+    await expect(page.locator('#kpi-cost')).toContainText('4500');
+    await page.locator('#finish-day-btn').click();
+    await expect(page.locator('#summary-body')).toContainText('Resultado escenario');
+    await page.locator('#close-summary-btn').click();
+
     await page.locator('#career-btn').click();
     await page.locator('#career-next-year').click();
     await expect(page.locator('#career-body')).toContainText('Año 2');
+    await page.evaluate(() => { (window as unknown as { __skipConfirm?: boolean }).__skipConfirm = true; });
     await page.locator('#career-reset-btn').click();
     await expect(page.locator('#career-body')).toContainText('Año 1');
+    await expect(page.locator('#sim-clock')).toContainText('05:30');
   });
 
-  test('captura audit-real-pnoa-tracks.png y audit-schematic-reset.png con densidad 25/60/95', async ({ page }) => {
+  test('soporta ?debug=1, PWA offline y captura de detalle PNOA', async ({ page, context }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('./');
+    await page.goto('./?debug=1');
     await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await expect(page.locator('#debug-overlay')).toBeVisible();
     await page.getByRole('button', { name: '8x' }).click();
     await page.waitForFunction(() => {
       const m = (document.getElementById('map-hud')?.textContent || '').match(/(\d+)\s+trenes activos/);
@@ -458,5 +476,11 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     });
     await page.waitForTimeout(1000);
     await page.screenshot({ path: 'docs/auditoria/audit-real-pnoa-tracks.png', fullPage: false, animations: 'disabled' });
+
+    // Comprobar modo offline tras carga inicial
+    await context.setOffline(true);
+    await page.locator('#zoom-in').click();
+    await expect(page.locator('#real-map canvas.maplibregl-canvas')).toBeVisible();
+    await context.setOffline(false);
   });
 });

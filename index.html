@@ -58,14 +58,15 @@
           <div class="view-switcher" role="group" aria-label="Vista del mapa">
             <button type="button" id="view-schematic" class="btn-ctrl active">Esquemático</button>
             <button type="button" id="view-real" class="btn-ctrl">Mapa real</button>
-            <button type="button" id="toggle-sat" class="btn-ctrl">Satélite</button>
-            <button type="button" id="toggle-relief" class="btn-ctrl">Relieve</button>
-            <button type="button" id="toggle-weather" class="btn-ctrl">Clima</button>
-            <button type="button" id="density-25" class="btn-ctrl" data-density="25" title="Densidad 25%">25%</button>
-            <button type="button" id="density-60" class="btn-ctrl" data-density="60" title="Densidad 60%">60%</button>
-            <button type="button" id="density-95" class="btn-ctrl active" data-density="95" title="Densidad 95%">95%</button>
+            <button type="button" id="toggle-sat" class="btn-ctrl btn-layer">Satélite</button>
+            <button type="button" id="toggle-relief" class="btn-ctrl btn-layer">Relieve</button>
+            <button type="button" id="toggle-weather" class="btn-ctrl btn-layer">Clima</button>
+            <button type="button" id="density-25" class="btn-ctrl btn-layer" data-density="25" title="Densidad 25%">25%</button>
+            <button type="button" id="density-60" class="btn-ctrl btn-layer" data-density="60" title="Densidad 60%">60%</button>
+            <button type="button" id="density-95" class="btn-ctrl btn-layer active" data-density="95" title="Densidad 95%">95%</button>
           </div>
           <div id="map-loading-badge" class="map-loading-badge hidden" aria-live="polite">Cargando detalle…</div>
+          <div id="debug-overlay" class="debug-overlay hidden" aria-live="off"></div>
           <div class="map-legend" id="map-legend" aria-label="Leyenda de líneas"></div>
           <div class="map-zoom-controls" role="group" aria-label="Controles de zoom del mapa">
             <button type="button" id="zoom-in" class="btn-ctrl" aria-label="Acercar mapa">+</button>

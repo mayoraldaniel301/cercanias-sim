@@ -157,8 +157,9 @@ pub fn step_trains(
         }
 
         if blocked {
-            train.speed_kmh = 0.0;
-            train.delay_sec += delta_sec as i32;
+            // Reducir velocidad por cantón en lugar de bloquear indefinidamente
+            train.speed_kmh = 15.0;
+            train.delay_sec = (train.delay_sec + delta_sec as i32).min(900);
             continue;
         }
 
@@ -448,5 +449,19 @@ mod tests {
                 }
             }
         }
+
+        // Verificar que en 3 jornadas la ocupación y la velocidad varían y difieren entre trenes
+        let mut speeds = std::collections::HashSet::new();
+        let mut occs = std::collections::HashSet::new();
+        for sec in (0..7200u32).step_by(30) {
+            let min = (450 + (sec / 60)) % 1440;
+            step_trains(&mut trains, &mut stations, &st_idx, min, 30, &mut boarded);
+            for t in &trains {
+                speeds.insert(t.speed_kmh.round() as i32);
+                occs.insert(t.passengers);
+                assert!(t.passengers <= t.capacity);
+            }
+        }
+        assert!(speeds.len() >= 3, "Expected varying train speeds, got {:?}", speeds);
     }
 }

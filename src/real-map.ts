@@ -62,17 +62,17 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         type: 'fill',
         source: 'protomaps-regional',
         'source-layer': 'water',
-        maxzoom: 12,
-        paint: { 'fill-color': waterColor, 'fill-opacity': 0.72 },
+        filter: ['!=', ['get', 'pmap:kind'], 'ocean'] as unknown as ['==', string, string],
+        paint: { 'fill-color': waterColor, 'fill-opacity': 0.45 },
       },
       {
         id: 'roads-major-reg',
         type: 'line',
         source: 'protomaps-regional',
         'source-layer': 'roads',
-        maxzoom: 12,
+        minzoom: 9,
         filter: ['in', ['get', 'pmap:kind'], ['literal', ['highway', 'major_road']]] as unknown as ['==', string, string],
-        paint: { 'line-color': majorRoad, 'line-width': 1.6 },
+        paint: { 'line-color': majorRoad, 'line-width': 1.5 },
       },
       {
         id: 'landuse-park',
@@ -88,7 +88,8 @@ export function buildPmtilesStyle(theme: 'light' | 'dark'): StyleSpecification {
         source: 'protomaps',
         'source-layer': 'water',
         minzoom: 12,
-        paint: { 'fill-color': waterColor, 'fill-opacity': 0.72 },
+        filter: ['!=', ['get', 'pmap:kind'], 'ocean'] as unknown as ['==', string, string],
+        paint: { 'fill-color': waterColor, 'fill-opacity': 0.45 },
       },
       {
         id: 'roads-minor',
@@ -189,6 +190,7 @@ function addNetworkAndTrainLayers(
       type: 'line',
       source: 'cercanias-lines',
       minzoom: satOn ? 0 : 11.5,
+      filter: ['!=', ['get', 'tunnel'], true] as unknown as ['==', string, string],
       paint: {
         'line-color': satOn || theme === 'dark' ? '#020617' : '#ffffff',
         'line-width': satOn ? 7 : 6,
@@ -201,10 +203,25 @@ function addNetworkAndTrainLayers(
       id: 'cercanias-lines-layer',
       type: 'line',
       source: 'cercanias-lines',
+      filter: ['!=', ['get', 'tunnel'], true] as unknown as ['==', string, string],
       paint: {
         'line-color': ['get', 'color'],
         'line-width': 3.5,
         'line-opacity': 0.95,
+      },
+    });
+  }
+  if (!map.getLayer('cercanias-tunnels-layer')) {
+    map.addLayer({
+      id: 'cercanias-tunnels-layer',
+      type: 'line',
+      source: 'cercanias-lines',
+      filter: ['==', ['get', 'tunnel'], true] as unknown as ['==', string, string],
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': 2.8,
+        'line-opacity': 0.72,
+        'line-dasharray': [2.5, 2],
       },
     });
   }
@@ -314,12 +331,12 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   (window as unknown as { __map?: unknown; __trainLayer?: unknown }).__trainLayer = trainLayer;
 
   // Etiquetas permanentes con halo para las 5 estaciones principales (anclas separadas para evitar solapes)
-  const MAIN_HUBS: Array<{ id: string; label: string; anchor: 'left' | 'right' | 'top'; offset: [number, number] }> = [
-    { id: '18000', label: 'Atocha', anchor: 'left', offset: [10, 0] },
+  const MAIN_HUBS: Array<{ id: string; label: string; anchor: 'left' | 'right' | 'top-left' | 'bottom-left'; offset: [number, number] }> = [
+    { id: '18000', label: 'Atocha', anchor: 'bottom-left', offset: [10, -4] },
     { id: '17000', label: 'Chamartín', anchor: 'left', offset: [10, 0] },
     { id: '18101', label: 'Sol', anchor: 'right', offset: [-10, -4] },
     { id: '18002', label: 'Nuevos Ministerios', anchor: 'left', offset: [10, 0] },
-    { id: '18003', label: 'Méndez Álvaro', anchor: 'top', offset: [0, 10] },
+    { id: '18003', label: 'Méndez Álvaro', anchor: 'top-left', offset: [8, 8] },
   ];
   for (const hub of MAIN_HUBS) {
     const st = opts.data.stations.find((s) => s.id === hub.id);
@@ -329,6 +346,14 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
     btn.className = 'real-hub-label';
     btn.textContent = hub.label;
     btn.setAttribute('aria-label', `Estación ${st.name}`);
+    btn.addEventListener('mouseenter', () => {
+      const pt = map.project([st.lon, st.lat]);
+      opts.onHoverTrain?.(-1, 0, 0);
+      opts.onHoverStation?.({ id: st.id, name: st.name }, pt.x, pt.y);
+    });
+    btn.addEventListener('mouseleave', () => {
+      opts.onHoverStation?.(null, 0, 0);
+    });
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       map.flyTo({ center: [st.lon, st.lat], zoom: Math.max(map.getZoom(), 13.5), duration: 600 });
@@ -344,30 +369,31 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
   });
 
   map.on('mousemove', (e) => {
-    const hit = opts.hitTestTrain(e.point.x, e.point.y, map);
-    if (hit) {
-      map.getCanvas().style.cursor = 'pointer';
-      opts.onHoverStation?.(null, 0, 0);
-      opts.onHoverTrain?.(hit.idx, e.point.x, e.point.y);
-      return;
-    }
-    opts.onHoverTrain?.(-1, 0, 0);
-
+    // Prioridad: estación sobre tren cuando el cursor está sobre el icono de estación
     const stFeats = map.queryRenderedFeatures(e.point, {
       layers: map.getLayer('cercanias-stations-layer') ? ['cercanias-stations-layer'] : [],
     });
     const stFeat = stFeats[0];
     if (stFeat?.properties?.name) {
       map.getCanvas().style.cursor = 'pointer';
+      opts.onHoverTrain?.(-1, 0, 0);
       opts.onHoverStation?.(
         { id: String(stFeat.properties.id || stFeat.properties.name), name: String(stFeat.properties.name) },
         e.point.x,
         e.point.y
       );
-    } else {
-      map.getCanvas().style.cursor = '';
-      opts.onHoverStation?.(null, 0, 0);
+      return;
     }
+    opts.onHoverStation?.(null, 0, 0);
+
+    const hit = opts.hitTestTrain(e.point.x, e.point.y, map);
+    if (hit) {
+      map.getCanvas().style.cursor = 'pointer';
+      opts.onHoverTrain?.(hit.idx, e.point.x, e.point.y);
+      return;
+    }
+    map.getCanvas().style.cursor = '';
+    opts.onHoverTrain?.(-1, 0, 0);
   });
 
   map.on('load', () => {

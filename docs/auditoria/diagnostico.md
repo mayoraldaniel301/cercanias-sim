@@ -22,14 +22,27 @@
   - Zoom alto convoy: `16.8 FPS` media (`p5 = 8.6 FPS`, `59.70 ms`).
 - **Causa raíz:** MapLibre re-renderizaba las `23.263` coordenadas de `vias-madrid.geojson` incluso en zoom general (`zoom 10.2`), y `triggerRepaint()` se disparaba cada `32 ms` obligando a rasterizar todo el mapa base en CPU. Además, faltaba desacoplar la lógica de paso fijo y suavizar el render con un LOD simplificado de vías.
 
-## 3. Vías ferroviarias reales y estaciones
-- **Causa raíz:** las 40 rutas en `vias-madrid.geojson` tenían vértices densificados pero algunas cabeceras/ramales (`93/95` ajustadas en `red-madrid.json`) necesitaban verificación por relación de Cercanías Madrid y documentación explícita de cualquier tramo sin coincidencia exacta en OSM.
+## 3. Vías ferroviarias reales, túneles y desvío de estaciones
+- **Causa raíz:** `red-madrid.json` tenía 27/95 estaciones con desvío `> 40 m` respecto a los andenes reales de OSM (p. ej. Nuevos Ministerios `180.9 m`, Vallecas `151.5 m`, Sol `118.8 m`, Chamartín `113.8 m`, Atocha `91.9 m`), y `vias-madrid.geojson` dibujaba tramos subterráneos como línea sólida sobre edificios en el PNOA.
+- **Solución:** realineación completa de las 95 estaciones en `public/data/red-madrid.json` (`0` estaciones `> 40 m`, tabla completa en `docs/auditoria/vias-desvio.md`) y generación de `public/data/vias-madrid-render.geojson` con 615 tramos en superficie y 599 tramos con `tunnel: true` (`line-dasharray: [2.5, 2]`).
 
-## 4. Esquemático octilinear
-- **Causa raíz:** aunque los segmentos eran 0°/45°/90°, faltaba un selector de densidad (`25 / 60 / 95` estaciones/detalle) y separación más amplia en el haz central Atocha–Chamartín para evitar solapes visuales al acercar.
+## 4. Esquemático octilinear (`src/map.ts`, `esquema.json`)
+- **Causa raíz:** los márgenes excesivos impedían ocupar `>= 85 %` tras `Reset`, el haz central Atocha–Chamartín tenía poca separación lateral (`3.5` px) y las etiquetas centrales se pisaban (`Madrid-RecoletosSol`). Además faltaba diferenciar visualmente los niveles de detalle `25 % / 60 % / 95 %`.
+- **Solución:** `padX = 18, padY = 18` en `toScreen()`, separación de `5.0` en el haz central, abreviatura limpia en etiquetas centrales (`Recoletos`) con padding de colisión `10×16 px`, y validación geométrica de `0` tramos no octilineares en `esquema.json`.
 
-## 5. Mapa real y ergonomía
-- **Causa raíz:** Sol, Atocha y Méndez Álvaro están muy próximas en `zoom 10.2`, por lo que sus etiquetas `.real-hub-label` necesitaban anclas distintas (`left`, `right`, `top`) para no pisarse.
+## 5. Mapa real, periferia, agua y prioridad de hover (`src/real-map.ts`)
+- **Causa raíz:**
+  1. `water-reg` y `roads-major-reg` tenían `maxzoom: 12`, dejando vacía la periferia fuera del recuadro central al hacer `zoom >= 12`.
+  2. El origen `protomaps` incluía polígonos `pmap:kind = "ocean"` que generaban triángulos azules sobre Madrid.
+  3. En `mousemove`, `hitTestTrain` se evaluaba antes que `queryRenderedFeatures` sobre `cercanias-stations-layer`, haciendo que el tooltip de un tren pisara al icono de la estación (p. ej. Sol mostrando Príncipe Pío).
+- **Solución:** eliminación de `maxzoom: 12` en capas regionales, filtro `['!=', ['get', 'pmap:kind'], 'ocean']`, anclas separadas para los 5 hubs principales, y prioridad explícita estación > tren en `mousemove` más eventos `mouseenter`/`mouseleave` en `.real-hub-label`.
 
-## 6. Coherencia de simulación y partida
-- **Causa raíz:** `incidencias.json` contenía identificadores internos en inglés (`early`, `morningPeak`, `valley`, `eveningPeak`, `night`) dentro de las descripciones en español/inglés; el botón de reinicio decía «Reiniciar carrera» en lugar de «Reiniciar partida» limpiando todo `localStorage`; y las traducciones ES/EN no cubrían todos los paneles y KPIs.
+## 6. Ocupación, velocidad, retraso y escenario «Colapso en Atocha» (`crates/sim-core`)
+- **Causa raíz:**
+  1. `passengers_board_without_loss` y el tick de demanda usaban `(expected * jitter).round() as u32`, truncando a `0` las llegadas fraccionarias (`~0.026 pax/s`) en estaciones normales y congelando la ocupación en `1/900`.
+  2. `is_blocked_by_headway` acumulaba `delta_sec` indefinidamente a `0 km/h`, disparando retrasos estáticos (`+45 min`).
+- **Solución:** acumulador fraccionario `station_demand_acc: Vec<f32>` por estación, límite de velocidad mínima por congestión (`15.0 km/h`) y tope de retraso por headway (`900 s`), `trigger_atocha_collapse()` con impacto real (`puntualidad -14 %`, `satisfacción -10 %`, `coste +4500 €`, `+600` viajeros esperando en Atocha y `+240 s` de retraso en trenes de Atocha) y condición de resultado final en el resumen.
+
+## 7. UI, i18n ES/EN, logros, reinicio y `?debug=1`
+- **Causa raíz:** `achievements.ts` mostraba títulos genéricos `#1..#50`; `applyI18n()` dejaba sin traducir franja (`Valley`), subtítulo, tabs y botones de Carrera; «Reiniciar carrera» no pedía confirmación ni reseteaba el reloj a `05:30`; y `Toggle Satélite/Relieve` compartía estado visual con el conmutador de vista.
+- **Solución:** 50 logros reales ES/EN con estado desbloqueado/bloqueado, traducción integral en `applyI18n()` y `getTimeBandLabel()`, clase `btn-layer` diferenciada para capas, confirmación + `sim.reset_clock(330)` en «Reiniciar partida», y panel flotante `?debug=1` en tiempo real.

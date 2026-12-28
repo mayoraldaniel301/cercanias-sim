@@ -29,26 +29,31 @@ export async function mountRealMap(
     zoom: 10.5,
   });
 
-  map.on('load', () => {
-    const stationMap = new Map(data.stations.map((s) => [s.id, s]));
-    const lineFeatures = data.lines
-      .filter((l) => l.stationIds.length >= 2)
-      .map((l) => ({
-        type: 'Feature' as const,
-        properties: { color: l.color, name: l.shortName },
-        geometry: {
-          type: 'LineString' as const,
-          coordinates: l.stationIds
-            .map((id) => stationMap.get(id))
-            .filter((s): s is NonNullable<typeof s> => Boolean(s))
-            .map((s) => [s.lon, s.lat]),
-        },
-      }));
-
-    map.addSource('cercanias-lines', {
-      type: 'geojson',
-      data: { type: 'FeatureCollection', features: lineFeatures },
-    });
+  map.on('load', async () => {
+    try {
+      const geoRes = await fetch('./data/vias-madrid.geojson');
+      const geoData = await geoRes.json();
+      map.addSource('cercanias-lines', { type: 'geojson', data: geoData });
+    } catch {
+      const stationMap = new Map(data.stations.map((s) => [s.id, s]));
+      const lineFeatures = data.lines
+        .filter((l) => l.stationIds.length >= 2)
+        .map((l) => ({
+          type: 'Feature' as const,
+          properties: { color: l.color, name: l.shortName },
+          geometry: {
+            type: 'LineString' as const,
+            coordinates: l.stationIds
+              .map((id) => stationMap.get(id))
+              .filter((s): s is NonNullable<typeof s> => Boolean(s))
+              .map((s) => [s.lon, s.lat]),
+          },
+        }));
+      map.addSource('cercanias-lines', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: lineFeatures },
+      });
+    }
 
     map.addLayer({
       id: 'cercanias-lines-layer',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMinutes, migrateCareerSave } from './main';
+import { formatMinutes, getDayPhase, migrateCareerSave } from './main';
 
 describe('formatMinutes', () => {
   it('formats 05:30 correctly', () => {
@@ -18,5 +18,14 @@ describe('migrateCareerSave', () => {
     expect(v2.version).toBe(2);
     expect(v2.drivers).toBe(520);
     expect(v2.budgetM).toBe(14.5);
+  });
+});
+
+describe('getDayPhase', () => {
+  it('returns dawn, day, dusk, and night for Madrid schedule', () => {
+    expect(getDayPhase(360)).toBe('dawn');
+    expect(getDayPhase(720)).toBe('day');
+    expect(getDayPhase(1140)).toBe('dusk');
+    expect(getDayPhase(1320)).toBe('night');
   });
 });

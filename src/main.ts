@@ -55,6 +55,13 @@ export function getTimeBandLabel(minutes: number): string {
   return 'Noche';
 }
 
+export function getDayPhase(minutes: number): 'dawn' | 'day' | 'dusk' | 'night' {
+  if (minutes < 450) return 'dawn';
+  if (minutes < 1080) return 'day';
+  if (minutes < 1200) return 'dusk';
+  return 'night';
+}
+
 export function migrateCareerSave(raw: Record<string, unknown>) {
   if (raw.version === 2) return raw;
   return {
@@ -398,6 +405,7 @@ async function bootstrap() {
       const mins = snap.sim_minutes as number;
       clockEl.textContent = formatMinutes(mins);
       bandEl.textContent = getTimeBandLabel(mins);
+      document.documentElement.setAttribute('data-dayphase', getDayPhase(mins));
 
       if (timelineFill) {
         const pct = Math.max(0, Math.min(100, ((mins - 330) / (1440 - 330)) * 100));

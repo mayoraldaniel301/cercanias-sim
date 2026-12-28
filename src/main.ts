@@ -164,7 +164,7 @@ async function bootstrap() {
   const renderStationPanel = (s: SchematicStation) => {
     switchTab('inspector');
     inspectorEl.innerHTML = `
-      <h3>Estación: ${s.name}</h3>
+      <h2>Estación: ${s.name}</h2>
       <div class="kv-list">
         <div class="kv-row"><span>Pasajeros en andén</span><strong>${s.waiting ?? 0}</strong></div>
         <div class="kv-row"><span>Intercambiador</span><strong>${s.hub ? 'Sí' : 'No'}</strong></div>
@@ -176,7 +176,7 @@ async function bootstrap() {
     switchTab('inspector');
     const imgSrc = SERIES_IMAGE[t.series] || './img/renfe/serie-446.jpg';
     inspectorEl.innerHTML = `
-      <h3>Tren ${t.id} (${t.lineShort})</h3>
+      <h2>Tren ${t.id} (${t.lineShort})</h2>
       <img class="train-photo" src="${imgSrc}" alt="Tren serie ${t.series}" width="320" height="180" loading="lazy" />
       <div class="kv-list">
         <div class="kv-row"><span>Serie</span><strong>${t.series}</strong></div>
@@ -253,7 +253,8 @@ async function bootstrap() {
         import('./real-map'),
       ]);
       const netData = await netRes.json();
-      await mountRealMap(realMapEl, netData, (name) => {
+      const curTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      await mountRealMap(realMapEl, netData, curTheme, (name) => {
         renderStationPanel({ id: name, name, x: 0, y: 0, hub: true, waiting: 0 });
       });
     }

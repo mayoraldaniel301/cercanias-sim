@@ -6,3 +6,5 @@ src/wasm/
 playwright-report/
 test-results/
 *.log
+
+tools/

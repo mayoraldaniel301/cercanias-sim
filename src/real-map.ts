@@ -1,30 +1,78 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { Protocol } from 'pmtiles';
 
 export interface RealNetworkData {
-  lines: Array<{
-    id: string;
-    shortName: string;
-    color: string;
-    stationIds: string[];
-  }>;
-  stations: Array<{
-    id: string;
-    name: string;
-    lat: number;
-    lon: number;
-    isHub: boolean;
-  }>;
+  lines: Array<{ id: string; shortName: string; color: string; stationIds: string[] }>;
+  stations: Array<{ id: string; name: string; lat: number; lon: number; isHub: boolean }>;
+}
+
+let protocolAdded = false;
+
+export function buildPmtilesStyle(theme: 'light' | 'dark') {
+  const isDark = theme === 'dark';
+  return {
+    version: 8 as const,
+    sources: {
+      protomaps: {
+        type: 'vector' as const,
+        url: 'pmtiles://./data/madrid.pmtiles',
+        attribution: '© OpenStreetMap contributors · Protomaps',
+      },
+    },
+    layers: [
+      {
+        id: 'background',
+        type: 'background' as const,
+        paint: { 'background-color': isDark ? '#0b1120' : '#f1f5f9' },
+      },
+      {
+        id: 'water',
+        type: 'fill' as const,
+        source: 'protomaps',
+        'source-layer': 'water',
+        paint: { 'fill-color': isDark ? '#0f2942' : '#bae6fd' },
+      },
+      {
+        id: 'landuse-park',
+        type: 'fill' as const,
+        source: 'protomaps',
+        'source-layer': 'landuse',
+        paint: { 'fill-color': isDark ? '#0f2419' : '#dcfce7', 'fill-opacity': 0.5 },
+      },
+      {
+        id: 'buildings',
+        type: 'fill' as const,
+        source: 'protomaps',
+        'source-layer': 'buildings',
+        paint: { 'fill-color': isDark ? '#1e293b' : '#cbd5e1', 'fill-opacity': 0.6 },
+      },
+      {
+        id: 'roads',
+        type: 'line' as const,
+        source: 'protomaps',
+        'source-layer': 'roads',
+        paint: { 'line-color': isDark ? '#334155' : '#94a3b8', 'line-width': 1 },
+      },
+    ],
+  };
 }
 
 export async function mountRealMap(
   container: HTMLElement,
   data: RealNetworkData,
+  theme: 'light' | 'dark',
   onSelectStation: (name: string) => void
 ) {
   const maplibregl = await import('maplibre-gl');
+  if (!protocolAdded) {
+    const protocol = new Protocol();
+    maplibregl.addProtocol('pmtiles', protocol.tile);
+    protocolAdded = true;
+  }
+
   const map = new maplibregl.Map({
     container,
-    style: 'https://tiles.openfreemap.org/styles/liberty',
+    style: buildPmtilesStyle(theme),
     center: [-3.7038, 40.4168],
     zoom: 10.5,
   });
@@ -35,23 +83,9 @@ export async function mountRealMap(
       const geoData = await geoRes.json();
       map.addSource('cercanias-lines', { type: 'geojson', data: geoData });
     } catch {
-      const stationMap = new Map(data.stations.map((s) => [s.id, s]));
-      const lineFeatures = data.lines
-        .filter((l) => l.stationIds.length >= 2)
-        .map((l) => ({
-          type: 'Feature' as const,
-          properties: { color: l.color, name: l.shortName },
-          geometry: {
-            type: 'LineString' as const,
-            coordinates: l.stationIds
-              .map((id) => stationMap.get(id))
-              .filter((s): s is NonNullable<typeof s> => Boolean(s))
-              .map((s) => [s.lon, s.lat]),
-          },
-        }));
       map.addSource('cercanias-lines', {
         type: 'geojson',
-        data: { type: 'FeatureCollection', features: lineFeatures },
+        data: { type: 'FeatureCollection', features: [] },
       });
     }
 

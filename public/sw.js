@@ -4,6 +4,8 @@ const ASSETS = [
   './index.html',
   './data/esquema.json',
   './data/red-madrid.json',
+  './data/vias-madrid.geojson',
+  './data/madrid.pmtiles',
   './data/incidencias.json',
   './data/eventos-anuales.json',
   './img/renfe/cercanias-logo.svg',

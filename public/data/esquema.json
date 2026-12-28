@@ -2,61 +2,945 @@
   "width": 1200,
   "height": 800,
   "stations": [
-    { "id": "chamartin", "name": "Chamartín", "x": 600, "y": 240, "hub": true },
-    { "id": "nuevos_ministerios", "name": "Nuevos Ministerios", "x": 600, "y": 330, "hub": true },
-    { "id": "sol", "name": "Sol", "x": 580, "y": 430, "hub": true },
-    { "id": "recoletos", "name": "Recoletos", "x": 620, "y": 430, "hub": true },
-    { "id": "atocha", "name": "Atocha", "x": 600, "y": 530, "hub": true },
-    { "id": "principe_pio", "name": "Príncipe Pío", "x": 420, "y": 430, "hub": true },
-    { "id": "mendez_alvaro", "name": "Méndez Álvaro", "x": 680, "y": 590, "hub": true },
-    { "id": "delicias", "name": "Delicias", "x": 520, "y": 570, "hub": false },
-    { "id": "piramides", "name": "Pirámides", "x": 460, "y": 510, "hub": false },
-
-    { "id": "aeropuerto_t4", "name": "Aeropuerto T4", "x": 860, "y": 140, "hub": true },
-    { "id": "valdebebas", "name": "Valdebebas", "x": 780, "y": 140, "hub": false },
-    { "id": "fuente_mora", "name": "Fuente de la Mora", "x": 700, "y": 180, "hub": true },
-
-    { "id": "colmenar", "name": "Colmenar Viejo", "x": 520, "y": 70, "hub": false },
-    { "id": "tres_cantos", "name": "Tres Cantos", "x": 520, "y": 130, "hub": false },
-    { "id": "cantoblanco", "name": "Cantoblanco", "x": 560, "y": 180, "hub": true },
-    { "id": "alcobendas", "name": "Alcobendas-S.S. Reyes", "x": 670, "y": 90, "hub": false },
-
-    { "id": "pitis", "name": "Pitis", "x": 440, "y": 240, "hub": true },
-    { "id": "pozuelo", "name": "Pozuelo", "x": 320, "y": 330, "hub": false },
-    { "id": "las_rozas", "name": "Las Rozas", "x": 260, "y": 240, "hub": true },
-    { "id": "villalba", "name": "Villalba", "x": 180, "y": 160, "hub": true },
-    { "id": "el_escorial", "name": "El Escorial", "x": 90, "y": 160, "hub": false },
-    { "id": "cercedilla", "name": "Cercedilla", "x": 180, "y": 70, "hub": true },
-    { "id": "cotos", "name": "Cotos", "x": 260, "y": 70, "hub": false },
-
-    { "id": "coslada", "name": "Coslada", "x": 790, "y": 430, "hub": true },
-    { "id": "torrejon", "name": "Torrejón de Ardoz", "x": 880, "y": 430, "hub": false },
-    { "id": "alcala", "name": "Alcalá de Henares", "x": 980, "y": 430, "hub": true },
-    { "id": "guadalajara", "name": "Guadalajara", "x": 1100, "y": 430, "hub": false },
-
-    { "id": "villaverde_alto", "name": "Villaverde Alto", "x": 540, "y": 650, "hub": true },
-    { "id": "villaverde_bajo", "name": "Villaverde Bajo", "x": 640, "y": 650, "hub": true },
-    { "id": "getafe_centro", "name": "Getafe Centro", "x": 540, "y": 720, "hub": false },
-    { "id": "parla", "name": "Parla", "x": 540, "y": 770, "hub": false },
-    { "id": "pinto", "name": "Pinto", "x": 680, "y": 710, "hub": false },
-    { "id": "aranjuez", "name": "Aranjuez", "x": 760, "y": 770, "hub": false },
-
-    { "id": "aluche", "name": "Aluche", "x": 340, "y": 510, "hub": true },
-    { "id": "leganes", "name": "Leganés", "x": 340, "y": 630, "hub": false },
-    { "id": "fuenlabrada", "name": "Fuenlabrada", "x": 340, "y": 700, "hub": false },
-    { "id": "humanes", "name": "Humanes", "x": 340, "y": 760, "hub": false },
-    { "id": "mostoles", "name": "Móstoles-El Soto", "x": 160, "y": 590, "hub": false },
-    { "id": "alcorcon", "name": "Alcorcón", "x": 250, "y": 550, "hub": false }
+    {
+      "id": "10000",
+      "name": "Madrid-Príncipe Pío",
+      "x": 600,
+      "y": 400,
+      "hub": false
+    },
+    {
+      "id": "10001",
+      "name": "Aravaca",
+      "x": 540,
+      "y": 380,
+      "hub": false
+    },
+    {
+      "id": "10002",
+      "name": "Pozuelo",
+      "x": 520,
+      "y": 380,
+      "hub": false
+    },
+    {
+      "id": "10005",
+      "name": "Las Rozas",
+      "x": 460,
+      "y": 340,
+      "hub": false
+    },
+    {
+      "id": "10007",
+      "name": "Majadahonda",
+      "x": 480,
+      "y": 360,
+      "hub": false
+    },
+    {
+      "id": "10010",
+      "name": "El Barrial-Centro Comercial Pozuelo",
+      "x": 520,
+      "y": 360,
+      "hub": false
+    },
+    {
+      "id": "10100",
+      "name": "Pinar de las Rozas",
+      "x": 460,
+      "y": 320,
+      "hub": false
+    },
+    {
+      "id": "10101",
+      "name": "Las Matas",
+      "x": 440,
+      "y": 300,
+      "hub": false
+    },
+    {
+      "id": "10103",
+      "name": "Torrelodones",
+      "x": 380,
+      "y": 280,
+      "hub": false
+    },
+    {
+      "id": "10104",
+      "name": "Galapagar-La Navata",
+      "x": 360,
+      "y": 260,
+      "hub": false
+    },
+    {
+      "id": "10200",
+      "name": "Villalba de Guadarrama",
+      "x": 320,
+      "y": 220,
+      "hub": false
+    },
+    {
+      "id": "10201",
+      "name": "San Yago",
+      "x": 300,
+      "y": 240,
+      "hub": false
+    },
+    {
+      "id": "10202",
+      "name": "Las Zorreras-Navalquejigo",
+      "x": 300,
+      "y": 240,
+      "hub": false
+    },
+    {
+      "id": "10203",
+      "name": "El Escorial",
+      "x": 220,
+      "y": 260,
+      "hub": false
+    },
+    {
+      "id": "10204",
+      "name": "Zarzalejo",
+      "x": 180,
+      "y": 300,
+      "hub": false
+    },
+    {
+      "id": "10205",
+      "name": "Robledo de Chavela",
+      "x": 100,
+      "y": 320,
+      "hub": false
+    },
+    {
+      "id": "10206",
+      "name": "Santa María de la Alameda-Peguerinos",
+      "x": 80,
+      "y": 280,
+      "hub": false
+    },
+    {
+      "id": "12001",
+      "name": "Los Negrales",
+      "x": 320,
+      "y": 220,
+      "hub": false
+    },
+    {
+      "id": "12002",
+      "name": "Alpedrete",
+      "x": 300,
+      "y": 200,
+      "hub": false
+    },
+    {
+      "id": "12004",
+      "name": "Collado Mediano",
+      "x": 300,
+      "y": 180,
+      "hub": false
+    },
+    {
+      "id": "12005",
+      "name": "Los Molinos-Guadarrama",
+      "x": 280,
+      "y": 160,
+      "hub": false
+    },
+    {
+      "id": "12006",
+      "name": "Cercedilla",
+      "x": 280,
+      "y": 140,
+      "hub": false
+    },
+    {
+      "id": "12020",
+      "name": "Puerto de Navacerrada",
+      "x": 340,
+      "y": 100,
+      "hub": false
+    },
+    {
+      "id": "12023",
+      "name": "Los Cotos",
+      "x": 380,
+      "y": 60,
+      "hub": false
+    },
+    {
+      "id": "17000",
+      "name": "Madrid-Chamartín-Clara Campoamor",
+      "x": 640,
+      "y": 360,
+      "hub": true
+    },
+    {
+      "id": "17001",
+      "name": "Fuencarral",
+      "x": 640,
+      "y": 340,
+      "hub": false
+    },
+    {
+      "id": "17003",
+      "name": "El Goloso",
+      "x": 620,
+      "y": 280,
+      "hub": false
+    },
+    {
+      "id": "17004",
+      "name": "Tres Cantos",
+      "x": 600,
+      "y": 260,
+      "hub": false
+    },
+    {
+      "id": "17005",
+      "name": "Colmenar Viejo",
+      "x": 560,
+      "y": 220,
+      "hub": false
+    },
+    {
+      "id": "17009",
+      "name": "Universidad-Cantoblanco",
+      "x": 620,
+      "y": 300,
+      "hub": false
+    },
+    {
+      "id": "18000",
+      "name": "Madrid-Atocha Cercanías",
+      "x": 640,
+      "y": 420,
+      "hub": true
+    },
+    {
+      "id": "18001",
+      "name": "Madrid-Recoletos",
+      "x": 640,
+      "y": 400,
+      "hub": true
+    },
+    {
+      "id": "18002",
+      "name": "Madrid-Nuevos Ministerios",
+      "x": 640,
+      "y": 380,
+      "hub": true
+    },
+    {
+      "id": "18003",
+      "name": "Méndez Álvaro P.V.",
+      "x": 640,
+      "y": 420,
+      "hub": false
+    },
+    {
+      "id": "18004",
+      "name": "Delicias",
+      "x": 640,
+      "y": 420,
+      "hub": false
+    },
+    {
+      "id": "18005",
+      "name": "Pirámides",
+      "x": 620,
+      "y": 420,
+      "hub": false
+    },
+    {
+      "id": "18101",
+      "name": "Sol",
+      "x": 620,
+      "y": 420,
+      "hub": true
+    },
+    {
+      "id": "19001",
+      "name": "Universidad Pontificia de Comillas",
+      "x": 640,
+      "y": 300,
+      "hub": false
+    },
+    {
+      "id": "19002",
+      "name": "Valdelasfuentes",
+      "x": 660,
+      "y": 300,
+      "hub": false
+    },
+    {
+      "id": "19003",
+      "name": "Alcobendas-San Sebastián de los Reyes",
+      "x": 680,
+      "y": 300,
+      "hub": false
+    },
+    {
+      "id": "35001",
+      "name": "Leganés",
+      "x": 560,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "35002",
+      "name": "Fuenlabrada",
+      "x": 520,
+      "y": 520,
+      "hub": false
+    },
+    {
+      "id": "35009",
+      "name": "Zarzaquemada",
+      "x": 580,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "35010",
+      "name": "La Serna-Fuenlabrada",
+      "x": 540,
+      "y": 520,
+      "hub": false
+    },
+    {
+      "id": "35011",
+      "name": "Parque Polvoranca",
+      "x": 540,
+      "y": 500,
+      "hub": false
+    },
+    {
+      "id": "35012",
+      "name": "Humanes",
+      "x": 500,
+      "y": 540,
+      "hub": false
+    },
+    {
+      "id": "35600",
+      "name": "Aluche",
+      "x": 560,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "35601",
+      "name": "Maestra Justa Freire-Polidep. Aluche",
+      "x": 560,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "35602",
+      "name": "Las Águilas",
+      "x": 540,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "35603",
+      "name": "Cuatro Vientos",
+      "x": 540,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "35604",
+      "name": "San José de Valderas",
+      "x": 520,
+      "y": 460,
+      "hub": false
+    },
+    {
+      "id": "35605",
+      "name": "Alcorcón",
+      "x": 500,
+      "y": 460,
+      "hub": false
+    },
+    {
+      "id": "35606",
+      "name": "Móstoles",
+      "x": 460,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "35607",
+      "name": "Móstoles-El Soto",
+      "x": 440,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "35608",
+      "name": "Laguna",
+      "x": 580,
+      "y": 420,
+      "hub": false
+    },
+    {
+      "id": "35609",
+      "name": "Embajadores",
+      "x": 620,
+      "y": 420,
+      "hub": false
+    },
+    {
+      "id": "35610",
+      "name": "Las Retamas",
+      "x": 480,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "35702",
+      "name": "Doce de Octubre",
+      "x": 620,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "35703",
+      "name": "Orcasitas",
+      "x": 620,
+      "y": 460,
+      "hub": false
+    },
+    {
+      "id": "35704",
+      "name": "Puente Alcocer",
+      "x": 620,
+      "y": 460,
+      "hub": false
+    },
+    {
+      "id": "37001",
+      "name": "Madrid-Villaverde Alto",
+      "x": 620,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "37002",
+      "name": "Getafe-Centro",
+      "x": 600,
+      "y": 500,
+      "hub": false
+    },
+    {
+      "id": "37010",
+      "name": "Las Margaritas",
+      "x": 600,
+      "y": 500,
+      "hub": false
+    },
+    {
+      "id": "37011",
+      "name": "Getafe-Sector 3",
+      "x": 580,
+      "y": 520,
+      "hub": false
+    },
+    {
+      "id": "37012",
+      "name": "Parla",
+      "x": 560,
+      "y": 560,
+      "hub": false
+    },
+    {
+      "id": "60100",
+      "name": "Madrid-Villaverde Bajo",
+      "x": 640,
+      "y": 460,
+      "hub": false
+    },
+    {
+      "id": "60101",
+      "name": "San Cristóbal Industrial",
+      "x": 620,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "60102",
+      "name": "Getafe-Industrial",
+      "x": 620,
+      "y": 500,
+      "hub": false
+    },
+    {
+      "id": "60103",
+      "name": "Pinto",
+      "x": 620,
+      "y": 560,
+      "hub": false
+    },
+    {
+      "id": "60104",
+      "name": "Valdemoro",
+      "x": 660,
+      "y": 600,
+      "hub": false
+    },
+    {
+      "id": "60105",
+      "name": "Ciempozuelos",
+      "x": 720,
+      "y": 640,
+      "hub": false
+    },
+    {
+      "id": "60107",
+      "name": "San Cristóbal de los Ángeles",
+      "x": 640,
+      "y": 480,
+      "hub": false
+    },
+    {
+      "id": "60109",
+      "name": "El Casar",
+      "x": 620,
+      "y": 500,
+      "hub": false
+    },
+    {
+      "id": "60200",
+      "name": "Aranjuez",
+      "x": 700,
+      "y": 740,
+      "hub": false
+    },
+    {
+      "id": "70002",
+      "name": "Asamblea de Madrid-Entrevías",
+      "x": 660,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "70003",
+      "name": "El Pozo",
+      "x": 660,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "70005",
+      "name": "Vallecas",
+      "x": 700,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "70100",
+      "name": "Vicálvaro",
+      "x": 720,
+      "y": 420,
+      "hub": false
+    },
+    {
+      "id": "70101",
+      "name": "San Fernando de Henares",
+      "x": 780,
+      "y": 380,
+      "hub": false
+    },
+    {
+      "id": "70102",
+      "name": "Torrejón de Ardoz",
+      "x": 840,
+      "y": 380,
+      "hub": false
+    },
+    {
+      "id": "70103",
+      "name": "Alcalá de Henares",
+      "x": 940,
+      "y": 340,
+      "hub": false
+    },
+    {
+      "id": "70104",
+      "name": "Meco",
+      "x": 1000,
+      "y": 300,
+      "hub": false
+    },
+    {
+      "id": "70105",
+      "name": "Azuqueca",
+      "x": 1040,
+      "y": 280,
+      "hub": false
+    },
+    {
+      "id": "70107",
+      "name": "Alcalá de Henares-Universidad",
+      "x": 980,
+      "y": 340,
+      "hub": false
+    },
+    {
+      "id": "70108",
+      "name": "Coslada",
+      "x": 760,
+      "y": 400,
+      "hub": false
+    },
+    {
+      "id": "70109",
+      "name": "Santa Eugenia",
+      "x": 720,
+      "y": 440,
+      "hub": false
+    },
+    {
+      "id": "70111",
+      "name": "La Garena",
+      "x": 920,
+      "y": 360,
+      "hub": false
+    },
+    {
+      "id": "70112",
+      "name": "Soto del Henares",
+      "x": 880,
+      "y": 360,
+      "hub": false
+    },
+    {
+      "id": "70200",
+      "name": "Guadalajara",
+      "x": 1120,
+      "y": 220,
+      "hub": false
+    },
+    {
+      "id": "97100",
+      "name": "Pitis",
+      "x": 600,
+      "y": 340,
+      "hub": false
+    },
+    {
+      "id": "97200",
+      "name": "Mirasierra-Paco de Lucía",
+      "x": 620,
+      "y": 340,
+      "hub": false
+    },
+    {
+      "id": "97201",
+      "name": "Madrid-Ramón y Cajal",
+      "x": 620,
+      "y": 340,
+      "hub": false
+    },
+    {
+      "id": "98003",
+      "name": "Fuente de la Mora",
+      "x": 660,
+      "y": 360,
+      "hub": false
+    },
+    {
+      "id": "98304",
+      "name": "Valdebebas",
+      "x": 700,
+      "y": 360,
+      "hub": false
+    },
+    {
+      "id": "98305",
+      "name": "Madrid-Aeropuerto T4",
+      "x": 720,
+      "y": 340,
+      "hub": false
+    }
   ],
   "lines": [
-    { "id": "C-1", "color": "#75B6E0", "shape": "circle", "stations": ["principe_pio", "piramides", "delicias", "mendez_alvaro", "atocha", "recoletos", "nuevos_ministerios", "chamartin", "fuente_mora", "valdebebas", "aeropuerto_t4"] },
-    { "id": "C-2", "color": "#008B4D", "shape": "square", "stations": ["chamartin", "nuevos_ministerios", "recoletos", "atocha", "coslada", "torrejon", "alcala", "guadalajara"] },
-    { "id": "C-3", "color": "#8E24AA", "shape": "diamond", "stations": ["chamartin", "nuevos_ministerios", "sol", "atocha", "villaverde_bajo", "pinto", "aranjuez"] },
-    { "id": "C-4", "color": "#005596", "shape": "triangle", "stations": ["colmenar", "tres_cantos", "cantoblanco", "chamartin", "nuevos_ministerios", "sol", "atocha", "villaverde_alto", "getafe_centro", "parla"] },
-    { "id": "C-5", "color": "#F9B000", "shape": "hexagon", "stations": ["mostoles", "alcorcon", "aluche", "atocha", "mendez_alvaro", "villaverde_alto", "leganes", "fuenlabrada", "humanes"] },
-    { "id": "C-7", "color": "#D52B1E", "shape": "circle", "stations": ["las_rozas", "pozuelo", "principe_pio", "piramides", "delicias", "atocha", "recoletos", "nuevos_ministerios", "chamartin", "coslada", "torrejon", "alcala"] },
-    { "id": "C-8", "color": "#8D8B8A", "shape": "square", "stations": ["el_escorial", "villalba", "las_rozas", "pitis", "chamartin", "nuevos_ministerios", "recoletos", "atocha"] },
-    { "id": "C-9", "color": "#E87722", "shape": "diamond", "stations": ["cercedilla", "cotos"] },
-    { "id": "C-10", "color": "#8DB92E", "shape": "triangle", "stations": ["villalba", "las_rozas", "pozuelo", "principe_pio", "atocha", "recoletos", "nuevos_ministerios", "chamartin", "fuente_mora", "aeropuerto_t4"] }
+    {
+      "id": "C1",
+      "color": "#75B6E0",
+      "shape": "circle",
+      "stations": [
+        "18000",
+        "18001",
+        "18002",
+        "17000",
+        "98003",
+        "98304",
+        "98305"
+      ]
+    },
+    {
+      "id": "C10",
+      "color": "#8DB92E",
+      "shape": "square",
+      "stations": [
+        "10200",
+        "10104",
+        "10103",
+        "10101",
+        "10100",
+        "10005",
+        "10007",
+        "10010",
+        "10002",
+        "10001",
+        "10000",
+        "18005",
+        "18004",
+        "18003",
+        "18000",
+        "18001",
+        "18002",
+        "17000"
+      ]
+    },
+    {
+      "id": "C2",
+      "color": "#008B4D",
+      "shape": "diamond",
+      "stations": [
+        "70200",
+        "70105",
+        "70104",
+        "70107",
+        "70103",
+        "70111",
+        "70112",
+        "70102",
+        "70101",
+        "70108",
+        "70100",
+        "70109",
+        "70005",
+        "70003",
+        "70002",
+        "18000",
+        "18001",
+        "18002",
+        "17000"
+      ]
+    },
+    {
+      "id": "C3",
+      "color": "#8E24AA",
+      "shape": "triangle",
+      "stations": [
+        "17000",
+        "18002",
+        "18101",
+        "18000",
+        "60100",
+        "60107",
+        "60101",
+        "60109",
+        "60102",
+        "60103",
+        "60104",
+        "60105",
+        "60200"
+      ]
+    },
+    {
+      "id": "C4",
+      "color": "#005596",
+      "shape": "hexagon",
+      "stations": [
+        "17004",
+        "17003",
+        "17009",
+        "17001",
+        "17000",
+        "18002",
+        "18101",
+        "18000",
+        "60100",
+        "37001",
+        "37010",
+        "37002",
+        "37011",
+        "37012"
+      ]
+    },
+    {
+      "id": "C4a",
+      "color": "#2C2A86",
+      "shape": "circle",
+      "stations": [
+        "19003",
+        "19002",
+        "19001",
+        "17009",
+        "17001",
+        "17000",
+        "18002",
+        "18101",
+        "18000",
+        "60100",
+        "37001",
+        "37010",
+        "37002",
+        "37011",
+        "37012"
+      ]
+    },
+    {
+      "id": "C4b",
+      "color": "#2C2A86",
+      "shape": "square",
+      "stations": [
+        "17005",
+        "17004",
+        "17003",
+        "17009",
+        "17001",
+        "17000",
+        "18002",
+        "18101",
+        "18000",
+        "60100",
+        "37001",
+        "37010",
+        "37002",
+        "37011",
+        "37012"
+      ]
+    },
+    {
+      "id": "C5",
+      "color": "#F9B000",
+      "shape": "diamond",
+      "stations": [
+        "35607",
+        "35606",
+        "35610",
+        "35605",
+        "35604",
+        "35603",
+        "35602",
+        "35601",
+        "35600",
+        "35608",
+        "35609",
+        "18000",
+        "18003",
+        "35702",
+        "35703",
+        "35704",
+        "37001",
+        "35009",
+        "35001",
+        "35011",
+        "35010",
+        "35002",
+        "35012"
+      ]
+    },
+    {
+      "id": "C8a",
+      "color": "#868584",
+      "shape": "triangle",
+      "stations": [
+        "10206",
+        "10205",
+        "10204",
+        "10203"
+      ]
+    },
+    {
+      "id": "C7",
+      "color": "#D52B1E",
+      "shape": "hexagon",
+      "stations": [
+        "10000",
+        "10001",
+        "10002",
+        "10010",
+        "10007",
+        "10005",
+        "97100",
+        "97200",
+        "97201",
+        "17000",
+        "18002",
+        "18001",
+        "18000",
+        "70002",
+        "70003",
+        "70005",
+        "70109",
+        "70100",
+        "70108",
+        "70101",
+        "70102",
+        "70112",
+        "70111",
+        "70103",
+        "70107",
+        "70104",
+        "70105",
+        "70200"
+      ]
+    },
+    {
+      "id": "C8b",
+      "color": "#868584",
+      "shape": "circle",
+      "stations": [
+        "17000",
+        "97201",
+        "97200",
+        "97100",
+        "10100",
+        "10101",
+        "10103",
+        "10104",
+        "10200",
+        "12001",
+        "12002",
+        "12004",
+        "12005",
+        "12006"
+      ]
+    },
+    {
+      "id": "C2c",
+      "color": "#00943D",
+      "shape": "square",
+      "stations": [
+        "70200",
+        "70105",
+        "70104",
+        "70107",
+        "70103",
+        "70102",
+        "70101",
+        "98003",
+        "17000"
+      ]
+    },
+    {
+      "id": "C9",
+      "color": "#E87722",
+      "shape": "diamond",
+      "stations": [
+        "12006",
+        "12020",
+        "12023"
+      ]
+    }
   ]
 }

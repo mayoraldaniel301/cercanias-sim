@@ -146,4 +146,21 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
       expect(overlap, `overlap at ${vp.width}`).toBe(false);
     }
   });
+
+  test('cambia idioma ES/EN con persistencia tras recarga y zoom + en Mapa Real', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./');
+    await expect(page.locator('#map-hud')).toContainText('estaciones', { timeout: 15000 });
+    await page.locator('#lang-toggle').click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await page.locator('#view-real').click();
+    await page.waitForFunction(() => Boolean((window as unknown as { __map?: { isStyleLoaded: () => boolean } }).__map?.isStyleLoaded()), { timeout: 15000 });
+    const zBefore = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number } }).__map.getZoom());
+    await page.locator('#zoom-in').click();
+    await page.waitForTimeout(400);
+    const zAfter = await page.evaluate(() => (window as unknown as { __map: { getZoom: () => number } }).__map.getZoom());
+    expect(zAfter).toBeGreaterThan(zBefore);
+  });
 });

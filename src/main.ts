@@ -225,13 +225,80 @@ async function bootstrap() {
     });
   });
 
-  document.getElementById('zoom-in')?.addEventListener('click', () => map.zoomBy(1.25));
-  document.getElementById('zoom-out')?.addEventListener('click', () => map.zoomBy(0.8));
-  document.getElementById('zoom-reset')?.addEventListener('click', () => map.resetView());
+  // Persistencia de preferencias (tema, idioma)
+  const PREFS_KEY = 'cercanias_sim_prefs_v1';
+  const prefs = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  let lang: 'es' | 'en' = prefs.lang === 'en' ? 'en' : 'es';
+  if (prefs.theme === 'light' || prefs.theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', prefs.theme);
+  }
+  const savePrefs = () => {
+    try {
+      localStorage.setItem(
+        PREFS_KEY,
+        JSON.stringify({
+          lang,
+          theme: document.documentElement.getAttribute('data-theme') || 'dark',
+        })
+      );
+    } catch {}
+  };
+
+  const applyI18n = () => {
+    const t = lang === 'en';
+    const set = (sel: string, txt: string) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = txt;
+    };
+    set('[data-speed="0"]', t ? 'Pause' : 'Pausa');
+    set('#scenarios-btn', t ? 'Scenarios' : 'Escenarios');
+    set('#finish-day-btn', t ? 'End day' : 'Fin jornada');
+    set('#view-schematic', t ? 'Schematic' : 'Esquemático');
+    set('#view-real', t ? 'Real map' : 'Mapa real');
+    set('#toggle-sat', t ? 'Satellite' : 'Satélite');
+    set('#toggle-relief', t ? 'Relief' : 'Relieve');
+    set('#toggle-weather', t ? 'Weather' : 'Clima');
+  };
+  applyI18n();
+
+  document.getElementById('zoom-in')?.addEventListener('click', () => {
+    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapInstance) {
+      (realMapInstance as { zoomIn?: () => void }).zoomIn?.();
+    } else {
+      map.zoomBy(1.25);
+    }
+  });
+  document.getElementById('zoom-out')?.addEventListener('click', () => {
+    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapInstance) {
+      (realMapInstance as { zoomOut?: () => void }).zoomOut?.();
+    } else {
+      map.zoomBy(0.8);
+    }
+  });
+  document.getElementById('zoom-reset')?.addEventListener('click', () => {
+    if (realMapEl && !realMapEl.classList.contains('hidden') && realMapInstance) {
+      import('./real/camera').then(({ fitNetworkBounds }) => fitNetworkBounds(realMapInstance as never));
+    } else {
+      map.resetView();
+    }
+  });
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
     const cur = document.documentElement.getAttribute('data-theme');
-    document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    savePrefs();
     map.render();
+    if (realMapInstance) {
+      import('./real-map').then(({ buildPmtilesStyle }) => {
+        (realMapInstance as { setStyle?: (s: unknown) => void }).setStyle?.(buildPmtilesStyle(next));
+      });
+    }
   });
 
   // Conmutador Plano esquemático / Mapa real (carga perezosa de MapLibre)
@@ -325,7 +392,6 @@ async function bootstrap() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  let lang: 'es' | 'en' = 'es';
   let activeIncident: IncidentDef | null = null;
   let nextIncidentMinute = 342;
   let incidentCursor = 0;
@@ -373,6 +439,8 @@ async function bootstrap() {
 
   document.getElementById('lang-toggle')?.addEventListener('click', () => {
     lang = lang === 'es' ? 'en' : 'es';
+    savePrefs();
+    applyI18n();
     renderIncident();
   });
 

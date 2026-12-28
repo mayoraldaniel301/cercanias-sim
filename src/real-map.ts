@@ -215,7 +215,7 @@ export async function mountRealMap(
       type: 'circle',
       source: 'cercanias-trains',
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 7, 13, 10, 16, 14],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 9, 13, 12, 16, 16],
         'circle-color': ['get', 'color'],
         'circle-stroke-width': 2.5,
         'circle-stroke-color': '#ffffff',

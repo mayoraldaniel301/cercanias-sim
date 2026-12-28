@@ -444,6 +444,19 @@ async function bootstrap() {
     renderIncident();
   });
 
+  const achModal = document.getElementById('achievements-modal') as HTMLDialogElement | null;
+  const achBody = document.getElementById('achievements-body');
+  document.getElementById('achievements-btn')?.addEventListener('click', async () => {
+    if (!achModal || !achBody) return;
+    const { generate50Achievements } = await import('./game/achievements');
+    const list = generate50Achievements();
+    achBody.innerHTML = list
+      .map((a) => `<div class="kv-row"><span>${a.title[lang]}</span><strong>${a.metric} ≥ ${a.threshold}</strong></div>`)
+      .join('');
+    if (typeof achModal.showModal === 'function') achModal.showModal();
+  });
+  document.getElementById('close-achievements-btn')?.addEventListener('click', () => achModal?.close());
+
   const scenariosModal = document.getElementById('scenarios-modal') as HTMLDialogElement | null;
   const scenariosBody = document.getElementById('scenarios-body');
   document.getElementById('scenarios-btn')?.addEventListener('click', async () => {
@@ -606,7 +619,7 @@ async function bootstrap() {
       }
 
       map.updateTrains(trainsView, waitingMap);
-      if (realMapInstance && updateRealTrainsFn && interpolateFn && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) {
+      if (realMapInstance && updateRealTrainsFn && interpolateFn) {
         const phase = ((mins - 330) % 60) / 60;
         import('./real/trains').then(({ lineCorridorOffset }) => {
           updateRealTrainsFn!(

@@ -44,6 +44,7 @@
           <button type="button" id="sound-toggle" class="btn-ctrl" title="Activar o silenciar sonido">Audio: Off</button>
           <button type="button" id="theme-toggle" class="btn-ctrl" aria-label="Cambiar tema claro u oscuro">Tema</button>
           <button type="button" id="scenarios-btn" class="btn-ctrl">Escenarios</button>
+          <button type="button" id="achievements-btn" class="btn-ctrl">Logros (50)</button>
           <button type="button" id="finish-day-btn" class="btn-ctrl">Fin jornada</button>
         </div>
       </header>
@@ -110,6 +111,14 @@
           Proyecto personal y no oficial, sin vinculación con Renfe, Adif ni Metro de Madrid. Mapa: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · OpenFreeMap. Fotos CC BY-SA: Falk2 (446), Enric (447), Antonio Vera (450).
         </p>
       </footer>
+
+      <dialog id="achievements-modal" class="summary-modal" aria-labelledby="achievements-title">
+        <h2 id="achievements-title">Logros (50)</h2>
+        <div id="achievements-body" class="kv-list" style="max-height:55vh;overflow-y:auto"></div>
+        <div class="summary-actions">
+          <button type="button" id="close-achievements-btn" class="btn-ctrl">Cerrar</button>
+        </div>
+      </dialog>
 
       <dialog id="scenarios-modal" class="summary-modal" aria-labelledby="scenarios-title">
         <h2 id="scenarios-title">Escenarios de Proyecto (Estimaciones)</h2>

@@ -158,8 +158,8 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     expect(diag.sources).toContain('cercanias-stations');
     expect(diag.sources).not.toContain('cercanias-trains');
     expect(diag.hasWebglLayer).toBe(true);
-    // Máximo 2 llamadas a setData para el upgrade diferido de vías + bocas de túnel (0 en trenes)
-    expect(diag.setDataCalls).toBeLessThanOrEqual(2);
+    // Máximo 1 llamada a setData para el upgrade diferido de vías LOD -> alta resolución (0 en trenes)
+    expect(diag.setDataCalls).toBeLessThanOrEqual(1);
     expect(diag.webglTrainCount).toBeGreaterThan(0);
     expect(diag.webglLastError).toBe(0);
     expect(diag.renderedCount).toBeGreaterThan(0);
@@ -182,7 +182,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
         __map?: { getLayer: (id: string) => unknown };
         __trainLayer?: { getRenderedCount: () => number };
       };
-      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 5);
+      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 13);
     }, { timeout: 15000 });
 
     // Pausa para leer una posición exacta y estable durante el render WebGL
@@ -342,7 +342,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
         __map?: { getLayer: (id: string) => unknown };
         __trainLayer?: { getRenderedCount: () => number };
       };
-      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 5);
+      return Boolean(w.__map?.getLayer('cercanias-trains-webgl') && (w.__trainLayer?.getRenderedCount() || 0) >= 13);
     }, { timeout: 15000 });
 
     // 1. Verificar 5 etiquetas permanentes de estaciones principales
@@ -511,7 +511,7 @@ test.describe('Fase 1: Mapa y Simulación Base', () => {
     await page.screenshot({ path: 'docs/auditoria/audit-schematic-reset.png', fullPage: false, animations: 'disabled' });
 
     await page.locator('#view-real').click();
-    await page.waitForFunction(() => Boolean((window as unknown as { __trainLayer?: { getRenderedCount: () => number } }).__trainLayer?.getRenderedCount() >= 5), { timeout: 15000 });
+    await page.waitForFunction(() => Boolean((window as unknown as { __trainLayer?: { getRenderedCount: () => number } }).__trainLayer?.getRenderedCount() >= 13), { timeout: 15000 });
     await page.locator('#toggle-sat').click();
     await page.evaluate(() => {
       (window as unknown as { __map: { jumpTo: (o: { center: [number, number]; zoom: number }) => void } }).__map.jumpTo({

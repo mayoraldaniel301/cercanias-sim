@@ -587,7 +587,7 @@ export function createTrainCustomLayer(
 
       const worldSize = 512 * Math.pow(2, zoom);
       anchorCount = 0;
-      const clusterMode = zoom < 11.8;
+      const clusterMode = zoom < 9.5;
       const spreadMode = !clusterMode && !isConvoy;
 
       const colW = 1 / ATLAS_COLS;

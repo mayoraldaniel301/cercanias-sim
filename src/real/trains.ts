@@ -154,6 +154,81 @@ export function sampleCurveSpeedLimitKmh(poly: PrecomputedPolyline, distMeters: 
   return segCurveMaxKmh[Math.min(lo, segCurveMaxKmh.length - 1)] ?? 140;
 }
 
+export interface TunnelSegment {
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+}
+
+export interface NonOsmSegment {
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+  src: 'gtfs_shape' | 'estimated';
+}
+
+function pointToSegmentDistMeters(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number
+): number {
+  const cosLat = Math.cos(((py + ay) * 0.5 * Math.PI) / 180);
+  const kx = 111320 * cosLat;
+  const ky = METERS_PER_DEG_LAT;
+  const dx = (bx - ax) * kx;
+  const dy = (by - ay) * ky;
+  const len2 = dx * dx + dy * dy;
+  const rx = (px - ax) * kx;
+  const ry = (py - ay) * ky;
+  if (len2 <= 1e-6) return Math.hypot(rx, ry);
+  const t = Math.max(0, Math.min(1, (rx * dx + ry * dy) / len2));
+  return Math.hypot(rx - t * dx, ry - t * dy);
+}
+
+/**
+ * Clasifica cada segmento de `coords` por distancia segmento-a-segmento (<= maxDistM)
+ * contra los tramos `tunnel=true` y `gtfs_shape`/`estimated` de renderData.
+ */
+export function buildSegTunnelsAndSources(
+  coords: Array<[number, number]>,
+  tunnelSegs: TunnelSegment[] | undefined,
+  nonOsmSegs: NonOsmSegment[] | undefined,
+  maxDistM = 35
+): { segTunnels: boolean[]; segSources: SegSource[] } {
+  const n = Math.max(0, coords.length - 1);
+  const segTunnels = new Array<boolean>(n).fill(false);
+  const segSources = new Array<SegSource>(n).fill('osm');
+  for (let j = 0; j < n; j++) {
+    const mx = (coords[j][0] + coords[j + 1][0]) * 0.5;
+    const my = (coords[j][1] + coords[j + 1][1]) * 0.5;
+    if (tunnelSegs && tunnelSegs.length > 0) {
+      for (let k = 0; k < tunnelSegs.length; k++) {
+        const s = tunnelSegs[k];
+        if (pointToSegmentDistMeters(mx, my, s.ax, s.ay, s.bx, s.by) <= maxDistM) {
+          segTunnels[j] = true;
+          segSources[j] = 'tunnel';
+          break;
+        }
+      }
+    }
+    if (!segTunnels[j] && nonOsmSegs && nonOsmSegs.length > 0) {
+      for (let k = 0; k < nonOsmSegs.length; k++) {
+        const s = nonOsmSegs[k];
+        if (pointToSegmentDistMeters(mx, my, s.ax, s.ay, s.bx, s.by) <= maxDistM) {
+          segSources[j] = s.src;
+          break;
+        }
+      }
+    }
+  }
+  return { segTunnels, segSources };
+}
+
 /**
  * Muestrea un punto y tangente/normal suavizadas en metros reales a `distMeters` del inicio
  * de la polilínea, desplazando `lateralMeters` sobre la normal local en metros reales.

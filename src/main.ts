@@ -14,15 +14,18 @@ import {
   clampSpeedForViewport,
 } from './real/visual-speed';
 import {
+  buildSegTunnelsAndSources,
   lineCorridorOffset,
   precomputePolyline,
   sampleCurveSpeedLimitKmh,
   samplePolylineAtDistanceMeters,
   SERIES_ORDER,
   SERIES_SPECS,
+  type NonOsmSegment,
   type PrecomputedPolyline,
   type SegSource,
   type TrainSeries,
+  type TunnelSegment,
 } from './real/trains';
 import {
   getPxPerMeter,
@@ -860,61 +863,43 @@ async function bootstrap() {
               if (!resTracks.ok || !resRender.ok) throw new Error('HTTP error');
               const highData = (await resTracks.json()) as GeoJSON.FeatureCollection;
               const renderData = (await resRender.json()) as GeoJSON.FeatureCollection;
-              const tunnelPtsByLine = new Map<string, Array<[number, number]>>();
-              const nonOsmPtsByLine = new Map<string, Array<{ pt: [number, number]; src: 'gtfs_shape' | 'estimated' }>>();
+              const tunnelSegsByLine = new Map<string, TunnelSegment[]>();
+              const nonOsmSegsByLine = new Map<string, NonOsmSegment[]>();
               for (const rf of renderData.features || []) {
                 const rp = rf.properties as { shortName?: string; tunnel?: boolean; source?: string } | null;
                 if (!rp?.shortName || rf.geometry?.type !== 'LineString') continue;
                 const rCoords = rf.geometry.coordinates as Array<[number, number]>;
                 if (rp.tunnel) {
-                  const arr = tunnelPtsByLine.get(rp.shortName) ?? [];
-                  for (const pt of rCoords) arr.push(pt);
-                  tunnelPtsByLine.set(rp.shortName, arr);
+                  const arr = tunnelSegsByLine.get(rp.shortName) ?? [];
+                  for (let k = 1; k < rCoords.length; k++) {
+                    arr.push({ ax: rCoords[k - 1][0], ay: rCoords[k - 1][1], bx: rCoords[k][0], by: rCoords[k][1] });
+                  }
+                  tunnelSegsByLine.set(rp.shortName, arr);
                 } else if (rp.source === 'gtfs_shape' || rp.source === 'estimated') {
-                  const arr = nonOsmPtsByLine.get(rp.shortName) ?? [];
-                  for (const pt of rCoords) arr.push({ pt, src: rp.source });
-                  nonOsmPtsByLine.set(rp.shortName, arr);
+                  const arr = nonOsmSegsByLine.get(rp.shortName) ?? [];
+                  for (let k = 1; k < rCoords.length; k++) {
+                    arr.push({
+                      ax: rCoords[k - 1][0],
+                      ay: rCoords[k - 1][1],
+                      bx: rCoords[k][0],
+                      by: rCoords[k][1],
+                      src: rp.source,
+                    });
+                  }
+                  nonOsmSegsByLine.set(rp.shortName, arr);
                 }
               }
               const hiMap = new Map<string, PrecomputedPolyline>();
-              const threshDeg2 = (35 / 111320) * (35 / 111320);
               for (const f of highData.features || []) {
                 const sn = (f.properties as { shortName?: string } | null)?.shortName;
                 if (sn && f.geometry?.type === 'LineString') {
                   const coords = f.geometry.coordinates as Array<[number, number]>;
-                  const tPts = tunnelPtsByLine.get(sn);
-                  const noPts = nonOsmPtsByLine.get(sn);
-                  let segTunnels: boolean[] | undefined;
-                  let segSources: SegSource[] | undefined;
-                  if (coords.length >= 2) {
-                    segTunnels = new Array(coords.length - 1).fill(false);
-                    segSources = new Array(coords.length - 1).fill('osm');
-                    for (let j = 0; j < coords.length - 1; j++) {
-                      const mx = (coords[j][0] + coords[j + 1][0]) * 0.5;
-                      const my = (coords[j][1] + coords[j + 1][1]) * 0.5;
-                      if (tPts && tPts.length > 0) {
-                        for (let k = 0; k < tPts.length; k++) {
-                          const dx = (tPts[k][0] - mx) * 0.7613;
-                          const dy = tPts[k][1] - my;
-                          if (dx * dx + dy * dy <= threshDeg2) {
-                            segTunnels[j] = true;
-                            segSources[j] = 'tunnel';
-                            break;
-                          }
-                        }
-                      }
-                      if (!segTunnels[j] && noPts && noPts.length > 0) {
-                        for (let k = 0; k < noPts.length; k++) {
-                          const dx = (noPts[k].pt[0] - mx) * 0.7613;
-                          const dy = noPts[k].pt[1] - my;
-                          if (dx * dx + dy * dy <= threshDeg2) {
-                            segSources[j] = noPts[k].src;
-                            break;
-                          }
-                        }
-                      }
-                    }
-                  }
+                  const { segTunnels, segSources } = buildSegTunnelsAndSources(
+                    coords,
+                    tunnelSegsByLine.get(sn),
+                    nonOsmSegsByLine.get(sn),
+                    35
+                  );
                   hiMap.set(sn, precomputePolyline(coords, segTunnels, segSources));
                 }
               }
@@ -922,8 +907,23 @@ async function bootstrap() {
               const src = realMapHandle?.map.getSource('cercanias-lines') as { setData?: (d: unknown) => void } | undefined;
               src?.setData?.(renderData);
               const { extractTunnelPortals } = await import('./real-map');
-              const portalSrc = realMapHandle?.map.getSource('cercanias-tunnel-portals') as { setData?: (d: unknown) => void } | undefined;
-              portalSrc?.setData?.(extractTunnelPortals(renderData));
+              const rm = realMapHandle?.map;
+              if (rm) {
+                if (rm.getLayer('cercanias-tunnel-portals-layer')) rm.removeLayer('cercanias-tunnel-portals-layer');
+                if (rm.getSource('cercanias-tunnel-portals')) rm.removeSource('cercanias-tunnel-portals');
+                rm.addSource('cercanias-tunnel-portals', { type: 'geojson', data: extractTunnelPortals(renderData) });
+                rm.addLayer({
+                  id: 'cercanias-tunnel-portals-layer',
+                  type: 'symbol',
+                  source: 'cercanias-tunnel-portals',
+                  minzoom: 12.5,
+                  layout: {
+                    'icon-image': 'tunnel-portal',
+                    'icon-size': ['interpolate', ['linear'], ['zoom'], 12.5, 0.65, 16, 0.95],
+                    'icon-allow-overlap': true,
+                  },
+                });
+              }
               clearTimeout(warnTimer);
               (window as unknown as { __detailLoadMs?: number }).__detailLoadMs = Math.round(performance.now() - tDetail0);
               if (!timedOut) loadingBadge?.classList.add('hidden');

@@ -410,4 +410,29 @@ describe('Visual speed & real lateral track offset', () => {
       expect(best).toBeLessThanOrEqual(40);
     }
   });
+
+  it('detects tunnel segments by segment-to-segment distance even >100m from tunnel vertices and keeps 0.35 alpha', async () => {
+    const { buildSegTunnelsAndSources } = await import('./real/trains');
+    // Un único tramo de túnel de 1000 m (vértices a 1000 m de distancia)
+    const tunnelSegs = [{ ax: -3.6900, ay: 40.4200, bx: -3.6900, by: 40.4300 }];
+    // Polilínea de alta resolución con puntos intermedios a ~300-500 m de ambos vértices del túnel
+    const hiCoords: Array<[number, number]> = [
+      [-3.6900, 40.4235],
+      [-3.6900, 40.4250],
+      [-3.6900, 40.4265],
+    ];
+    const { segTunnels, segSources } = buildSegTunnelsAndSources(hiCoords, tunnelSegs, undefined, 35);
+    expect(segTunnels).toEqual([true, true]);
+    expect(segSources).toEqual(['tunnel', 'tunnel']);
+
+    const poly = precomputePolyline(hiCoords, segTunnels, segSources);
+    const out: { lon: number; lat: number; heading: number; inTunnel?: boolean; tunnelFactor?: number } = {
+      lon: 0,
+      lat: 0,
+      heading: 0,
+    };
+    samplePolylineAtDistanceMeters(poly, 165, 1, 0, out);
+    expect(out.inTunnel).toBe(true);
+    expect(out.tunnelFactor).toBeCloseTo(0.35, 2);
+  });
 });

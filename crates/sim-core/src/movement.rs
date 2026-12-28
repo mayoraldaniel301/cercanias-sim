@@ -807,4 +807,55 @@ mod tests {
         assert!((trains[0].speed_kmh - pre_speed).abs() <= 2.6, "Velocity jump on resume");
         assert!((trains[0].progress_to_next - pre_prog).abs() <= 0.01, "Position jump on resume");
     }
+
+    #[test]
+    fn segment_distance_meters_uses_madrid_cos_latitude() {
+        let mut s1 = mk_station("A", "Sol", true);
+        s1.lat = 40.4168;
+        s1.lon = -3.7038;
+        let mut s2 = mk_station("B", "Atocha", true);
+        s2.lat = 40.4065;
+        s2.lon = -3.6887;
+        let d = segment_distance_meters(&s1, &s2).expect("distinct stations");
+        assert!(d > 1500.0 && d < 1850.0, "Sol-Atocha metric distance out of range: {}", d);
+    }
+
+    #[test]
+    fn no_jump_exceeds_vmax_times_dt() {
+        let mut s1 = mk_station("S1", "Sol", true);
+        s1.lat = 40.4168;
+        s1.lon = -3.7038;
+        let mut s2 = mk_station("S2", "Nuevos Ministerios", true);
+        s2.lat = 40.4465;
+        s2.lon = -3.6922;
+        let mut stations = vec![s1.clone(), s2.clone()];
+        let mut st_idx = HashMap::new();
+        st_idx.insert("S1".into(), 0);
+        st_idx.insert("S2".into(), 1);
+        let seg_m = segment_distance_meters(&s1, &s2).unwrap();
+        let mut t = mk_train("T1", "C4a", "450", 330);
+        t.route_station_ids = vec!["S1".into(), "S2".into()];
+        t.line_length_m = seg_m;
+        let mut trains = vec![t];
+        let mut boarded = 0u64;
+        let v_max_mps = series_max_speed_kmh("450") / 3.6;
+
+        for dt in [0.05_f32, 0.4_f32] {
+            for step in 0..400 {
+                let prev_prog = trains[0].progress_to_next;
+                let prev_idx = trains[0].current_station_idx;
+                let prev_rev = trains[0].reversed;
+                step_trains_dt(&mut trains, &mut stations, &st_idx, 331 + step / 120, dt, &mut boarded);
+                if trains[0].current_station_idx == prev_idx && trains[0].reversed == prev_rev {
+                    let moved_m = (trains[0].progress_to_next - prev_prog).max(0.0) * seg_m;
+                    assert!(
+                        moved_m <= v_max_mps * dt + 0.5,
+                        "Jump {} m exceeded v_max*dt {} m",
+                        moved_m,
+                        v_max_mps * dt
+                    );
+                }
+            }
+        }
+    }
 }

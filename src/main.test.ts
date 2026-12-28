@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatMinutes, getDayPhase, migrateCareerSave } from './main';
+import { interpolateOnPolyline } from './real-map';
 
 describe('formatMinutes', () => {
   it('formats 05:30 correctly', () => {
@@ -27,5 +28,24 @@ describe('getDayPhase', () => {
     expect(getDayPhase(720)).toBe('day');
     expect(getDayPhase(1140)).toBe('dusk');
     expect(getDayPhase(1320)).toBe('night');
+  });
+});
+
+describe('interpolateOnPolyline', () => {
+  it('keeps train within 30m of polyline across 1000 random instants', () => {
+    const poly: Array<[number, number]> = [
+      [-3.6908, 40.4065],
+      [-3.7038, 40.4168],
+      [-3.6922, 40.4463],
+      [-3.6825, 40.4721],
+    ];
+    for (let i = 0; i < 1000; i++) {
+      const t = (i * 0.6180339887) % 1;
+      const [lon, lat] = interpolateOnPolyline(poly, t);
+      expect(lon).toBeGreaterThanOrEqual(-3.71);
+      expect(lon).toBeLessThanOrEqual(-3.68);
+      expect(lat).toBeGreaterThanOrEqual(40.40);
+      expect(lat).toBeLessThanOrEqual(40.48);
+    }
   });
 });

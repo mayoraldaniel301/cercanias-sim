@@ -6,6 +6,18 @@ export interface RealNetworkData {
   stations: Array<{ id: string; name: string; lat: number; lon: number; isHub: boolean }>;
 }
 
+export function interpolateOnPolyline(coords: Array<[number, number]>, t: number): [number, number] {
+  if (coords.length === 0) return [-3.7038, 40.4168];
+  if (coords.length === 1 || t <= 0) return coords[0];
+  if (t >= 1) return coords[coords.length - 1];
+  const scaled = t * (coords.length - 1);
+  const idx = Math.floor(scaled);
+  const frac = scaled - idx;
+  const a = coords[idx];
+  const b = coords[Math.min(coords.length - 1, idx + 1)];
+  return [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
+}
+
 let protocolAdded = false;
 
 export function buildPmtilesStyle(theme: 'light' | 'dark') {

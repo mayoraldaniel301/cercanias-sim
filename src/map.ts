@@ -358,5 +358,21 @@ export class NetworkMap {
         ctx.fillText(t.series, p.x + 12, p.y - 6);
       }
     }
+
+    // 5. Clima ligero (lluvia) respetando prefers-reduced-motion
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion && document.documentElement.getAttribute('data-weather') === 'rain') {
+      ctx.strokeStyle = 'rgba(148, 197, 255, 0.35)';
+      ctx.lineWidth = 1;
+      const t = performance.now() * 0.25;
+      ctx.beginPath();
+      for (let i = 0; i < 45; i++) {
+        const rx = ((i * 97 + t) % rect.width);
+        const ry = ((i * 53 + t * 2) % rect.height);
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 4, ry + 12);
+      }
+      ctx.stroke();
+    }
   }
 }

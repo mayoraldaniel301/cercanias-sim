@@ -126,6 +126,8 @@ pub struct Simulation {
     total_boarded: u64,
     punctuality_pct: f32,
     satisfaction_pct: f32,
+    incident_punctuality_penalty: f32,
+    incident_satisfaction_delta: f32,
     cost_eur: i64,
     incidents_resolved: u32,
     trains_buffer: Vec<f32>,
@@ -149,6 +151,8 @@ impl Simulation {
             total_boarded: 0,
             punctuality_pct: 98.0,
             satisfaction_pct: 90.0,
+            incident_punctuality_penalty: 0.0,
+            incident_satisfaction_delta: 0.0,
             cost_eur: 0,
             incidents_resolved: 0,
             trains_buffer: Vec::new(),
@@ -161,6 +165,14 @@ impl Simulation {
 
     pub fn trains_buffer_len(&self) -> usize {
         self.trains_buffer.len()
+    }
+
+    pub fn punctuality_pct(&self) -> f32 {
+        self.punctuality_pct
+    }
+
+    pub fn satisfaction_pct(&self) -> f32 {
+        self.satisfaction_pct
     }
 
     fn sync_trains_buffer(&mut self) {
@@ -202,11 +214,50 @@ impl Simulation {
         }
     }
 
+    fn recompute_live_kpis(&mut self) {
+        let mut active_count = 0usize;
+        let mut on_time = 0usize;
+        let mut sum_delay_min = 0.0f32;
+        let mut sum_sat_pen = 0.0f32;
+        for t in &self.trains {
+            if !t.active {
+                continue;
+            }
+            active_count += 1;
+            if t.delay_sec < 300 {
+                on_time += 1;
+            }
+            sum_delay_min += (t.delay_sec.max(0) as f32) / 60.0;
+            let occ = if t.capacity > 0 { t.passengers as f32 / t.capacity as f32 } else { 0.0 };
+            if occ > 0.70 {
+                sum_sat_pen += (occ - 0.70) * 35.0;
+            }
+        }
+        let base_punct = if active_count > 0 {
+            (on_time as f32 / active_count as f32) * 100.0
+        } else {
+            98.0
+        };
+        self.punctuality_pct = (base_punct - self.incident_punctuality_penalty).clamp(0.0, 100.0);
+
+        let avg_delay_min = if active_count > 0 { sum_delay_min / active_count as f32 } else { 0.0 };
+        let avg_sat_pen = if active_count > 0 { sum_sat_pen / active_count as f32 } else { 0.0 };
+        let avg_wait = if !self.stations.is_empty() {
+            self.stations.iter().map(|s| s.waiting_passengers as f32).sum::<f32>() / self.stations.len() as f32
+        } else {
+            0.0
+        };
+        let queue_pen = (avg_wait - 120.0).max(0.0) * 0.04;
+        self.satisfaction_pct =
+            (90.0 - avg_delay_min * 2.5 - avg_sat_pen - queue_pen + self.incident_satisfaction_delta).clamp(0.0, 100.0);
+    }
+
     pub fn apply_decision(&mut self, cost_eur: i64, delay_delta_min: i32, satisfaction_delta: f32) {
         self.cost_eur += cost_eur;
-        self.punctuality_pct = (self.punctuality_pct - (delay_delta_min as f32 * 0.4)).clamp(0.0, 100.0);
-        self.satisfaction_pct = (self.satisfaction_pct + satisfaction_delta).clamp(0.0, 100.0);
+        self.incident_punctuality_penalty = (self.incident_punctuality_penalty + (delay_delta_min as f32 * 0.4)).max(0.0);
+        self.incident_satisfaction_delta += satisfaction_delta;
         self.incidents_resolved += 1;
+        self.recompute_live_kpis();
     }
 
     pub fn add_station_json(&mut self, json: &str) -> Result<(), JsValue> {
@@ -223,8 +274,8 @@ impl Simulation {
     }
 
     pub fn trigger_atocha_collapse(&mut self) {
-        self.punctuality_pct = (self.punctuality_pct - 14.0).clamp(0.0, 100.0);
-        self.satisfaction_pct = (self.satisfaction_pct - 10.0).clamp(0.0, 100.0);
+        self.incident_punctuality_penalty += 14.0;
+        self.incident_satisfaction_delta -= 10.0;
         self.cost_eur += 4500;
         if let Some(&atocha_idx) = self.station_index.get("18000") {
             self.stations[atocha_idx].waiting_passengers =
@@ -235,6 +286,7 @@ impl Simulation {
                 t.delay_sec += 240;
             }
         }
+        self.recompute_live_kpis();
         self.sync_trains_buffer();
     }
 
@@ -245,6 +297,8 @@ impl Simulation {
         self.total_boarded = 0;
         self.punctuality_pct = 98.0;
         self.satisfaction_pct = 90.0;
+        self.incident_punctuality_penalty = 0.0;
+        self.incident_satisfaction_delta = 0.0;
         self.cost_eur = 0;
         self.incidents_resolved = 0;
         for (idx, s) in self.stations.iter_mut().enumerate() {
@@ -331,6 +385,7 @@ impl Simulation {
             delta_sec,
             &mut self.total_boarded,
         );
+        self.recompute_live_kpis();
         self.sync_trains_buffer();
     }
 
@@ -370,6 +425,7 @@ impl Simulation {
             delta_sec,
             &mut self.total_boarded,
         );
+        self.recompute_live_kpis();
         self.sync_trains_buffer();
     }
 
@@ -883,5 +939,86 @@ mod tests {
         sim.sync_trains_buffer();
         assert_eq!(sim.trains_buffer[6], 2.0);
         assert_eq!(sim.trains_buffer[16], 2.0);
+    }
+
+    #[test]
+    fn kpis_react_to_delays_saturation_and_atocha_collapse() {
+        let mut sim = Simulation::new(42, 480);
+        sim.stations.push(sample_station("18000", "Atocha", 40.40, -3.69));
+        sim.stations.push(sample_station("18101", "Sol", 40.41, -3.70));
+        sim.station_index.insert("18000".into(), 0);
+        sim.station_index.insert("18101".into(), 1);
+        sim.trains.push(Train {
+            id: "T1".into(),
+            line_id: "C3".into(),
+            line_short: "C3".into(),
+            series: "465".into(),
+            capacity: 900,
+            passengers: 850,
+            speed_kmh: 50.0,
+            departure_minute: 480,
+            active: true,
+            route_station_ids: vec!["18000".into(), "18101".into()],
+            current_station_idx: 0,
+            progress_to_next: 0.5,
+            dwell_remaining_sec: 0,
+            delay_sec: 360, // >= 5 min retraso
+            lat: 40.40,
+            lon: -3.69,
+            reversed: false,
+            line_length_m: 35000.0,
+            dwell_frac: 0.0,
+        });
+        sim.step(1);
+        assert!(sim.punctuality_pct < 50.0, "Expected punctuality drop on >=5min delay");
+        assert!(sim.satisfaction_pct < 90.0, "Expected satisfaction drop on saturation + delay");
+
+        let sat_before = sim.satisfaction_pct;
+        sim.trigger_atocha_collapse();
+        assert!(sim.satisfaction_pct < sat_before);
+        assert_eq!(sim.cost_eur, 4500);
+    }
+
+    #[test]
+    fn next_station_never_skips_route_sequence() {
+        let mut sim = Simulation::new(7, 330);
+        for (i, name) in ["S1", "S2", "S3", "S4", "S5"].iter().enumerate() {
+            sim.stations.push(sample_station(name, name, 40.40 + (i as f64) * 0.01, -3.70));
+            sim.station_index.insert((*name).into(), i);
+        }
+        sim.trains.push(Train {
+            id: "SEQ-1".into(),
+            line_id: "C1".into(),
+            line_short: "C1".into(),
+            series: "465".into(),
+            capacity: 900,
+            passengers: 0,
+            speed_kmh: 0.0,
+            departure_minute: 330,
+            active: false,
+            route_station_ids: vec!["S1".into(), "S2".into(), "S3".into(), "S4".into(), "S5".into()],
+            current_station_idx: 0,
+            progress_to_next: 0.0,
+            dwell_remaining_sec: 0,
+            delay_sec: 0,
+            lat: 40.40,
+            lon: -3.69,
+            reversed: false,
+            line_length_m: 12000.0,
+            dwell_frac: 0.0,
+        });
+        let mut seen = Vec::new();
+        for _ in 0..800 {
+            sim.step(2);
+            let details: serde_json::Value = serde_json::from_str(&sim.train_details_json("SEQ-1")).unwrap();
+            let nxt = details["next_station"].as_str().unwrap().to_string();
+            if seen.last() != Some(&nxt) {
+                seen.push(nxt);
+            }
+            if seen.len() >= 4 && seen.contains(&"S5".to_string()) {
+                break;
+            }
+        }
+        assert_eq!(&seen[..4], &["S2", "S3", "S4", "S5"]);
     }
 }

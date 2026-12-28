@@ -20,22 +20,54 @@ pub enum TrackType {
 
 /// Clasifica el tipo de vía entre dos estaciones para aplicar su límite de velocidad.
 pub fn classify_segment_track_type(s1: &Station, s2: &Station) -> TrackType {
-    const TUNNEL_IDS: [&str; 9] = [
+    const TUNNEL_IDS: [&str; 12] = [
         "18000", // Atocha
         "18001", // Recoletos
         "18002", // Nuevos Ministerios
         "18101", // Sol
         "17000", // Chamartín
-        "18004", // Méndez Álvaro / Túnel sur
+        "18003", // Méndez Álvaro
+        "18004", // Delicias / Túnel sur
         "35600", // Embajadores
         "35601", // Laguna
         "10000", // Príncipe Pío
+        "35002", // Pirámides
+        "35001", // Méndez Álvaro P.V.
     ];
-    let t1 = s1.tunnel_group.is_some() || TUNNEL_IDS.contains(&s1.id.as_str());
-    let t2 = s2.tunnel_group.is_some() || TUNNEL_IDS.contains(&s2.id.as_str());
+    let is_tunnel_name = |name: &str| {
+        let n = name.to_lowercase();
+        n.contains("atocha")
+            || n.contains("sol")
+            || n.contains("recoletos")
+            || n.contains("nuevos ministerios")
+            || n.contains("chamartín")
+            || n.contains("chamartin")
+            || n.contains("embajadores")
+            || n.contains("laguna")
+    };
+    let is_urban_name = |name: &str| {
+        let n = name.to_lowercase();
+        is_tunnel_name(name)
+            || n.contains("pirámides")
+            || n.contains("piramides")
+            || n.contains("méndez álvaro")
+            || n.contains("mendez alvaro")
+            || n.contains("delicias")
+            || n.contains("príncipe pío")
+            || n.contains("principe pio")
+            || n.contains("doce de octubre")
+            || n.contains("orcasitas")
+            || n.contains("aluche")
+            || n.contains("vallecas")
+            || n.contains("entrevías")
+            || n.contains("el pozo")
+            || n.contains("fuente de la mora")
+    };
+    let t1 = s1.tunnel_group.is_some() || TUNNEL_IDS.contains(&s1.id.as_str()) || is_tunnel_name(&s1.name);
+    let t2 = s2.tunnel_group.is_some() || TUNNEL_IDS.contains(&s2.id.as_str()) || is_tunnel_name(&s2.name);
     if t1 && t2 {
         TrackType::UrbanTunnel
-    } else if s1.is_hub || s2.is_hub {
+    } else if s1.is_hub || s2.is_hub || is_urban_name(&s1.name) || is_urban_name(&s2.name) {
         TrackType::CentralCorridor
     } else {
         TrackType::Exterior
@@ -244,8 +276,15 @@ pub fn step_trains_dt(
             }
         }
 
-        // Avance físico real: (velocidad en m/s * dt) / longitud media de tramo
-        train.speed_kmh = compute_speed_kmh(train.progress_to_next, target_max, 0);
+        // Avance físico real con límite de aceleración (~1.2 m/s² -> 4.32 km/h por segundo) para evitar saltos
+        let desired_speed = compute_speed_kmh(train.progress_to_next, target_max, 0);
+        let max_dv = (4.32 * delta_sec).max(2.5);
+        let diff = desired_speed - train.speed_kmh;
+        train.speed_kmh = if diff.abs() > max_dv {
+            (train.speed_kmh + diff.signum() * max_dv).clamp(0.0, target_max)
+        } else {
+            desired_speed
+        };
         let n_segs = train.route_station_ids.len().saturating_sub(1).max(1) as f32;
         let seg_length_m = (train.line_length_m / n_segs).max(800.0);
         let dist_m = (train.speed_kmh / 3.6) * delta_sec;
@@ -665,5 +704,71 @@ mod tests {
             }
             assert!(red_signal_events < 200, "[{}] Excessive red-signal stops: {}", label, red_signal_events);
         }
+    }
+
+    #[test]
+    fn urban_and_tunnel_speed_limits_never_exceeded_at_1x_and_8x() {
+        let mut stations = vec![
+            mk_station("18000", "Atocha", true),
+            mk_station("18101", "Sol", true),
+            mk_station("17000", "Chamartín", true),
+            mk_station("35002", "Pirámides", false),
+            mk_station("10000", "Príncipe Pío", true),
+        ];
+        let mut st_idx = HashMap::new();
+        for (i, s) in stations.iter().enumerate() {
+            st_idx.insert(s.id.clone(), i);
+        }
+        for delta in [1u32, 8u32] {
+            let mut t = mk_train("C10-4", "C10", "450", 330);
+            t.route_station_ids = vec!["18000".into(), "18101".into(), "17000".into(), "35002".into(), "10000".into()];
+            t.line_length_m = 16000.0;
+            let mut trains = vec![t];
+            let mut boarded = 0u64;
+            for sec in (0..3600u32).step_by(delta as usize) {
+                step_trains(&mut trains, &mut stations, &st_idx, 330 + sec / 60, delta, &mut boarded);
+                let cur_id = &trains[0].route_station_ids[trains[0].current_station_idx];
+                let nxt_idx = (trains[0].current_station_idx + 1).min(trains[0].route_station_ids.len() - 1);
+                let nxt_id = &trains[0].route_station_ids[nxt_idx];
+                let tt = classify_segment_track_type(&stations[st_idx[cur_id]], &stations[st_idx[nxt_id]]);
+                assert!(trains[0].speed_kmh <= track_type_max_speed_kmh(tt) + 0.01);
+                if tt == TrackType::UrbanTunnel {
+                    assert!(trains[0].speed_kmh <= 65.01);
+                } else if tt == TrackType::CentralCorridor {
+                    assert!(trains[0].speed_kmh <= 85.01);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pause_and_resume_have_continuous_speed_and_position() {
+        let mut stations = vec![
+            mk_station("S1", "Villalba", false),
+            mk_station("S2", "Torrelodones", false),
+        ];
+        let mut st_idx = HashMap::new();
+        for (i, s) in stations.iter().enumerate() {
+            st_idx.insert(s.id.clone(), i);
+        }
+        let mut t = mk_train("T1", "C8a", "450", 330);
+        t.route_station_ids = vec!["S1".into(), "S2".into()];
+        t.line_length_m = 8000.0;
+        let mut trains = vec![t];
+        let mut boarded = 0u64;
+
+        for _ in 0..80 {
+            step_trains_dt(&mut trains, &mut stations, &st_idx, 331, 0.5, &mut boarded);
+        }
+        let pre_speed = trains[0].speed_kmh;
+        let pre_prog = trains[0].progress_to_next;
+        // Simular pausa (0 s) y reanudación con dt = 0.05 s
+        step_trains_dt(&mut trains, &mut stations, &st_idx, 331, 0.0, &mut boarded);
+        assert_eq!(trains[0].speed_kmh, pre_speed);
+        assert_eq!(trains[0].progress_to_next, pre_prog);
+
+        step_trains_dt(&mut trains, &mut stations, &st_idx, 331, 0.05, &mut boarded);
+        assert!((trains[0].speed_kmh - pre_speed).abs() <= 2.6, "Velocity jump on resume");
+        assert!((trains[0].progress_to_next - pre_prog).abs() <= 0.01, "Position jump on resume");
     }
 }

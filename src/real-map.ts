@@ -396,6 +396,36 @@ export async function mountRealMap(opts: RealMapMountOptions): Promise<RealMapHa
     opts.onHoverTrain?.(-1, 0, 0);
   });
 
+  const clusterPool: HTMLSpanElement[] = Array.from({ length: 8 }, () => {
+    const el = document.createElement('span');
+    el.className = 'train-cluster-badge hidden';
+    opts.container.appendChild(el);
+    return el;
+  });
+  let lastClusterUpdate = 0;
+  map.on('render', () => {
+    const now = performance.now();
+    if (now - lastClusterUpdate < 200) return;
+    lastClusterUpdate = now;
+    const clusters = trainLayer.getClusters();
+    for (let i = 0; i < clusterPool.length; i++) {
+      const badge = clusterPool[i];
+      if (i >= clusters.length) {
+        badge.classList.add('hidden');
+        continue;
+      }
+      const c = clusters[i];
+      const lon = c.mercX * 360 - 180;
+      const n = Math.PI - 2 * Math.PI * c.mercY;
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      const pt = map.project([lon, lat]);
+      badge.textContent = `×${c.count}`;
+      badge.style.left = `${Math.round(pt.x + 12)}px`;
+      badge.style.top = `${Math.round(pt.y - 12)}px`;
+      badge.classList.remove('hidden');
+    }
+  });
+
   map.on('load', () => {
     addNetworkAndTrainLayers(map, opts.data, opts.viasGeoJson, opts.theme, trainLayer, false, false);
     map.triggerRepaint();

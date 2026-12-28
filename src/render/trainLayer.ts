@@ -176,6 +176,7 @@ function buildLineAtlasCanvas(lines: LineAtlasSpec[]): HTMLCanvasElement {
 export interface TrainWebGLLayer extends CustomLayerInterface {
   getRenderedCount: () => number;
   getLastError: () => number;
+  getClusters: () => Array<{ mercX: number; mercY: number; count: number }>;
 }
 
 // 8 floats por vértice: [mercX, mercY, offX_px, offY_px, uvX, uvY, occPct, selected]
@@ -254,6 +255,11 @@ export function createTrainCustomLayer(
   let aSelected = -1;
   let vertexData = new Float32Array(0);
   const mat32 = new Float32Array(16);
+  const MAX_ANCHORS = 128;
+  const anchorMercX = new Float32Array(MAX_ANCHORS);
+  const anchorMercY = new Float32Array(MAX_ANCHORS);
+  const anchorCounts = new Uint16Array(MAX_ANCHORS);
+  let anchorCount = 0;
   let mapRef: {
     getZoom?: () => number;
     getBounds?: () => {
@@ -429,6 +435,11 @@ export function createTrainCustomLayer(
         totalQuads++;
       };
 
+      const worldSize = 512 * Math.pow(2, zoom);
+      anchorCount = 0;
+      const clusterMode = zoom < 11.8;
+      const spreadMode = !clusterMode && !isConvoy;
+
       for (let i = 0; i < totalTrains; i++) {
         const base = i * REAL_TRAIN_STRIDE;
         const status = buf[base + 5];
@@ -440,9 +451,41 @@ export function createTrainCustomLayer(
           continue;
         }
 
+        let perpShiftPx = 0;
+        if (clusterMode || spreadMode) {
+          const threshPx = clusterMode ? 14 : 12;
+          let matchedIdx = -1;
+          for (let a = 0; a < anchorCount; a++) {
+            const dxPx = (mercX - anchorMercX[a]) * worldSize;
+            const dyPx = (mercY - anchorMercY[a]) * worldSize;
+            if (dxPx * dxPx + dyPx * dyPx < threshPx * threshPx) {
+              matchedIdx = a;
+              break;
+            }
+          }
+          if (matchedIdx >= 0) {
+            const c = anchorCounts[matchedIdx];
+            anchorCounts[matchedIdx] = c + 1;
+            if (clusterMode) {
+              // Agrupa en zoom bajo para evitar masa ilegible en hubs
+              continue;
+            }
+            const sign = c % 2 === 1 ? 1 : -1;
+            const tier = Math.ceil(c / 2);
+            perpShiftPx = sign * tier * 11;
+          } else if (anchorCount < MAX_ANCHORS) {
+            anchorMercX[anchorCount] = mercX;
+            anchorMercY[anchorCount] = mercY;
+            anchorCounts[anchorCount] = 1;
+            anchorCount++;
+          }
+        }
+
         const heading = buf[base + 2];
         const cosH = Math.cos(heading);
         const sinH = Math.sin(heading);
+        const shiftMercX = perpShiftPx !== 0 ? mercX + (-sinH * perpShiftPx) / worldSize : mercX;
+        const shiftMercY = perpShiftPx !== 0 ? mercY + (cosH * perpShiftPx) / worldSize : mercY;
         const lineIdx = Math.max(0, Math.min(lineCount - 1, Math.round(buf[base + 3])));
         const occ = buf[base + 4];
         const sel = i === selectedIdx ? 1.0 : 0.0;
@@ -453,8 +496,8 @@ export function createTrainCustomLayer(
         if (!isConvoy) {
           // Zoom general: silueta estilizada orientada por rumbo con cabina blanca
           pushQuad(
-            mercX,
-            mercY,
+            shiftMercX,
+            shiftMercY,
             0,
             SIL_W_PX * 0.5 * scale,
             SIL_H_PX * 0.5 * scale,
@@ -536,6 +579,15 @@ export function createTrainCustomLayer(
 
       gl.drawArrays(gl.TRIANGLES, 0, totalQuads * VERTS_PER_TRAIN);
       lastGlError = gl.getError();
+    },
+    getClusters: () => {
+      const out: Array<{ mercX: number; mercY: number; count: number }> = [];
+      for (let a = 0; a < anchorCount; a++) {
+        if (anchorCounts[a] > 1) {
+          out.push({ mercX: anchorMercX[a], mercY: anchorMercY[a], count: anchorCounts[a] });
+        }
+      }
+      return out;
     },
   };
 }

@@ -294,7 +294,7 @@ async function bootstrap() {
     } catch {}
     const speedTxt =
       (td.dwell_remaining_sec ?? 0) > 0
-        ? `0 km/h (en andén, ${td.dwell_remaining_sec} s)`
+        ? `0 km/h (en andén, ${td.dwell_remaining_sec} s sim)`
         : `${td.speed_kmh ?? 0} km/h`;
     const isFollowing = followTrainIdx >= 0 && followTrainIdx === resolvedIdx;
     const pass = td.passengers ?? t.passengers;
@@ -381,7 +381,11 @@ async function bootstrap() {
   }
 
   let speed = 1;
+  let lastTime = performance.now();
   const setSimSpeed = (nextSpeed: number) => {
+    if (speed === 0 && nextSpeed > 0) {
+      lastTime = performance.now();
+    }
     speed = nextSpeed;
     document.querySelectorAll('[data-speed]').forEach((b) => {
       b.classList.toggle('active', Number((b as HTMLElement).dataset.speed) === speed);
@@ -526,7 +530,7 @@ async function bootstrap() {
       const routeFrac = sharedTrains[o + 8];
       const dir = sharedTrains[o + 9] || 1;
       interpolateBinaryWithHeading(poly, routeFrac, interpScratch, dir);
-      const off = lineOffsets[lIdx] || 0;
+      const off = (lineOffsets[lIdx] || 0) + (dir * 0.00038);
       // Desplazamiento lateral perpendicular al rumbo de la vía
       const nx = Math.sin(interpScratch.heading);
       const ny = Math.cos(interpScratch.heading);
@@ -1100,7 +1104,6 @@ async function bootstrap() {
   const debugFpsSamples: number[] = [];
   let lastDebugPrint = 0;
 
-  let lastTime = performance.now();
   let lastDomUpdate = 0;
   let lastRealRepaint = 0;
   let lastMins = -1;
@@ -1204,6 +1207,10 @@ async function bootstrap() {
           lastBoarded = boarded;
           kpiPassEl.textContent = `${boarded}`;
         }
+        const livePunct = Math.round(sim.punctuality_pct());
+        const liveSat = Math.round(sim.satisfaction_pct());
+        if (kpiPunctEl) kpiPunctEl.textContent = `${livePunct}%`;
+        if (kpiSatEl) kpiSatEl.textContent = `${liveSat}%`;
         if (selectedTrainObj && document.getElementById('tab-inspector')?.classList.contains('active')) {
           try {
             const td = JSON.parse(sim.train_details_json(selectedTrainObj.id)) as {
@@ -1226,7 +1233,7 @@ async function bootstrap() {
             const cap = Math.max(1, td.capacity ?? 900);
             const pct = Math.min(100, Math.round((pass / cap) * 100));
             const dSec = td.delay_sec ?? 0;
-            if (spdEl) spdEl.textContent = dwell > 0 ? `0 km/h (en andén, ${dwell} s)` : `${td.speed_kmh ?? 0} km/h`;
+            if (spdEl) spdEl.textContent = dwell > 0 ? `0 km/h (en andén, ${dwell} s sim)` : `${td.speed_kmh ?? 0} km/h`;
             if (dstEl && td.destination) dstEl.textContent = td.destination;
             if (nxtEl && td.next_station) nxtEl.textContent = td.next_station;
             if (occEl) occEl.textContent = `${pass} / ${cap} (${pct}%)`;

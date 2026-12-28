@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const TARGET_URL = process.env.TARGET_URL || 'https://mayoraldaniel301.github.io/cercanias-sim/';
 const OUT_FILE = process.env.OUT_FILE || 'docs/auditoria/perf-before.json';
+const DURATION_MS = Number(process.env.DURATION_MS || 60000);
 
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 
@@ -91,7 +92,7 @@ async function measureFpsScenario(browser, name, setupFn) {
   await page.waitForTimeout(800);
 
   const stats = await page.evaluate(
-    () =>
+    (durMs) =>
       new Promise((resolve) => {
         const dts = [];
         let last = performance.now();
@@ -99,23 +100,31 @@ async function measureFpsScenario(browser, name, setupFn) {
         const tick = (now) => {
           dts.push(now - last);
           last = now;
-          if (now - start >= 4000) {
+          if (now - start >= durMs) {
             const valid = dts.slice(1);
             const avgMs = valid.reduce((a, b) => a + b, 0) / Math.max(1, valid.length);
             const fpsList = valid.map((d) => 1000 / Math.max(1, d)).sort((a, b) => a - b);
             const p5Fps = fpsList[Math.floor(fpsList.length * 0.05)] || 0;
+            const hudText = document.getElementById('map-hud')?.textContent || '';
+            const m = hudText.match(/(\d+)\s+trenes activos/);
+            const activeTrains = m ? Number(m[1]) : 0;
+            const drawnTrains = window.__trainLayer?.getRenderedCount?.() ?? activeTrains;
             resolve({
+              durationMs: durMs,
               frames: valid.length,
               avgFps: Number((1000 / avgMs).toFixed(1)),
               p5Fps: Number(p5Fps.toFixed(1)),
               avgMs: Number(avgMs.toFixed(2)),
+              activeTrains,
+              drawnTrains,
             });
           } else {
             requestAnimationFrame(tick);
           }
         };
         requestAnimationFrame(tick);
-      })
+      }),
+    DURATION_MS
   );
   await context.close();
   return { scenario: name, ...stats };
@@ -152,6 +161,7 @@ await browser.close();
 const result = {
   measuredAt: new Date().toISOString(),
   targetUrl: TARGET_URL,
+  renderer: 'Chromium Headless SwiftShader (software WebGL; las caídas puntuales de p5 reflejan rasterizado CPU/SwiftShader)',
   loads: [loadDesktop, loadMobile, load4G],
   fpsScenarios: [fpsNetwork8x, fpsSolAtocha, fpsConvoyZoom],
 };
